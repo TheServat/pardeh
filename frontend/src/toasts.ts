@@ -26,6 +26,9 @@ export function describeError(e: unknown): { text: string; detail?: string } {
     if (raw.includes('needs_cookies')) return { text: t('err_needs_cookies'), detail: raw }
     if (e.status === 0 || raw === 'Failed to fetch') return { text: t('err_network'), detail: raw }
     if (e.status === 405 || e.status === 404 && raw === t('err_bad_response')) return { text: t('err_bad_response'), detail: `${e.status} ${raw}` }
+    if (e.status === 401 && raw.includes('lan_token_required')) return { text: t('err_lan_token'), detail: raw }
+    const llm = llmCode(raw)
+    if (llm) return { text: t('err_' + llm), detail: raw }
     if (e.status === 507) return { text: t('err_space'), detail: raw }
     if (e.status === 429) return { text: t('err_rate'), detail: raw }
     if (e.status >= 500) return { text: t('err_server'), detail: raw }
@@ -52,4 +55,18 @@ export async function guard<T>(fn: () => Promise<T>, success?: string): Promise<
     toastError(e, () => { void guard(fn, success) })
     return undefined
   }
+}
+
+const LLM_CODES = ['llm_missing_key', 'llm_unreachable', 'llm_timeout', 'llm_model_missing', 'llm_rate_limited', 'llm_bad_response', 'llm_error', 'no_transcript']
+/** Error code at the start of a "<code>: detail" message (API errors and failed job messages), if it is a known one. */
+export function llmCode(message: string | undefined): string | null {
+  const code = /^([a-z_]+)(?::|$)/.exec(message ?? '')?.[1]
+  return code && LLM_CODES.includes(code) ? code : null
+}
+/** Persian/English text for a failed job message (falls back to the raw message). */
+export function jobErrorText(message: string | undefined): string {
+  const code = llmCode(message)
+  if (code) return t('err_' + code)
+  if ((message ?? '').startsWith('needs_cookies')) return t('err_needs_cookies')
+  return message || t('err_generic')
 }

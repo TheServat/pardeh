@@ -7,7 +7,7 @@ export interface Video {
 export interface Playlist { id: number; name: string; source_url: string | null; count: number }
 export interface PlaylistDetail extends Omit<Playlist, 'count'> { videos: Video[] }
 export interface Job {
-  id: number; kind: 'resolve' | 'download' | 'transcribe' | 'translate' | 'subtitles'; lane: string; status: 'queued' | 'running' | 'done' | 'failed' | 'cancelled'
+  id: number; kind: 'resolve' | 'download' | 'transcribe' | 'translate' | 'subtitles' | 'summarize' | 'chapters' | 'subcheck'; lane: string; status: 'queued' | 'running' | 'done' | 'failed' | 'cancelled'
   progress: number; message: string; title: string; attempts: number; dedupe_key: string; payload: Record<string, unknown>
 }
 export interface NameCount { name: string; count: number }
@@ -17,7 +17,29 @@ export interface Settings {
   max_concurrent_downloads: number; stt_engine: string; stt_model: string; stt_device: string; stt_compute_type: string
   translation_provider: 'google' | 'ollama' | 'openrouter' | 'gemini'; ollama_url: string; ollama_model: string; ollama_num_ctx: number; polish_with_llm: boolean; polish_provider: 'ollama' | 'openrouter' | 'gemini'
   openrouter_model: string; gemini_model: string; translate_batch_size: number
+  summary_provider: LlmProvider; summary_lang: 'fa' | 'en'; summary_length: SummaryLength; summary_ollama_model: string
+  subscription_check_hours: number; lan_access: boolean
 }
 export interface SettingsResponse { settings: Settings; secrets: Record<string, string>; storage_root: string }
 export interface SystemInfo { disk_free: number; disk_total: number; storage_root: string; ytdlp_version: string; deno: boolean; ffmpeg: boolean }
 export interface CookieStatus { present: boolean; count: number; updated_at: number | null }
+
+export type LlmProvider = 'ollama' | 'openrouter' | 'gemini'
+export type SummaryLength = 'short' | 'detailed'
+export interface Summary {
+  video_id: number; lang: 'fa' | 'en'; length: SummaryLength; provider: string; model: string
+  markdown: string; created_at: string; transcript_hash: string; stale: boolean
+}
+export interface SummaryRequest { lang: 'fa' | 'en'; length: SummaryLength; provider?: LlmProvider; force?: boolean }
+export interface Chapter { start: number; title: string }
+export interface Chapters { source: 'youtube' | 'llm' | null; chapters: Chapter[] }
+export interface SearchSegment { text: string; hit: boolean }
+export interface SearchHit { lang: string; start: number; segments: SearchSegment[] }
+export interface SearchGroup { video_id: number; title: string; has_thumb: boolean; total_hits: number; hits: SearchHit[] }
+export interface SearchResult { query: string; indexing: boolean; groups: SearchGroup[] }
+export interface Subscription {
+  id: number; url: string; title: string; kind: 'channel' | 'playlist'; max_height: number; auto_subs: boolean; translate: boolean
+  paused: boolean; last_checked_at: number | null; last_error: string; fail_count: number; next_check_at: number | null; created_at: string
+}
+export interface SubscriptionInput { url: string; max_height?: number; auto_subs?: boolean; translate?: boolean; backfill?: number }
+export interface LanInfo { enabled: boolean; listening: boolean; port: number; addresses: string[]; link: string | null }

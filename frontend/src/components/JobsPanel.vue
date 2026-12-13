@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { jobErrorText, llmCode } from '../toasts'
 import { computed } from 'vue'
 import { api } from '../api'
 import { t } from '../i18n'
@@ -11,7 +12,7 @@ const overall = computed(() => (active.value.length ? active.value.reduce((n, j)
 const pct = (p: number) => Math.round(p * 100)
 const show = (m: string) => {
   const key = ['needs_cookies', 'timeout', 'google_unavailable', 'ollama_model_missing'].find((k) => m.includes(k))
-  return key ? t('err_' + key) : m
+  return key ? t('err_' + key) : llmCode(m) ? jobErrorText(m) : m
 }
 const act = (fn: () => Promise<unknown>) => fn().catch(() => undefined)
 const R = 15; const C = 2 * Math.PI * R

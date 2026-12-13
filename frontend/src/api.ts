@@ -1,11 +1,11 @@
 import { t } from './i18n'
-import type { CookieStatus, Job, NameCount, Playlist, PlaylistDetail, SettingsResponse, SystemInfo, Video } from './types'
+import type { Chapters, CookieStatus, Job, LanInfo, SearchResult, Subscription, SubscriptionInput, Summary, SummaryRequest, NameCount, Playlist, PlaylistDetail, SettingsResponse, SystemInfo, Video } from './types'
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message) }
 }
 
-async function req<T>(method: string, url: string, body?: unknown, signal?: AbortSignal): Promise<T> {
+export async function req<T>(method: string, url: string, body?: unknown, signal?: AbortSignal): Promise<T> {
   const res = await fetch('/api' + url, {
     method, signal,
     headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
@@ -76,4 +76,22 @@ export const api = {
   testTranslation: () => req<{ ok: boolean; seconds?: number; tokens_per_second?: number | null; sample?: string[]; recommendation?: string; detail?: string }>('POST', '/translation/test'),
   rescan: () => req<{ videos: number; subtitles: number; skipped: number }>('POST', '/library/rescan'),
   updateDownloader: () => req<{ before: string; after: string }>('POST', '/system/update-downloader'),
+  summary: (id: number, lang: string, length: string, signal?: AbortSignal) =>
+    req<Summary>('GET', `/videos/${id}/summary?lang=${lang}&length=${length}`, undefined, signal),
+  requestSummary: (id: number, body: SummaryRequest) => req<{ cached: boolean; job: Job | null }>('POST', `/videos/${id}/summary`, body),
+  deleteSummary: (id: number, lang: string, length: string) => req<void>('DELETE', `/videos/${id}/summary?lang=${lang}&length=${length}`),
+  chapters: (id: number, signal?: AbortSignal) => req<Chapters>('GET', `/videos/${id}/chapters`, undefined, signal),
+  generateChapters: (id: number, body: { lang?: string; provider?: string; force?: boolean } = {}) => req<Job>('POST', `/videos/${id}/chapters/generate`, body),
+  deleteChapters: (id: number) => req<void>('DELETE', `/videos/${id}/chapters`),
+  search: (q: string, lang = '', limit = 30, signal?: AbortSignal) =>
+    req<SearchResult>('GET', `/search?${new URLSearchParams({ q, lang, limit: String(limit) })}`, undefined, signal),
+  reindex: () => req<{ indexed: number }>('POST', '/search/reindex'),
+  subscriptions: () => req<Subscription[]>('GET', '/subscriptions'),
+  addSubscription: (body: SubscriptionInput) => req<Subscription>('POST', '/subscriptions', body),
+  patchSubscription: (id: number, body: Partial<Pick<Subscription, 'max_height' | 'auto_subs' | 'translate' | 'paused'>>) => req<Subscription>('PATCH', `/subscriptions/${id}`, body),
+  deleteSubscription: (id: number) => req<void>('DELETE', `/subscriptions/${id}`),
+  checkSubscription: (id: number) => req<Job>('POST', `/subscriptions/${id}/check`),
+  lan: () => req<LanInfo>('GET', '/lan'),
+  rotateLan: () => req<LanInfo>('POST', '/lan/rotate'),
+  enterLan: (token: string) => req<void>('POST', '/lan/enter', { token }),
 }
