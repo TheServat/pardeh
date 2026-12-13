@@ -66,3 +66,9 @@
 .mini video { width: 100%; display: block; }
 .mini-bar { display: flex; align-items: center; gap: .3rem; padding: .2rem .5rem; background: var(--stage); }
 .mini-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .85rem; }
+
+/* blurred Persian line: revealed on hover, while H is held, or when blurring is off */
+.subs .line.fa.blur, .tr-fa.blur { filter: blur(7px); transition: filter .15s; cursor: pointer; }
+.subs .line.fa.blur { pointer-events: auto; }
+.subs .line.fa.blur:hover, .subs.reveal .line.fa.blur, .tr-fa.blur:hover, .tr-fa.blur.reveal { filter: none; }
+@media (prefers-reduced-motion: reduce) { .subs .line.fa.blur, .tr-fa.blur { transition: none; } }

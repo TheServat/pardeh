@@ -3,12 +3,13 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { t } from '../i18n'
 import { formatTime } from '../lib/cues'
 import { FOLLOW_PAUSE_MS, filterRows, rowAt, shouldFollow, type Row } from '../lib/transcript'
+import { revealHeld } from '../lib/blur'
 import { flatten, isolateLtr } from '../lib/subtitleView'
 import { plain, tokenize } from '../lib/words'
 import type { Bookmark, WordPick } from '../learningTypes'
 import Button from './Button.vue'
 
-const props = defineProps<{ rows: Row[]; time: number; bookmarks: Bookmark[]; collapsed: boolean; canEditFa: boolean }>()
+const props = defineProps<{ rows: Row[]; time: number; bookmarks: Bookmark[]; collapsed: boolean; canEditFa: boolean; blurFa?: boolean }>()
 const emit = defineEmits<{
   seek: [seconds: number]; word: [pick: WordPick]; toggle: []
   edit: [e: { track: 'en' | 'fa'; index: number; text: string }]
@@ -95,7 +96,7 @@ const canEdit = (r: Row, track: 'en' | 'fa') => (track === 'en' ? r.enIndex !== 
                 <Button v-if="canEdit(r, 'en')" class="edit" variant="ghost" size="sm" round icon="edit" :label="t('ln_editCue')" @click="startEdit('en', r)" />
               </template>
             </div>
-            <div v-if="r.fa !== undefined" class="tr-fa" dir="rtl">
+            <div v-if="r.fa !== undefined" class="tr-fa" :class="{ blur: blurFa, reveal: revealHeld }" dir="rtl">
               <template v-if="isEditing(r, 'fa')">
                 <textarea v-model="editing!.text" rows="2" dir="rtl" :aria-label="t('ln_editCue')" @keydown.ctrl.enter.prevent="saveEdit" @keydown.esc.stop="editing = null" />
                 <span class="row"><Button variant="primary" size="sm" icon="check" @click="saveEdit">{{ t('save') }}</Button><Button variant="ghost" size="sm" @click="editing = null">{{ t('cancel') }}</Button></span>

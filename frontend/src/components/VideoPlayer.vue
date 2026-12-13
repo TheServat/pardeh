@@ -7,15 +7,16 @@ import { clampPrefs, visibleLines, type SubtitlePrefs } from '../lib/subtitleVie
 import { averageColor, easeColor, glowCss } from '../lib/ambient'
 import { autoPauseStep, currentCue, loopSeek, type Loop, type PauseState } from '../lib/loop'
 import { formatOffset, stepOffset } from '../lib/offset'
+import { blurKeyAction, revealHeld } from '../lib/blur'
 import { tileStyle } from '../lib/sprite'
 import Icon from './Icon.vue'
 import { plain, tokenize } from '../lib/words'
 import type { Bookmark, SpriteInfo, WordPick } from '../learningTypes'
 
 const props = defineProps<{ src: string; poster?: string; fa: Cue[]; en: Cue[]; startAt: number; hasPrev: boolean; hasNext: boolean; autoplay: boolean; theater?: boolean; faTracks?: string[]; faTrack?: string
-  bookmarks?: Bookmark[]; sprite?: SpriteInfo | null; offsets?: Record<string, number> }>()
+  bookmarks?: Bookmark[]; sprite?: SpriteInfo | null; offsets?: Record<string, number>; blurFa?: boolean }>()
 const emit = defineEmits<{ ended: []; next: []; prev: []; position: [seconds: number]; theater: []; faTrack: [key: 'fa' | 'fa-yt']
-  word: [pick: WordPick]; bookmark: [seconds: number]; offset: [track: string, value: number] }>()
+  word: [pick: WordPick]; bookmark: [seconds: number]; offset: [track: string, value: number]; blurFa: [on: boolean] }>()
 
 const root = ref<HTMLElement>()
 const video = ref<HTMLVideoElement>()
@@ -130,6 +131,8 @@ function onKey(e: KeyboardEvent): void {
   if (el.closest?.('[data-no-shortcuts]')) return
   if (e.ctrlKey || e.metaKey || e.altKey) return
   poke()
+  const blur = blurKeyAction(e)
+  if (blur) { e.preventDefault(); if (blur === 'toggle') emit('blurFa', !props.blurFa); else revealHeld.value = true; return }
   const k = e.key.toLowerCase()
   const map: Record<string, () => void> = {
     ' ': toggle, k: toggle, arrowright: () => seekBy(5), arrowleft: () => seekBy(-5), l: () => seekBy(10), j: () => seekBy(-10),
@@ -143,9 +146,11 @@ function onKey(e: KeyboardEvent): void {
   const fn = map[k]
   if (fn) { e.preventDefault(); fn() }
 }
-onMounted(() => { raf = requestAnimationFrame(tick); window.addEventListener('keydown', onKey) })
+const onKeyUp = (e: KeyboardEvent) => { if (e.key.toLowerCase() === 'h') revealHeld.value = false }
+const onBlurWindow = () => { revealHeld.value = false }
+onMounted(() => { raf = requestAnimationFrame(tick); window.addEventListener('keydown', onKey); window.addEventListener('keyup', onKeyUp); window.addEventListener('blur', onBlurWindow) })
 onBeforeUnmount(() => {
-  cancelAnimationFrame(raf); window.removeEventListener('keydown', onKey)
+  cancelAnimationFrame(raf); window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', onKeyUp); window.removeEventListener('blur', onBlurWindow); revealHeld.value = false
   if (video.value) emit('position', video.value.currentTime)  // flush the position on leave
 })
 defineExpose({
@@ -156,7 +161,7 @@ defineExpose({
   snapshot: () => ({ time: video.value?.currentTime ?? 0, playing: !!video.value && !video.value.paused }),
 })
 const shortcuts = [['Space / K', 'playPause'], ['← →', 'seek5'], ['J / L', 'seek10'], ['↑ ↓', 'volume'], ['F', 'fullscreen'], ['T', 'theaterMode'],
-  ['I', 'pip'], ['M', 'mute'], ['C', 'persian'], ['E', 'english'], ['N / P', 'nextPrev'], ['R', 'loopLine'], ['A', 'autoPause'], ['B', 'bookmark'], ['[ ]', 'syncOffset'], ['Ctrl+K', 'palette'], ['?', 'help']] as const
+  ['I', 'pip'], ['M', 'mute'], ['C', 'persian'], ['E', 'english'], ['N / P', 'nextPrev'], ['H', 'revealFa'], ['Shift+H', 'blurFa'], ['R', 'loopLine'], ['A', 'autoPause'], ['B', 'bookmark'], ['[ ]', 'syncOffset'], ['Ctrl+K', 'palette'], ['?', 'help']] as const
 </script>
 
 <template>
@@ -166,8 +171,8 @@ const shortcuts = [['Space / K', 'playPause'], ['← →', 'seek5'], ['J / L', '
       @loadedmetadata="onLoaded" @timeupdate="onTime" @play="paused = false" @pause="paused = true" @ended="emit('ended')"
       @click="menu ? (menu = null) : toggle()" @dblclick="fullscreen" @volumechange="volume = video!.volume" />
     <button v-if="paused" class="big-play" :aria-label="t('play')" @click="toggle"><Icon name="play" :size="34" /></button>
-    <div class="subs" :class="{ lift: visible }" :style="{ bottom: prefs.bottom + '%', fontSize: 1.5 * prefs.size / 100 + 'rem' }" data-testid="subs">
-      <div v-for="(l, i) in lines" :key="i + l.lang + l.text" class="line" :class="l.lang" :dir="l.dir">
+    <div class="subs" :class="{ lift: visible, reveal: revealHeld }" :style="{ bottom: prefs.bottom + '%', fontSize: 1.5 * prefs.size / 100 + 'rem' }" data-testid="subs">
+      <div v-for="(l, i) in lines" :key="i + l.lang + l.text" class="line" :class="[l.lang, { blur: blurFa && l.lang === 'fa' }]" :dir="l.dir">
         <template v-if="l.lang === 'en'">
           <template v-for="(tok, j) in tokenize(l.text)" :key="j">
             <span v-if="tok.word" class="w" role="button" @click.stop="pickWord($event, tok.word, l.text)">{{ tok.text }}</span>
@@ -223,6 +228,7 @@ const shortcuts = [['Space / K', 'playPause'], ['← →', 'seek5'], ['J / L', '
                 <button :aria-label="trk + ' +0.1'" @click="nudge(trk, 1)">＋</button>
               </span>
             </div>
+            <label class="switch"><input type="checkbox" :checked="blurFa" data-testid="blur-toggle" @change="emit('blurFa', ($event.target as HTMLInputElement).checked)" /> {{ t('ln_blurFa') }} <kbd>H</kbd></label>
             <label class="switch"><input v-model="autoPause" type="checkbox" /> {{ t('ln_autoPause') }} <kbd>A</kbd></label>
             <label class="switch"><input v-model="ambient" type="checkbox" /> {{ t('ln_ambient') }}</label>
           </div>

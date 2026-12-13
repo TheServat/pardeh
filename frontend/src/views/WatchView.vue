@@ -12,6 +12,7 @@ import WordPopover from '../components/WordPopover.vue'
 import { learningApi } from '../learningApi'
 import type { Bookmark, Offsets, SpriteInfo, WordPick } from '../learningTypes'
 import { shiftCues } from '../lib/offset'
+import { loadBlur, saveBlur } from '../lib/blur'
 import { buildRows } from '../lib/transcript'
 import { openMini, shouldMini } from '../miniplayer'
 import VideoInsights from '../components/VideoInsights.vue'
@@ -34,6 +35,8 @@ watch(autoplay, (v) => localStorage.setItem('pardeh.autoplay', v ? '1' : '0'))
 const cats = ref<string[]>([]); const tagList = ref<string[]>([])
 const catSuggest = ref<string[]>([]); const tagSuggest = ref<string[]>([])
 const startAt = ref(0)
+const blurFa = ref(loadBlur(Number(props.id)))
+const setBlur = (on: boolean) => { blurFa.value = on; saveBlur(Number(props.id), on) }  // per video
 const player = ref<InstanceType<typeof VideoPlayer>>()
 const bookmarks = ref<Bookmark[]>([])
 const offsets = ref<Offsets>({})
@@ -216,7 +219,7 @@ const delSub = (lang: string) => guard(async () => { if (confirm(t('deleteConfir
       <VideoPlayer v-if="video.playable" ref="player" :src="`/api/videos/${video.id}/stream`" :poster="video.has_thumb ? `/api/videos/${video.id}/thumb` : undefined"
         :fa="fa" :en="enShifted" :bookmarks="bookmarks" :sprite="sprite" :offsets="offsets" :fa-tracks="faTracks" :fa-track="faTrack" :start-at="startAt" :has-prev="!!prev" :has-next="!!next" :autoplay="autoplay" :theater="theater"
         @fa-track="setFaTrack" @ended="onEnded" @next="go(next)" @prev="go(prev)" @position="savePos" @theater="toggleTheater"
-        @word="openWord" @bookmark="addBookmark" @offset="setOffset" />
+        @word="openWord" @bookmark="addBookmark" @offset="setOffset" :blur-fa="blurFa" @blur-fa="setBlur" />
       <p v-else class="muted pending-note">{{ t('pending') }}</p>
 
       <div class="info">
@@ -259,7 +262,7 @@ const delSub = (lang: string) => guard(async () => { if (confirm(t('deleteConfir
     </section>
 
     <div class="side">
-      <TranscriptPanel v-if="video.playable" :rows="rows" :time="player?.time ?? 0" :bookmarks="bookmarks" :collapsed="panelCollapsed" :can-edit-fa="faTrack === 'fa'"
+      <TranscriptPanel v-if="video.playable" :rows="rows" :time="player?.time ?? 0" :bookmarks="bookmarks" :collapsed="panelCollapsed" :can-edit-fa="faTrack === 'fa'" :blur-fa="blurFa"
         @toggle="togglePanel" @seek="player?.seek($event)" @word="openWord" @edit="editCue"
         @bookmark-add="addBookmark()" @bookmark-delete="removeBookmark" @bookmark-note="noteBookmark" />
     <aside v-if="playlist" class="rail-up">
