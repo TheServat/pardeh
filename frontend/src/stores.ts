@@ -1,5 +1,6 @@
-import { reactive, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import { api } from './api'
+import { aggregate, describe, latestJob, type JobKind } from './lib/progress'
 import type { Job } from './types'
 
 /** Live job list fed by the SSE stream; ignores out-of-order events by comparing updated state ids. */
@@ -39,3 +40,13 @@ export function connectJobs(): void {
 }
 
 export const activeJobs = () => [...jobs.values()].filter((j) => j.status === 'queued' || j.status === 'running')
+
+/** Live progress of the latest job for (video, kind); every view using it updates from the same SSE stream. */
+export const useJob = (videoId: () => number, kind: JobKind) => computed(() => describe(latestJob(jobs.values(), videoId(), kind)))
+
+/** Aggregate of the latest `kind` job of each listed video (playlist-wide actions). */
+export const useJobs = (ids: () => number[], kind: JobKind) => computed(() => {
+  const list: Job[] = []
+  for (const id of ids()) { const j = latestJob(jobs.values(), id, kind); if (j && j.status !== 'cancelled') list.push(j) }
+  return aggregate(list)
+})

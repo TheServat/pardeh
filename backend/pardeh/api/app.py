@@ -228,6 +228,10 @@ def create_app(cfg: AppConfig | None = None, downloader: Downloader | None = Non
     def generate(video_id: int):
         return pipes.submit_transcribe(video_id)
 
+    @api.post("/videos/{video_id}/subtitles/fetch", status_code=202)
+    def refetch(video_id: int):
+        return pipes.submit_subtitle_fetch(video_id)
+
     @api.post("/videos/{video_id}/subtitles/translate", status_code=202)
     def translate(video_id: int):
         return pipes.submit_translate(video_id)

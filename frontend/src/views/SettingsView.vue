@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { api } from '../api'
+import { toastError } from '../toasts'
 import CookiesCard from '../components/CookiesCard.vue'
 import { formatBytes } from '../lib/cues'
 import { setLocale, t } from '../i18n'
@@ -17,11 +18,11 @@ async function load(): Promise<void> {
   const r = await api.settings(); s.value = r.settings; secrets.value = r.secrets
   sys.value = await api.system(); ollama.value = await api.ollamaModels()
 }
-onMounted(() => { void load().catch((e) => { err.value = e.message }) })
+onMounted(() => { void load().catch((e) => { toastError(e) }) })
 
 async function run(fn: () => Promise<unknown>): Promise<void> {
   err.value = ''; msg.value = ''; busy.value = true
-  try { await fn(); msg.value = t('saved') } catch (e) { err.value = (e as Error).message } finally { busy.value = false }
+  try { await fn(); msg.value = t('saved') } catch (e) { toastError(e) } finally { busy.value = false }
 }
 const save = () => run(async () => {
   const r = await api.saveSettings(s.value as unknown as Record<string, unknown>)
@@ -36,7 +37,6 @@ const toggleLang = (l: 'fa' | 'en') => { const a = s.value!.default_sub_langs; s
 </script>
 
 <template>
-  <p v-if="err" class="error">{{ err }}</p>
   <form v-if="s" @submit.prevent="save">
     <div class="panel form">
       <h2 style="grid-column:1/-1">{{ t('settings') }}</h2>

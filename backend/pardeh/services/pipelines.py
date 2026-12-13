@@ -13,7 +13,7 @@ from ..adapters.translators import (GeminiTranslator, GoogleTranslator, OllamaTr
                                     OpenRouterTranslator, Translator)
 from ..adapters.ytdlp import Downloader
 from ..domain.errors import Cancelled, InsufficientSpace, Invalid
-from ..domain.subtitles import clean_auto_captions, parse_cues
+from ..domain.subtitles import clean_auto_captions, parse_cues, plan_subtitles
 from ..domain.urls import validate_http_url, youtube_video_id
 from ..config import AppConfig
 from .cookies import CookieStore
@@ -35,7 +35,7 @@ class Pipelines:
         self._stt_factory = stt_factory
         self._translator_factory = translator_factory
         self._stt: tuple[tuple, SttEngine] | None = None
-        queue.handlers.update(resolve=self.resolve, download=self.download, transcribe=self.transcribe, translate=self.translate)
+        queue.handlers.update(resolve=self.resolve, download=self.download, transcribe=self.transcribe, translate=self.translate, subtitles=self.refetch_subtitles)
 
     # ---- enqueue helpers (used by the API) -----------------------------
     def submit_url(self, url: str) -> dict:
@@ -122,17 +122,42 @@ class Pipelines:
             self.queue.enqueue("transcribe", f"transcribe:{vid}", {"video_id": vid}, res.title)
 
     def _fetch_subtitles(self, vid: int, url: str, dest: Path, langs: list[str], probe) -> None:
+        plan = plan_subtitles(probe.manual_subs, probe.auto_subs, list(langs))
+        if not plan:
+            return
         try:  # subtitles are best effort; a rate limit must not fail the video
-            found = self.dl.fetch_subtitles(url, dest, list(langs), probe)
+            found = self.dl.fetch_subtitles(url, dest, [yt for yt, _ in plan], probe)
         except Exception as e:
             log.warning("subtitle fetch failed: %s", e)
             return
-        for lang, (kind, path) in found.items():
+        for yt_lang, track in plan:
+            if yt_lang not in found:
+                continue
+            kind, path = found[yt_lang]
             cues = parse_cues(path.read_text("utf-8", errors="replace"))
             if kind == "auto":
                 cues = clean_auto_captions(cues)
+                kind = "youtube-mt" if track == "fa-yt" else "youtube-auto"
             if cues:
-                self.lib.save_subtitle(vid, lang, kind, cues)
+                self.lib.save_subtitle(vid, track, kind, cues)
+
+    def submit_subtitle_fetch(self, video_id: int) -> dict:
+        v = self.lib.raw_video(video_id)
+        if not v["source_url"]:
+            raise Invalid("This video has no source URL")
+        job, _ = self.queue.enqueue("subtitles", f"subtitles:{video_id}", {"video_id": video_id}, v["title"])
+        return job
+
+    def refetch_subtitles(self, ctx: JobContext) -> None:
+        """Re-fetch YouTube subtitles for an already downloaded video (no media download)."""
+        vid = ctx.payload["video_id"]
+        v = self.lib.raw_video(vid)
+        s = self.settings.get()
+        ctx.progress(0.0, "contacting YouTube")
+        self.dl.set_cookies(s.cookies_from_browser, s.cookies_file or self.cookies.path_if_present())
+        probe = self.dl.probe(v["source_url"], s.download_max_height)
+        dest = self.settings.storage_root() / "videos" / (v["youtube_id"] or str(vid))
+        self._fetch_subtitles(vid, v["source_url"], dest, s.default_sub_langs, probe)
 
     def _check_space(self, root: Path, need: int) -> None:
         free = shutil.disk_usage(root).free
@@ -145,6 +170,7 @@ class Pipelines:
         path = self.lib.abs_path(v["file_path"])
         if path is None or not path.exists():
             raise Invalid("Video file is missing")
+        ctx.progress(0.0, "preparing")
         cues = self.stt().transcribe(path, None, ctx.progress, ctx.cancel)
         if not cues:
             raise Invalid("No speech detected")
@@ -158,7 +184,7 @@ class Pipelines:
         checkpoint = self.lib.subtitle_file(vid, dst).with_suffix(".partial.json")
         out = translate_cues(cues, self.translator(), src, dst, self.settings.get().translate_batch_size,
                              checkpoint, ctx.progress, ctx.cancel)
-        self.lib.save_subtitle(vid, dst, "translated", out)
+        self.lib.save_subtitle(vid, dst, "translated", out, self.settings.get().translation_provider)
 
     # ---- local import --------------------------------------------------
     def import_file(self, path: Path, title: str | None = None, copy: bool = False) -> int:

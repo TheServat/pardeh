@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { api } from '../api'
+import { toastError } from '../toasts'
 import { t } from '../i18n'
 import { jobs } from '../stores'
 import type { CookieStatus } from '../types'
@@ -10,11 +11,11 @@ const token = ref(''); const pasted = ref(''); const msg = ref(''); const err = 
 const dragging = ref(false); const offerRetry = ref(false)
 
 async function refresh(): Promise<void> { status.value = await api.cookieStatus(); token.value = (await api.pairingToken()).token }
-onMounted(() => { void refresh().catch((e) => { err.value = e.message }) })
+onMounted(() => { void refresh().catch((e) => { toastError(e) }) })
 
 async function run(fn: () => Promise<void>): Promise<void> {
   err.value = ''; msg.value = ''; busy.value = true
-  try { await fn() } catch (e) { err.value = (e as Error).message } finally { busy.value = false }
+  try { await fn() } catch (e) { toastError(e) } finally { busy.value = false }
 }
 const save = (text: string) => run(async () => {
   const r = await api.uploadCookies(text)
@@ -62,7 +63,7 @@ const when = (ts: number | null) => (ts ? new Date(ts * 1000).toLocaleString() :
       <button v-if="status.present" type="button" class="danger" :disabled="busy" @click="run(async () => { await api.deleteCookies(); await refresh() })">{{ t('deleteCookies') }}</button>
       <button v-if="offerRetry" type="button" class="primary" @click="retryFailed">{{ t('retryFailed') }}</button>
     </div>
-    <p v-if="msg" class="ok">{{ msg }}</p><p v-if="err" class="error">{{ err }}</p>
+    <p v-if="msg" class="ok">{{ msg }}</p>
 
     <h3>{{ t('connectBrowser') }}</h3>
     <ol class="muted"><li>{{ t('step1') }}</li><li>{{ t('step2') }}</li></ol>

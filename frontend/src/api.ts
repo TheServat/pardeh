@@ -45,6 +45,7 @@ export const api = {
     return res.ok ? await res.text() : null
   },
   generate: (id: number) => req<Job>('POST', `/videos/${id}/subtitles/generate`),
+  fetchSubs: (id: number) => req<Job>('POST', `/videos/${id}/subtitles/fetch`),
   translate: (id: number) => req<Job>('POST', `/videos/${id}/subtitles/translate`),
   categories: () => req<NameCount[]>('GET', '/categories'),
   tags: () => req<NameCount[]>('GET', '/tags'),

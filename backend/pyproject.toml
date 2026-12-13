@@ -13,7 +13,6 @@ dependencies = [
   "bgutil-ytdlp-pot-provider",
   "faster-whisper>=1.1",
   "av>=14,<17",  # faster-whisper 1.2 breaks with av 19 (metadata_errors)
-  "deep-translator>=1.11",
   "deno",
 ]
 

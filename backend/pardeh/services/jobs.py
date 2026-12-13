@@ -58,8 +58,10 @@ class JobContext:
     cancel: threading.Event
     _queue: "JobQueue"
     _last: float = 0.0
+    _max: float = 0.0
 
     def progress(self, fraction: float, message: str = "") -> None:
+        fraction = self._max = max(self._max, min(max(fraction, 0.0), 1.0))  # real, monotonic per attempt
         now = time.monotonic()
         if now - self._last < 0.4 and fraction < 1:  # throttle DB writes
             return
@@ -71,7 +73,7 @@ Handler = Callable[[JobContext], None]
 
 
 class JobQueue:
-    LANE_OF = {"resolve": "net", "download": "net", "transcribe": "gpu", "translate": "gpu"}
+    LANE_OF = {"resolve": "net", "download": "net", "subtitles": "net", "transcribe": "gpu", "translate": "gpu"}
 
     def __init__(self, db: Database, bus: EventBus, lane_limits: Callable[[], dict[str, int]]) -> None:
         self.db, self.bus, self._limits = db, bus, lane_limits

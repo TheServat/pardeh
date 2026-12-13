@@ -1,0 +1,55 @@
+import { reactive } from 'vue'
+import { ApiError } from './api'
+import { t } from './i18n'
+
+export interface Toast { id: number; kind: 'info' | 'success' | 'error'; text: string; detail?: string; retry?: () => void }
+export const toasts = reactive<Toast[]>([])
+let seq = 0
+
+export function dismiss(id: number): void {
+  const i = toasts.findIndex((x) => x.id === id)
+  if (i >= 0) toasts.splice(i, 1)
+}
+
+export function notify(kind: Toast['kind'], text: string, extra: Partial<Pick<Toast, 'detail' | 'retry'>> = {}): number {
+  if (toasts.some((x) => x.text === text && x.kind === kind)) return 0  // collapse duplicates
+  const toast: Toast = { id: ++seq, kind, text, ...extra }
+  toasts.push(toast)
+  if (kind !== 'error') setTimeout(() => dismiss(toast.id), 3800)  // errors stay until closed
+  return toast.id
+}
+
+/** Friendly text for an error plus the raw technical message as expandable details. */
+export function describeError(e: unknown): { text: string; detail?: string } {
+  const raw = e instanceof Error ? e.message : String(e)
+  if (e instanceof ApiError) {
+    if (raw.includes('needs_cookies')) return { text: t('err_needs_cookies'), detail: raw }
+    if (e.status === 0 || raw === 'Failed to fetch') return { text: t('err_network'), detail: raw }
+    if (e.status === 405 || e.status === 404 && raw === t('err_bad_response')) return { text: t('err_bad_response'), detail: `${e.status} ${raw}` }
+    if (e.status === 507) return { text: t('err_space'), detail: raw }
+    if (e.status === 429) return { text: t('err_rate'), detail: raw }
+    if (e.status >= 500) return { text: t('err_server'), detail: raw }
+    return { text: raw }
+  }
+  if (e instanceof TypeError) return { text: t('err_network'), detail: raw }
+  return { text: t('err_generic'), detail: raw }
+}
+
+/** The single error path: every failed action ends up here. */
+export function toastError(e: unknown, retry?: () => void): void {
+  if (e instanceof Error && e.name === 'AbortError') return  // superseded request, not an error
+  const d = describeError(e)
+  notify('error', d.text, { detail: d.detail, retry })
+}
+
+/** Run an async action; failures become toasts (with retry), success optionally a toast. */
+export async function guard<T>(fn: () => Promise<T>, success?: string): Promise<T | undefined> {
+  try {
+    const r = await fn()
+    if (success) notify('success', success)
+    return r
+  } catch (e) {
+    toastError(e, () => { void guard(fn, success) })
+    return undefined
+  }
+}

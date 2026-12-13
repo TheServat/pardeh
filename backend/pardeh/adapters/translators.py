@@ -56,15 +56,25 @@ def parse_translations(raw: str) -> list[str]:
 
 
 class GoogleTranslator:
-    """Unofficial, free Google Translate endpoint via deep-translator (rate limited)."""
+    """Unofficial, free Google Translate web endpoint (rate limited, may change without notice)."""
+
+    URL = "https://translate.googleapis.com/translate_a/single"
 
     def translate(self, lines, before, after, src, dst):
-        from deep_translator import GoogleTranslator as G
-        try:
-            out = G(source=src, target=dst).translate_batch([l.replace("\n", " ") for l in lines])
-        except Exception as e:  # deep-translator raises many types
-            raise TranslationError(f"Google Translate failed: {e}") from e
-        return [o or "" for o in out]
+        flat = [" ".join(l.split()) for l in lines]
+        try:  # one request per batch (not per cue) to stay under the endpoint's rate limit
+            r = httpx.post(self.URL, params={"client": "gtx", "sl": src, "tl": dst, "dt": "t"},
+                           data={"q": "\n".join(flat)}, timeout=httpx.Timeout(30.0, connect=10.0),
+                           headers={"User-Agent": "Mozilla/5.0"})
+            if r.status_code == 429:
+                raise TranslationError("Google Translate rate limit reached; wait a while or use another provider")
+            r.raise_for_status()
+            text = "".join(seg[0] for seg in r.json()[0] if seg and seg[0])
+        except httpx.HTTPError as e:
+            raise TranslationError(f"Google Translate failed: {type(e).__name__}") from e
+        except (ValueError, IndexError, TypeError) as e:
+            raise TranslationError("Unexpected Google Translate response") from e
+        return [x.strip() for x in text.split("\n")]
 
 
 class _LlmTranslator:

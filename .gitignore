@@ -8,3 +8,5 @@ data/
 secrets.json
 *.log
 .env
+data-preview/
+data-*/

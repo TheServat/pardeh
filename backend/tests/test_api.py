@@ -11,21 +11,19 @@ def test_rejects_bad_urls(env):
 
 
 def test_download_video_with_subtitles_and_dedupe(env):
-    r1 = env.post("/api/downloads", json={"url": YT})
-    r2 = env.post("/api/downloads", json={"url": YT})
-    assert r1.status_code == 202 and r1.json()["id"] == r2.json()["id"]  # idempotent while active
+    assert env.post("/api/downloads", json={"url": YT}).status_code == 202
     wait_jobs(env)
     vids = env.get("/api/videos").json()
     assert len(vids) == 1 and vids[0]["playable"] and vids[0]["youtube_id"] == "abcdefghijk"
     kinds = {s["lang"]: s["kind"] for s in vids[0]["subtitles"]}
-    assert kinds == {"en": "manual", "fa": "auto"}
+    assert kinds == {"en": "manual", "fa-yt": "youtube-mt"}
     assert env.stt.calls == 0  # manual English exists: nothing generated
     # again: already downloaded -> skipped
     env.post("/api/downloads", json={"url": YT})
     wait_jobs(env)
     assert env.dl.downloads == ["abcdefghijk"]
     assert env.get(f"/api/videos/{vids[0]['id']}/subtitles/en").text.startswith("WEBVTT")
-    assert "00:00:01,000 --> 00:00:02,000" in env.get(f"/api/videos/{vids[0]['id']}/subtitles/fa?format=srt").text
+    assert "00:00:01,000 --> 00:00:02,000" in env.get(f"/api/videos/{vids[0]['id']}/subtitles/fa-yt?format=srt").text
 
 
 def test_generates_english_when_missing_then_translates(env):
@@ -177,3 +175,31 @@ def test_spa_fallback_never_answers_api(tmp_path, sample_mp4):
         assert c.get("/some/page").text.startswith("<!doctype")
         r = c.get("/api/cookies/nonexistent")
         assert r.status_code in (404, 405) and r.headers["content-type"].startswith("application/json")
+
+
+def test_auto_captions_policy_and_refetch_without_media(env):
+    env.dl.subs = {}
+    env.post("/api/downloads", json={"url": YT})
+    wait_jobs(env)
+    vid = env.get("/api/videos").json()[0]["id"]
+    assert env.stt.calls == 1 and env.get(f"/api/videos/{vid}").json()["subtitles"][0]["kind"] == "generated"
+    # YouTube turns out to have auto captions: re-fetch subtitles only (media is not downloaded again)
+    base = "WEBVTT\n\n00:00:01.000 --> 00:00:03.000\nhello<00:00:01.500><c> there</c>\n"
+    env.dl.subs = {"en-orig": ("auto", base), "fa": ("auto", base.replace("hello", "سلام"))}
+    env.dl.set_auto = True
+    assert env.post(f"/api/videos/{vid}/subtitles/fetch").status_code == 202
+    wait_jobs(env)
+    subs = {s["lang"]: s["kind"] for s in env.get(f"/api/videos/{vid}").json()["subtitles"]}
+    assert subs == {"en": "youtube-auto", "fa-yt": "youtube-mt"}
+    assert "<" not in env.get(f"/api/videos/{vid}/subtitles/en").text.split("-->")[1]
+    assert env.dl.downloads == ["abcdefghijk"]
+    assert env.stt.calls == 1  # Whisper is not run again when YouTube provided English
+    assert env.post("/api/videos/999/subtitles/fetch").status_code == 404
+
+
+def test_same_url_twice_creates_one_job_while_active(env):
+    env.svc.queue._stop.set()  # freeze the scheduler so the first job stays queued
+    time.sleep(1.2)
+    r1 = env.post("/api/downloads", json={"url": YT})
+    r2 = env.post("/api/downloads", json={"url": YT})
+    assert r1.json()["id"] == r2.json()["id"] and len(env.get("/api/jobs").json()) == 1

@@ -4,6 +4,7 @@ import { createApp } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import App from './App.vue'
 import { locale, setLocale } from './i18n'
+import { installSpring } from './lib/spring'
 import './style.css'
 import LibraryView from './views/LibraryView.vue'
 import SettingsView from './views/SettingsView.vue'
@@ -22,4 +23,5 @@ const router = createRouter({
   ],
 })
 setLocale(locale.value)
+installSpring()
 createApp(App).use(router).mount('#app')

@@ -1,7 +1,7 @@
 import pytest
 
 from pardeh.domain.errors import Invalid
-from pardeh.domain.subtitles import (Cue, Word, clean_auto_captions, format_timestamp, parse_cues,
+from pardeh.domain.subtitles import (Cue, plan_subtitles, Word, clean_auto_captions, format_timestamp, parse_cues,
                                      parse_timestamp, segment_words, to_srt, to_vtt)
 from pardeh.domain.urls import safe_join, validate_http_url, youtube_playlist_id, youtube_video_id
 
@@ -30,8 +30,7 @@ def test_clean_rolling_auto_captions():
         "00:00:03.000 --> 00:00:03.050\nhello world\n\n"
         "00:00:03.050 --> 00:00:05.000\nhello world\nsecond line\n")
     out = clean_auto_captions(raw)
-    assert [c.text for c in out] == ["hello world", "second line"]
-    assert out[0].end <= out[1].start
+    assert [c.text for c in out] == ["hello world second line"]  # fragments merged into one readable cue
 
 
 def test_segment_words_limits():
@@ -66,3 +65,52 @@ def test_safe_join(tmp_path):
         safe_join(tmp_path, "../x")
     with pytest.raises(Invalid):
         safe_join(tmp_path, "a/../../x")
+
+
+AUTO_VTT = """WEBVTT
+Kind: captions
+Language: en
+
+00:00:00.320 --> 00:00:03.510 align:start position:0%
+hello<00:00:00.640><c> and</c><00:00:00.800><c> welcome</c>
+
+00:00:03.510 --> 00:00:03.520 align:start position:0%
+hello and welcome
+ 
+00:00:03.520 --> 00:00:06.230 align:start position:0%
+hello and welcome
+to<00:00:03.840><c> the</c><00:00:04.000><c> show.</c>
+
+00:00:06.230 --> 00:00:06.240 align:start position:0%
+to the show.
+ 
+00:00:06.240 --> 00:00:09.000 align:start position:0%
+to the show.
+today<00:00:06.800><c> we</c><00:00:07.000><c> talk</c>
+
+00:00:09.000 --> 00:00:09.010 align:start position:0%
+today we talk
+ 
+00:00:09.010 --> 00:00:12.000 align:start position:0%
+today we talk
+about<00:00:09.500><c> subtitles</c>
+"""
+
+
+def test_youtube_auto_caption_fixture_is_cleaned():
+    out = clean_auto_captions(parse_cues(AUTO_VTT))
+    texts = [c.text.replace("\n", " ") for c in out]
+    assert texts == ["hello and welcome to the show.", "today we talk about subtitles"]
+    assert all("<" not in c.text for c in out)
+    assert all(a.end <= b.start for a, b in zip(out, out[1:]))
+    assert all(c.text.count("\n") <= 1 and c.end > c.start for c in out)
+
+
+def test_plan_subtitles_policy():
+    both = ["fa", "en"]
+    assert plan_subtitles(["en", "fa"], ["en", "fa"], both) == [("en", "en"), ("fa", "fa")]
+    assert plan_subtitles([], ["en-orig", "en", "fa"], both) == [("en-orig", "en"), ("fa", "fa-yt")]
+    assert plan_subtitles([], ["en", "fa"], both) == [("en", "en"), ("fa", "fa-yt")]      # spoken English, no -orig
+    assert plan_subtitles([], ["de-orig", "en", "fa"], both) == [("fa", "fa-yt")]          # en would be a translation
+    assert plan_subtitles([], [], both) == []
+    assert plan_subtitles(["fa"], [], ["en"]) == []

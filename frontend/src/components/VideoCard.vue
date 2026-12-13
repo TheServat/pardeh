@@ -1,29 +1,32 @@
 <script setup lang="ts">
-import { formatTime } from '../lib/cues'
+import { computed } from 'vue'
 import { t } from '../i18n'
+import { formatTime } from '../lib/cues'
+import { resumePercent } from '../lib/playerLogic'
+import { useJob } from '../stores'
+import ProgressRing from './ProgressRing.vue'
 import type { Video } from '../types'
 
-defineProps<{ video: Video; playlistId?: number }>()
+const props = defineProps<{ video: Video; playlistId?: number; index?: number }>()
+const dl = useJob(() => props.video.id, 'download')
+const resume = computed(() => resumePercent(props.video.position, props.video.duration))
 </script>
 
 <template>
-  <article class="card">
-    <router-link :to="{ path: `/watch/${video.id}`, query: playlistId ? { pl: playlistId } : {} }" class="thumb"
-      :style="video.has_thumb ? { backgroundImage: `url(/api/videos/${video.id}/thumb)` } : {}">
+  <router-link class="poster-card" :to="{ path: `/watch/${video.id}`, query: playlistId ? { pl: playlistId } : {} }" :aria-label="video.title">
+    <span class="poster" :style="video.has_thumb ? { backgroundImage: `url(/api/videos/${video.id}/thumb)` } : {}">
+      <span class="play-glyph" aria-hidden="true">▶</span>
       <span v-if="video.duration" class="dur">{{ formatTime(video.duration) }}</span>
-    </router-link>
-    <div class="body">
-      <h3>{{ video.title }}</h3>
-      <div v-if="!video.playable" class="muted">{{ t('pending') }}</div>
-      <div>
-        <span v-for="s in video.subtitles" :key="s.lang" class="chip" :class="[s.lang, s.kind]" :title="t('kind_' + s.kind)">
-          {{ s.lang.toUpperCase() }} · {{ t('kind_' + s.kind) }}
-        </span>
-      </div>
-      <div>
-        <span v-for="c in video.categories" :key="'c' + c" class="chip">📁 {{ c }}</span>
-        <span v-for="g in video.tags" :key="'t' + g" class="chip"># {{ g }}</span>
-      </div>
-    </div>
-  </article>
+      <span v-if="dl.state === 'running' || dl.state === 'queued'" class="ring-over"><ProgressRing :progress="dl" :size="52" /></span>
+      <span v-else-if="!video.playable" class="badge-pending">{{ t('pending') }}</span>
+      <span v-if="resume" class="resume"><i :style="{ width: resume + '%' }" /></span>
+    </span>
+    <span class="meta">
+      <span class="title">{{ video.title }}</span>
+      <span class="chips">
+        <span v-for="s in video.subtitles" :key="s.lang" class="chip" :class="s.kind">{{ s.lang.toUpperCase() }}</span>
+        <span v-for="c in video.categories.slice(0, 2)" :key="c" class="chip plain">{{ c }}</span>
+      </span>
+    </span>
+  </router-link>
 </template>

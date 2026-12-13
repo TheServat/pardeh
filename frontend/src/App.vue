@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { api } from './api'
+import ToastHost from './components/ToastHost.vue'
 import JobsPanel from './components/JobsPanel.vue'
 import { locale, setLocale, t } from './i18n'
 import { activeJobs, connectJobs, jobs } from './stores'
@@ -30,6 +31,7 @@ const toggleLang = () => setLocale(locale.value === 'fa' ? 'en' : 'fa')
       <button @click="toggleLang">{{ locale === 'fa' ? 'EN' : 'فا' }}</button>
     </header>
     <main><router-view :key="$route.fullPath" /></main>
-    <JobsPanel v-if="showJobs" @close="showJobs = false" />
+    <JobsPanel v-model:open="showJobs" />
+    <ToastHost />
   </div>
 </template>

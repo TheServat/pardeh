@@ -61,6 +61,7 @@ def translate_cues(cues: list[Cue], tr: Translator, src: str, dst: str, batch_si
     except (OSError, ValueError, KeyError):
         pass
     result: list[str] = []
+    total_batches = -(-len(cues) // batch_size)
     for lo in range(0, len(cues), batch_size):
         hi = min(lo + batch_size, len(cues))
         key = str(lo)
@@ -71,6 +72,6 @@ def translate_cues(cues: list[Cue], tr: Translator, src: str, dst: str, batch_si
             tmp.write_text(json.dumps({"fp": fp, "done": done}, ensure_ascii=False), "utf-8")
             os.replace(tmp, checkpoint)
         result += done[key]
-        progress(hi / len(cues), f"{hi}/{len(cues)}")
+        progress((lo // batch_size + 1) / total_batches, f"batch {lo // batch_size + 1}/{total_batches}")
     checkpoint.unlink(missing_ok=True)
     return [Cue(c.start, c.end, t.strip() or c.text) for c, t in zip(cues, result, strict=True)]

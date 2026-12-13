@@ -12,7 +12,7 @@ from ..domain.subtitles import Cue, parse_cues, to_srt, to_vtt
 from .settings import SettingsStore
 
 VIDEO_EXTS = {".mp4", ".mkv", ".webm", ".mov", ".avi", ".m4v"}
-LANGS = {"fa", "en"}
+LANGS = {"fa", "en", "fa-yt"}  # fa-yt: YouTube machine translation, kept apart from our own `fa`
 
 
 def _norm_names(names: list[str]) -> list[str]:
@@ -52,7 +52,7 @@ class Library:
                 "SELECT c.name FROM categories c JOIN video_categories vc ON vc.category_id=c.id WHERE vc.video_id=? ORDER BY c.name", (vid,))]
             v["tags"] = [x["name"] for x in conn.execute(
                 "SELECT t.name FROM tags t JOIN video_tags vt ON vt.tag_id=t.id WHERE vt.video_id=? ORDER BY t.name", (vid,))]
-            v["subtitles"] = [dict(x) for x in conn.execute("SELECT lang, kind FROM subtitles WHERE video_id=?", (vid,))]
+            v["subtitles"] = [dict(x) for x in conn.execute("SELECT lang, kind, provider FROM subtitles WHERE video_id=?", (vid,))]
             v["has_thumb"] = bool(v.pop("thumb_path"))
             v["playable"] = bool(v.pop("file_path")) and v["status"] == "ready"
             out.append(v)
@@ -230,7 +230,7 @@ class Library:
     def subtitle_file(self, video_id: int, lang: str) -> Path:
         return self.settings.storage_root() / "subs" / str(video_id) / f"{lang}.vtt"
 
-    def save_subtitle(self, video_id: int, lang: str, kind: str, cues: list[Cue]) -> None:
+    def save_subtitle(self, video_id: int, lang: str, kind: str, cues: list[Cue], provider: str | None = None) -> None:
         if lang not in LANGS:
             raise Invalid("Unsupported subtitle language")
         self.raw_video(video_id)
@@ -240,9 +240,9 @@ class Library:
         tmp.write_text(to_vtt(cues), "utf-8")
         tmp.replace(path)  # atomic: readers never see a half-written file
         with self.db.tx() as conn:
-            conn.execute("INSERT INTO subtitles(video_id,lang,kind,path) VALUES(?,?,?,?) "
-                         "ON CONFLICT(video_id,lang) DO UPDATE SET kind=excluded.kind, path=excluded.path",
-                         (video_id, lang, kind, self.rel(path)))
+            conn.execute("INSERT INTO subtitles(video_id,lang,kind,path,provider) VALUES(?,?,?,?,?) "
+                         "ON CONFLICT(video_id,lang) DO UPDATE SET kind=excluded.kind, path=excluded.path, provider=excluded.provider",
+                         (video_id, lang, kind, self.rel(path), provider))
 
     def subtitle_info(self, video_id: int, lang: str) -> sqlite3.Row | None:
         with self.db.connect() as conn:

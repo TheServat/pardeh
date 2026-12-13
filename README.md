@@ -1,0 +1,100 @@
+# Pardeh (پرده)
+
+A local video library and player with categories, tags and playlists. Paste a YouTube link (video or playlist) and
+Pardeh downloads it with yt-dlp, fetches Persian/English subtitles, **generates English subtitles with a local
+speech-to-text model when none exist**, and translates English to Persian on demand. The player shows Persian (RTL) and
+English subtitles at the same time.
+
+* Backend: Python 3.12, FastAPI, SQLite (plain SQL), faster-whisper, yt-dlp
+* Frontend: Vue 3 + Vite + TypeScript, Persian-first RTL UI (Vazirmatn bundled), English switch
+* Runs on `127.0.0.1` only. The API is plain HTTP/JSON + SSE so the app can later be wrapped with Tauri.
+
+## Setup
+
+Requirements: [uv](https://docs.astral.sh/uv/) (`pip install uv`), Node 20+, ffmpeg on PATH.
+
+```powershell
+cd backend
+uv sync                 # creates .venv with Python 3.12; installs yt-dlp, faster-whisper, deno, PO-token plugin
+# optional, NVIDIA GPU: CUDA libraries for faster-whisper (~1 GB)
+uv sync --extra cuda
+cd ../frontend
+npm install
+```
+
+Run (backend with reload on :8765 + Vite on :5173, open http://127.0.0.1:5173):
+
+```powershell
+python scripts/dev.py
+python scripts/dev.py --prod     # build the frontend and serve everything from http://127.0.0.1:8765
+```
+
+Tests: `cd backend && .venv\Scripts\python -m pytest` and `cd frontend && npm test && npm run build`.
+Tests never touch YouTube, Ollama or paid APIs (everything is mocked).
+
+### YouTube specifics
+
+* yt-dlp needs a JavaScript runtime: `uv sync` installs the `deno` PyPI package into the venv, and Pardeh puts the venv
+  `Scripts` folder on PATH for yt-dlp. Settings shows whether deno is found.
+* `bgutil-ytdlp-pot-provider` (PO-token plugin) is installed. For the strongest results also run its token server
+  (Docker: `docker run --name bgutil -p 4416:4416 -d brainicism/bgutil-ytdlp-pot-provider`).
+* "Sign in to confirm you're not a bot": give Pardeh cookies from a **secondary Google account**:
+  Settings -> YouTube cookies (upload/paste `cookies.txt`, or use the companion extension in `extension/`).
+  Cookies are stored in `data/cookies.txt`, never logged and never returned by the API.
+* YouTube changes often: Settings -> "Update downloader" upgrades yt-dlp and the plugin without restarting.
+
+## Models (not downloaded during development)
+
+Defaults are the large production choices; development tested with small ones.
+
+```powershell
+# Speech to text: faster-whisper downloads the model on first use into data/models/whisper.
+# Default `large-v3-turbo` (int8, fits 4 GB VRAM, ~1.6 GB download). Small ones for quick tests: base (~145 MB), small (~480 MB).
+# Choose model/device/compute type in Settings.
+
+# Translation: Ollama (default provider, model `translategemma`)
+ollama pull translategemma
+```
+
+Subtitle policy: manual YouTube subtitles first; otherwise YouTube's auto-captions (`en-orig`) cleaned into proper cues;
+Whisper only when no English exists (and per video on request). YouTube's machine-translated Persian is kept as a separate
+track; Pardeh's own translation is preferred, switchable in the player's CC menu.
+
+## Translation providers (Settings)
+
+| Provider | Notes |
+|---|---|
+| Ollama (local, default) | `ollama pull translategemma`; set URL/model in Settings |
+| Google Translate | free, **unofficial and rate limited** web endpoint |
+| OpenRouter | API key, model id e.g. `google/gemma-3-27b-it:free` |
+| Gemini | API key (sent in a header, never in URLs/logs) |
+
+API keys live in `data/secrets.json` (git-ignored) and are masked in the UI.
+Translation works in batches with surrounding context, validates the cue count (splits the batch on mismatch), retries
+with backoff and resumes from a checkpoint after a restart.
+
+## Status / not implemented
+
+* **Parakeet TDT 0.6B v3** engine: interface and Settings entry exist, but the sherpa-onnx path is a stub
+  (raises "not implemented"); faster-whisper is complete.
+* Whisper on this machine's GPU needs the `cuda` extra; without it `auto` falls back to CPU int8.
+* Tauri wrapper not included; changing the storage folder does not move existing files.
+
+## Layout
+
+```
+backend/pardeh/{domain,services,adapters,api}   # pure logic / use cases / yt-dlp,STT,translators,SQLite / HTTP
+frontend/src                                     # Vue app (lib/ holds pure, tested logic)
+extension/                                       # optional cookie-export browser extension (MV3)
+scripts/dev.py                                   # one command dev runner
+```
+
+## شروع سریع (فارسی)
+
+1. نصب: `pip install uv` سپس در پوشهٔ `backend` دستور `uv sync` و در پوشهٔ `frontend` دستور `npm install`.
+2. اجرا: `python scripts/dev.py` و باز کردن `http://127.0.0.1:5173`.
+3. افزودن ویدیو: روی «افزودن ویدیو» بزنید و نشانی ویدیو یا فهرست پخش یوتیوب را بچسبانید.
+4. اگر یوتیوب «ربات نیستم» خواست: تنظیمات ← «کوکی‌های یوتیوب» (با یک حساب گوگل دوم).
+5. زیرنویس: اگر انگلیسی نبود خودکار ساخته می‌شود؛ با «ترجمه به فارسی» ترجمه کنید. مدل‌ها در تنظیمات قابل انتخاب‌اند
+   (برای Ollama: `ollama pull translategemma`).
+6. در پخش‌کننده کلید `?` میان‌برها را نشان می‌دهد؛ `C` و `E` زیرنویس فارسی و انگلیسی را روشن/خاموش می‌کنند.

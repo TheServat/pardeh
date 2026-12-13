@@ -36,7 +36,7 @@ def parse_cues(content: str) -> list[Cue]:
     """Parse WebVTT or SRT text into cues. Tolerant: skips malformed blocks."""
     content = content.lstrip("﻿").replace("\r\n", "\n").replace("\r", "\n")
     cues: list[Cue] = []
-    for block in re.split(r"\n{2,}", content):
+    for block in re.split(r"\n[ \t]*\n(?:[ \t]*\n)*", content):
         lines = block.split("\n")
         for i, line in enumerate(lines):
             m = _ARROW.match(line)
@@ -87,7 +87,47 @@ def clean_auto_captions(cues: list[Cue]) -> list[Cue]:
     for i in range(len(result) - 1):
         if result[i].end > result[i + 1].start:
             result[i] = replace(result[i], end=result[i + 1].start)
-    return [c for c in result if c.end > c.start]
+    return merge_short_cues([c for c in result if c.end > c.start])
+
+
+def merge_short_cues(cues: list[Cue], max_chars: int = 84, max_line: int = 42, max_duration: float = 7.0, max_gap: float = 0.35) -> list[Cue]:
+    """Merge consecutive fragments into readable cues of at most two lines."""
+    out: list[Cue] = []
+    for c in cues:
+        if out:
+            p = out[-1]
+            joined = p.text.replace("\n", " ") + " " + c.text
+            if (c.start - p.end <= max_gap and len(joined) <= max_chars and c.end - p.start <= max_duration
+                    and not re.search(r"[.!?؟…]$", p.text)):
+                out[-1] = Cue(p.start, c.end, _wrap(joined, max_line, 2))
+                continue
+        out.append(c)
+    return out
+
+
+def plan_subtitles(manual: list[str], auto: list[str], wanted: list[str]) -> list[tuple[str, str]]:
+    """Decide which YouTube tracks to fetch: returns (youtube_lang, our_track) pairs.
+
+    English: manual `en`, else the original-language auto track `en-orig`, else auto `en` when the
+    video is spoken in English (no other `-orig` track exists, so `en` is not a machine translation).
+    Persian: manual `fa` as `fa`; otherwise YouTube's machine translation is stored as the separate
+    `fa-yt` track so our own translation (`fa`) stays the preferred one.
+    """
+    plan: list[tuple[str, str]] = []
+    if "en" in wanted:
+        others = [l for l in auto if l.endswith("-orig") and l != "en-orig"]
+        if "en" in manual:
+            plan.append(("en", "en"))
+        elif "en-orig" in auto:
+            plan.append(("en-orig", "en"))
+        elif "en" in auto and not others:
+            plan.append(("en", "en"))
+    if "fa" in wanted:
+        if "fa" in manual:
+            plan.append(("fa", "fa"))
+        elif "fa" in auto:
+            plan.append(("fa", "fa-yt"))
+    return plan
 
 
 @dataclass(frozen=True)

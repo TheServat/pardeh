@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS subtitles (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   video_id INTEGER NOT NULL REFERENCES videos(id) ON DELETE CASCADE,
   lang TEXT NOT NULL,
-  kind TEXT NOT NULL,          -- manual | auto | generated | translated | uploaded
+  kind TEXT NOT NULL,          -- manual | youtube-auto | youtube-mt | generated | translated | edited | uploaded
   path TEXT NOT NULL,          -- relative to the storage root
   UNIQUE (video_id, lang));
 CREATE TABLE IF NOT EXISTS jobs (
@@ -73,6 +73,9 @@ class Database:
         path.parent.mkdir(parents=True, exist_ok=True)
         with self.connect() as c:
             c.executescript(SCHEMA)
+            cols = {r["name"] for r in c.execute("PRAGMA table_info(subtitles)")}
+            if "provider" not in cols:  # lightweight migration for databases created before this column existed
+                c.execute("ALTER TABLE subtitles ADD COLUMN provider TEXT")
 
     @contextmanager
     def connect(self) -> Iterator[sqlite3.Connection]:
