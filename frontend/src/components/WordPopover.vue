@@ -5,7 +5,7 @@ import type { WordPick } from '../learningTypes'
 import Button from './Button.vue'
 
 const props = defineProps<{ pick: WordPick; state: 'loading' | 'ready' | 'error'; meaning: string; saved: boolean; saving: boolean; error?: string }>()
-const emit = defineEmits<{ save: []; close: []; retry: [] }>()
+const emit = defineEmits<{ save: []; close: []; retry: []; known: [] }>()
 
 const style = computed(() => {  // keep the card inside the viewport
   const w = 300; const left = Math.min(Math.max(8, props.pick.x - w / 2), window.innerWidth - w - 8)
@@ -31,6 +31,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey, true))
     <p class="muted small ctx" dir="ltr">{{ pick.sentence }}</p>
     <footer>
       <Button variant="primary" size="sm" :icon="saved ? 'check' : 'bookmark'" :loading="saving" :disabled="state !== 'ready' || saved" data-testid="save-word" @click="emit('save')">{{ saved ? t('ln_saved') : t('ln_saveWord') }}</Button>
+      <Button variant="secondary" size="sm" icon="check" :disabled="state !== 'ready'" data-testid="known-word" @click="emit('known')">{{ t('ln_iKnow') }}</Button>
       <Button variant="ghost" size="sm" icon="vocabulary" to="/vocabulary">{{ t('ln_vocabulary') }}</Button>
     </footer>
   </div>

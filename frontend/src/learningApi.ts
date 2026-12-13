@@ -32,5 +32,10 @@ export const learningApi = {
 
   sprite: (id: number, signal?: AbortSignal) => req<SpriteInfo>('GET', `/videos/${id}/sprite`, undefined, signal),
   reveal: (id: number) => req<void>('POST', `/videos/${id}/reveal`),
+  knownWord: (word: string) => req<{ lemma: string }>('POST', '/words/known', { word }),
+  unknownWord: (word: string) => req<void>('DELETE', `/words/known/${encodeURIComponent(word)}`),
+  wordStatuses: (id: number, signal?: AbortSignal) => req<Record<string, string>>('GET', `/videos/${id}/words`, undefined, signal),
+  comprehension: (id: number, signal?: AbortSignal) => req<{ percent: number | null; known: number; total: number }>('GET', `/videos/${id}/comprehension`, undefined, signal),
+  libraryComprehension: (signal?: AbortSignal) => req<Record<number, number | null>>('GET', '/library/comprehension', undefined, signal),
   continueWatching: (signal?: AbortSignal) => req<Video[]>('GET', '/continue', undefined, signal),
 }

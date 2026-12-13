@@ -72,3 +72,10 @@
 .subs .line.fa.blur { pointer-events: auto; }
 .subs .line.fa.blur:hover, .subs.reveal .line.fa.blur, .tr-fa.blur:hover, .tr-fa.blur.reveal { filter: none; }
 @media (prefers-reduced-motion: reduce) { .subs .line.fa.blur, .tr-fa.blur { transition: none; } }
+
+/* word status: new (blue), learning (amber), known (plain) */
+.w.st-new { text-decoration: underline dotted rgba(124,183,255,.7); text-underline-offset: 3px; color: #cfe3ff; }
+.w.st-learning { text-decoration: underline rgba(240,162,74,.9); text-underline-offset: 3px; color: #ffd9a6; }
+.w.st-known { color: inherit; opacity: .75; }
+.comp-badge { position: absolute; inset-block-end: 10px; inset-inline-start: 8px; background: #000b; color: var(--ok); padding: 0 .45rem; border-radius: 6px; font-size: .78rem; font-weight: 700; }
+.chip.comp { color: var(--ok); box-shadow: inset 0 0 0 1px rgba(108,199,136,.5); }

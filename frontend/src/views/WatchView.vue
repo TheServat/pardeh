@@ -11,6 +11,7 @@ import VideoPlayer from '../components/VideoPlayer.vue'
 import WordPopover from '../components/WordPopover.vue'
 import { learningApi } from '../learningApi'
 import type { Bookmark, Offsets, SpriteInfo, WordPick } from '../learningTypes'
+import { comprehension as scores } from '../learningStore'
 import { shiftCues } from '../lib/offset'
 import { loadBlur, saveBlur } from '../lib/blur'
 import { buildRows } from '../lib/transcript'
@@ -43,6 +44,17 @@ const offsets = ref<Offsets>({})
 const sprite = ref<SpriteInfo | null>(null)
 const panelCollapsed = ref(localStorage.getItem('pardeh.transcript') === '0')
 const togglePanel = () => { panelCollapsed.value = !panelCollapsed.value; localStorage.setItem('pardeh.transcript', panelCollapsed.value ? '0' : '1') }
+const statuses = ref<Record<string, string>>({})
+const comprehensionPct = computed(() => scores[Number(props.id)] ?? null)
+let statusCtl: AbortController | null = null
+async function refreshStatuses(): Promise<void> {  // newest request wins; a late answer is dropped
+  statusCtl?.abort(); statusCtl = new AbortController()
+  const signal = statusCtl.signal; const id = Number(props.id)
+  try {
+    const [s, c] = await Promise.all([learningApi.wordStatuses(id, signal), learningApi.comprehension(id, signal)])
+    if (!signal.aborted) { statuses.value = s; scores[id] = c.percent }
+  } catch { /* statuses are an enhancement */ }
+}
 let aux = new AbortController()
 let spriteTimer = 0
 let ctl = new AbortController()
@@ -74,7 +86,7 @@ async function load(): Promise<void> {
 const off = onJobFinished(() => { if (video.value) void api.video(video.value.id).then((v) => { video.value = v; return loadSubs(v) }).catch(() => undefined) })
 onMounted(load)
 onBeforeUnmount(() => {
-  off(); ctl.abort(); aux.abort(); clearTimeout(spriteTimer); clearTimeout(offsetTimer); lookupCtl?.abort()
+  off(); ctl.abort(); aux.abort(); statusCtl?.abort(); clearTimeout(spriteTimer); clearTimeout(offsetTimer); lookupCtl?.abort()
   const snap = player.value?.snapshot()  // a playing video continues in the corner when leaving for another page
   if (video.value && shouldMini(snap, router.currentRoute.value.path)) {
     openMini({ id: video.value.id, title: video.value.title, src: `/api/videos/${video.value.id}/stream`, position: snap!.time, poster: video.value.has_thumb ? `/api/videos/${video.value.id}/thumb` : undefined })
@@ -96,6 +108,7 @@ async function loadAux(v: Video): Promise<void> {
     if (s?.status === 'pending' && ++tries < 40) spriteTimer = window.setTimeout(poll, 3000)
   }
   void poll()
+  void refreshStatuses()
 }
 
 // ---- sync offsets (absolute values, saved in order after a short pause) ----------------
@@ -153,7 +166,13 @@ async function saveWord(): Promise<void> {
   try {
     await learningApi.saveWord({ word: p.word, meaning: lookup.value.meaning, sentence: p.sentence, sentence_fa: p.sentenceFa, video_id: idNum(), at: p.time })
     if (pick.value === p) lookup.value.saved = true
+    void refreshStatuses()
   } catch (e) { toastError(e) } finally { lookup.value.saving = false }
+}
+async function markKnown(): Promise<void> {
+  const p = pick.value
+  if (!p) return
+  try { await learningApi.knownWord(p.word); closeWord(); await refreshStatuses() } catch (e) { toastError(e) }
 }
 function closeWord(): void {
   lookupCtl?.abort(); lookupSeq++; pick.value = null
@@ -219,7 +238,7 @@ const delSub = (lang: string) => guard(async () => { if (confirm(t('deleteConfir
       <VideoPlayer v-if="video.playable" ref="player" :src="`/api/videos/${video.id}/stream`" :poster="video.has_thumb ? `/api/videos/${video.id}/thumb` : undefined"
         :fa="fa" :en="enShifted" :bookmarks="bookmarks" :sprite="sprite" :offsets="offsets" :fa-tracks="faTracks" :fa-track="faTrack" :start-at="startAt" :has-prev="!!prev" :has-next="!!next" :autoplay="autoplay" :theater="theater"
         @fa-track="setFaTrack" @ended="onEnded" @next="go(next)" @prev="go(prev)" @position="savePos" @theater="toggleTheater"
-        @word="openWord" @bookmark="addBookmark" @offset="setOffset" :blur-fa="blurFa" @blur-fa="setBlur" />
+        @word="openWord" @bookmark="addBookmark" @offset="setOffset" :blur-fa="blurFa" :statuses="statuses" @blur-fa="setBlur" />
       <p v-else class="muted pending-note">{{ t('pending') }}</p>
 
       <div class="info">
@@ -228,6 +247,7 @@ const delSub = (lang: string) => guard(async () => { if (confirm(t('deleteConfir
           <span v-if="video.duration">{{ formatTime(video.duration) }}</span>
           <a v-if="video.source_url" :href="video.source_url" target="_blank" rel="noopener noreferrer" dir="ltr">{{ sourceHost }} ↗</a>
           <span v-else>{{ t('localFile') }}</span>
+          <span v-if="comprehensionPct !== null" class="chip comp" :title="t('ln_comprehension')" data-testid="comp-chip">{{ comprehensionPct }}% {{ t('ln_understood') }}</span>
           <span v-for="c in video.categories" :key="c" class="chip plain">{{ c }}</span>
         </p>
       </div>
@@ -262,7 +282,7 @@ const delSub = (lang: string) => guard(async () => { if (confirm(t('deleteConfir
     </section>
 
     <div class="side">
-      <TranscriptPanel v-if="video.playable" :rows="rows" :time="player?.time ?? 0" :bookmarks="bookmarks" :collapsed="panelCollapsed" :can-edit-fa="faTrack === 'fa'" :blur-fa="blurFa"
+      <TranscriptPanel v-if="video.playable" :rows="rows" :time="player?.time ?? 0" :bookmarks="bookmarks" :collapsed="panelCollapsed" :can-edit-fa="faTrack === 'fa'" :blur-fa="blurFa" :statuses="statuses"
         @toggle="togglePanel" @seek="player?.seek($event)" @word="openWord" @edit="editCue"
         @bookmark-add="addBookmark()" @bookmark-delete="removeBookmark" @bookmark-note="noteBookmark" />
     <aside v-if="playlist" class="rail-up">
@@ -275,6 +295,6 @@ const delSub = (lang: string) => guard(async () => { if (confirm(t('deleteConfir
     </aside>
     </div>
     <WordPopover v-if="pick" :pick="pick" :state="lookup.state" :meaning="lookup.meaning" :saved="lookup.saved" :saving="lookup.saving"
-      @save="saveWord" @close="closeWord" @retry="runLookup(pick.word)" />
+      @save="saveWord" @known="markKnown" @close="closeWord" @retry="runLookup(pick.word)" />
   </div>
 </template>

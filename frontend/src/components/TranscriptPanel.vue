@@ -5,11 +5,12 @@ import { formatTime } from '../lib/cues'
 import { FOLLOW_PAUSE_MS, filterRows, rowAt, shouldFollow, type Row } from '../lib/transcript'
 import { revealHeld } from '../lib/blur'
 import { flatten, isolateLtr } from '../lib/subtitleView'
+import { statusOf } from '../lib/wordStatus'
 import { plain, tokenize } from '../lib/words'
 import type { Bookmark, WordPick } from '../learningTypes'
 import Button from './Button.vue'
 
-const props = defineProps<{ rows: Row[]; time: number; bookmarks: Bookmark[]; collapsed: boolean; canEditFa: boolean; blurFa?: boolean }>()
+const props = defineProps<{ rows: Row[]; time: number; bookmarks: Bookmark[]; collapsed: boolean; canEditFa: boolean; blurFa?: boolean; statuses?: Record<string, string> }>()
 const emit = defineEmits<{
   seek: [seconds: number]; word: [pick: WordPick]; toggle: []
   edit: [e: { track: 'en' | 'fa'; index: number; text: string }]
@@ -90,7 +91,7 @@ const canEdit = (r: Row, track: 'en' | 'fa') => (track === 'en' ? r.enIndex !== 
               </template>
               <template v-else>
                 <template v-for="(tok, i) in tokenize(flatten(r.en))" :key="i">
-                  <span v-if="tok.word" class="w" role="button" tabindex="0" @click.stop="pick($event, r, tok.word)" @keydown.enter.stop="pick($event as unknown as MouseEvent, r, tok.word)">{{ tok.text }}</span>
+                  <span v-if="tok.word" class="w" :class="'st-' + statusOf(statuses, tok.word)" role="button" tabindex="0" @click.stop="pick($event, r, tok.word)" @keydown.enter.stop="pick($event as unknown as MouseEvent, r, tok.word)">{{ tok.text }}</span>
                   <template v-else>{{ tok.text }}</template>
                 </template>
                 <Button v-if="canEdit(r, 'en')" class="edit" variant="ghost" size="sm" round icon="edit" :label="t('ln_editCue')" @click="startEdit('en', r)" />

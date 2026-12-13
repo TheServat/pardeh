@@ -10,11 +10,12 @@ import { formatOffset, stepOffset } from '../lib/offset'
 import { blurKeyAction, revealHeld } from '../lib/blur'
 import { tileStyle } from '../lib/sprite'
 import Icon from './Icon.vue'
+import { statusOf } from '../lib/wordStatus'
 import { plain, tokenize } from '../lib/words'
 import type { Bookmark, SpriteInfo, WordPick } from '../learningTypes'
 
 const props = defineProps<{ src: string; poster?: string; fa: Cue[]; en: Cue[]; startAt: number; hasPrev: boolean; hasNext: boolean; autoplay: boolean; theater?: boolean; faTracks?: string[]; faTrack?: string
-  bookmarks?: Bookmark[]; sprite?: SpriteInfo | null; offsets?: Record<string, number>; blurFa?: boolean }>()
+  bookmarks?: Bookmark[]; sprite?: SpriteInfo | null; offsets?: Record<string, number>; blurFa?: boolean; statuses?: Record<string, string> }>()
 const emit = defineEmits<{ ended: []; next: []; prev: []; position: [seconds: number]; theater: []; faTrack: [key: 'fa' | 'fa-yt']
   word: [pick: WordPick]; bookmark: [seconds: number]; offset: [track: string, value: number]; blurFa: [on: boolean] }>()
 
@@ -175,7 +176,7 @@ const shortcuts = [['Space / K', 'playPause'], ['← →', 'seek5'], ['J / L', '
       <div v-for="(l, i) in lines" :key="i + l.lang + l.text" class="line" :class="[l.lang, { blur: blurFa && l.lang === 'fa' }]" :dir="l.dir">
         <template v-if="l.lang === 'en'">
           <template v-for="(tok, j) in tokenize(l.text)" :key="j">
-            <span v-if="tok.word" class="w" role="button" @click.stop="pickWord($event, tok.word, l.text)">{{ tok.text }}</span>
+            <span v-if="tok.word" class="w" :class="'st-' + statusOf(statuses, tok.word)" role="button" @click.stop="pickWord($event, tok.word, l.text)">{{ tok.text }}</span>
             <template v-else>{{ tok.text }}</template>
           </template>
         </template>

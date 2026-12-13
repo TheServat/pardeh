@@ -5,6 +5,7 @@ import { formatTime } from '../lib/cues'
 import { resumePercent } from '../lib/playerLogic'
 import { useJob } from '../stores'
 import ProgressRing from './ProgressRing.vue'
+import { comprehension } from '../learningStore'
 import VideoMenu from './VideoMenu.vue'
 import type { Video } from '../types'
 
@@ -21,6 +22,7 @@ const resume = computed(() => resumePercent(props.video.position, props.video.du
       <span v-if="video.duration" class="dur">{{ formatTime(video.duration) }}</span>
       <span v-if="dl.state === 'running' || dl.state === 'queued'" class="ring-over"><ProgressRing :progress="dl" :size="52" /></span>
       <span v-else-if="!video.playable" class="badge-pending">{{ t('pending') }}</span>
+      <span v-if="comprehension[video.id] != null" class="comp-badge" :title="t('ln_comprehension')" data-testid="comp-badge">{{ comprehension[video.id] }}%</span>
       <span v-if="resume" class="resume"><i :style="{ width: resume + '%' }" /></span>
     </span>
     <span class="meta">

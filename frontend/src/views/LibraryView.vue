@@ -8,6 +8,8 @@ import Shelf from '../components/Shelf.vue'
 import VideoCard from '../components/VideoCard.vue'
 import { t } from '../i18n'
 import { formatTime } from '../lib/cues'
+import { comprehension, loadComprehension } from '../learningStore'
+import { sortByComprehension, type SortKey } from '../lib/wordStatus'
 import { resumePercent } from '../lib/playerLogic'
 import { categoryShelves, continueWatching } from '../lib/shelves'
 import { onJobFinished } from '../stores'
@@ -20,6 +22,8 @@ const cats = ref<NameCount[]>([])
 const tags = ref<NameCount[]>([])
 const lists = ref<Playlist[]>([])
 const q = ref(''); const category = ref(''); const tag = ref('')
+const sort = ref<SortKey>('newest')
+const sorted = computed(() => sortByComprehension(videos.value, sort.value, comprehension))
 const url = ref(''); const path = ref(''); const showAdd = ref(false)
 const loading = ref(true)
 let ctl: AbortController | null = null
@@ -46,7 +50,7 @@ let timer: number | undefined
 watch(videosChanged, () => { void load(); void loadFacets() })  // a menu deleted or changed a video
 watch([q, category, tag], () => { clearTimeout(timer); timer = window.setTimeout(load, 250) })
 const off = onJobFinished(() => { void load(); void loadFacets() })
-onMounted(() => { void load(); void loadFacets().catch(() => undefined) })
+onMounted(() => { void load(); void loadFacets().catch(() => undefined); void loadComprehension() })
 onBeforeUnmount(() => { off(); ctl?.abort(); clearTimeout(timer) })
 
 async function submit(): Promise<void> {
@@ -82,6 +86,7 @@ async function upload(e: Event): Promise<void> {
     <div class="toolbar">
       <input v-model="q" class="search" :placeholder="t('search')" />
       <select v-model="category"><option value="">{{ t('allCategories') }}</option><option v-for="c in cats" :key="c.name" :value="c.name">{{ c.name }} ({{ c.count }})</option></select>
+      <select v-model="sort" :aria-label="t('ln_sort')" data-testid="sort"><option value="newest">{{ t('ln_sortNewest') }}</option><option value="comprehension-high">{{ t('ln_sortHigh') }}</option><option value="comprehension-low">{{ t('ln_sortLow') }}</option></select>
       <select v-model="tag"><option value="">{{ t('allTags') }}</option><option v-for="g in tags" :key="g.name" :value="g.name">{{ g.name }} ({{ g.count }})</option></select>
       <Button variant="primary" icon="plus" :pressed="showAdd" @click="showAdd = !showAdd">{{ t('addVideo') }}</Button>
     </div>
@@ -110,7 +115,7 @@ async function upload(e: Event): Promise<void> {
       <Shelf v-for="s in shelves" :key="s.key" :title="s.title"><VideoCard v-for="v in s.videos" :key="v.id" :video="v" /></Shelf>
       <section class="shelf">
         <header><h2>{{ filtering ? t('results') : t('allVideos') }}</h2></header>
-        <div class="grid"><VideoCard v-for="v in videos" :key="v.id" :video="v" /></div>
+        <div class="grid"><VideoCard v-for="v in sorted" :key="v.id" :video="v" /></div>
       </section>
     </template>
   </div>
