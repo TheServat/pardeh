@@ -9,7 +9,21 @@ English subtitles at the same time.
 
 * Backend: Python 3.12, FastAPI, SQLite (plain SQL), faster-whisper, yt-dlp
 * Frontend: Vue 3 + Vite + TypeScript, Persian-first RTL UI (Vazirmatn bundled), English switch
-* Runs on `127.0.0.1` only. The API is plain HTTP/JSON + SSE so the app can later be wrapped with Tauri.
+* Runs on `127.0.0.1` by default (optional, token-protected LAN access). The API is plain HTTP/JSON + SSE so the app can
+  later be wrapped with Tauri.
+
+## Features
+
+| Area | What you get |
+|---|---|
+| Library | Categories, tags, playlists (YouTube playlists recreated), continue watching, Ctrl+K command palette, search across every subtitle |
+| Download | YouTube video or playlist via yt-dlp, channel/playlist subscriptions with a background checker, cookie helper for the bot check |
+| Subtitles | Manual or auto YouTube captions rebuilt into sentence-aligned cues from word timing; local Whisper when no English exists; Persian translation (Google, Ollama, OpenRouter, Gemini) |
+| Player | Persian (RTL) and English at once, bilingual transcript, sync offset, cue editor, bookmarks, chapters, seek-bar previews, cinema glow, mini player, audio-only mode with sleep timer |
+| Learning | Click a word for its meaning, vocabulary with spaced-repetition flashcards, word colours (new / learning / known), comprehension score per video, sentence repeat, auto-pause, blurred Persian until you ask, Anki export with audio and image |
+| AI | Summary article with clickable timestamps, generated chapters, per-task model picker with prices and recommendations |
+| Export | Anki deck (.apkg), MP3 of a video, summary as Markdown |
+| Phone | Optional LAN access with a QR token, installable PWA |
 
 ## Setup
 
@@ -87,7 +101,24 @@ subscriptions with a background checker (`/subscriptions`), a per-task model pic
 Settings, and optional access from a phone on the local network with a QR token and an installable PWA. Details, endpoints
 and safety notes: [docs/discover.md](docs/discover.md).
 
+## Keyboard shortcuts (player)
+
+| Key | Action |
+|---|---|
+| `Space` / `K` | play / pause |
+| `C` / `E` | Persian / English subtitles on or off |
+| `H` (hold) / `Shift+H` | reveal blurred Persian / toggle blur |
+| `R` / `A` | repeat the current line / auto-pause after each line |
+| `[` / `]` | subtitles 0.1 s earlier / later |
+| `B` | add a bookmark |
+| `T` | cinema mode |
+| `Ctrl+K` | command palette |
+| `?` | all shortcuts |
+
 ## Status / not implemented
+
+* Planned: playlist autoplay with countdown and watched markers, a statistics page, subtitle download (SRT/VTT) and MKV
+  export with both subtitles (the database already has the columns).
 
 * **Parakeet TDT 0.6B v3** engine: interface and Settings entry exist, but the sherpa-onnx path is a stub
   (raises "not implemented"); faster-whisper is complete.
@@ -112,9 +143,17 @@ scripts/dev.py                                   # one command dev runner
 5. زیرنویس: اگر انگلیسی نبود خودکار ساخته می‌شود؛ با «ترجمه به فارسی» ترجمه کنید. مدل‌ها در تنظیمات قابل انتخاب‌اند
    (برای Ollama: `ollama pull translategemma`).
 6. در پخش‌کننده کلید `?` میان‌برها را نشان می‌دهد؛ `C` و `E` زیرنویس فارسی و انگلیسی را روشن/خاموش می‌کنند.
+7. یادگیری زبان: روی هر کلمهٔ انگلیسی بزنید تا معنی‌اش بیاید و در «واژه‌ها» ذخیره شود؛ مرور با فلش‌کارت و خروجی Anki.
+8. خلاصهٔ مقاله‌ای، فصل‌ها و جست‌وجو در گفتار همهٔ ویدیوها در صفحهٔ تماشا و منوی بالا هستند. مدل هر کار را در تنظیمات انتخاب کنید.
 
 ## Brand
 
 `brand/mark.svg` is the app mark (a stage curtain open on a play symbol, two subtitle lines for fa/en) and
 `brand/cover.html` the cover image. `bash scripts/render_brand.sh` renders both with headless Edge/Chrome and installs
 the favicon and PWA icons in `frontend/public`; bump `CACHE` in `frontend/public/sw.js` when an icon changes.
+
+## License
+
+Copyright (c) 2026 Sajjad Servatjoo. **All rights reserved.** The source is published for viewing only; using, copying,
+modifying or distributing it requires written permission. See [LICENSE](LICENSE) and
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Download only content you have the right to download.
