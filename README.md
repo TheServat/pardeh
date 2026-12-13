@@ -79,6 +79,14 @@ with backoff and resumes from a checkpoint after a restart.
 
 Transcript panel, click-a-word meanings with a vocabulary deck and spaced-repetition review, sentence repeat, auto-pause, subtitle sync offsets, cue editing, bookmarks, seek-bar previews, cinema glow, mini player, continue watching and a Ctrl+K command palette. See [docs/learning.md](docs/learning.md).
 
+## Summaries, chapters, search, subscriptions, phone access
+
+AI summary article per video (Ollama, OpenRouter or Gemini, Persian or English, short or detailed, timestamps that seek the
+player), chapters (YouTube's own or LLM-generated), full-text search across all subtitles (`/search`), channel/playlist
+subscriptions with a background checker (`/subscriptions`), a per-task model picker with prices and recommendations in
+Settings, and optional access from a phone on the local network with a QR token and an installable PWA. Details, endpoints
+and safety notes: [docs/discover.md](docs/discover.md).
+
 ## Status / not implemented
 
 * **Parakeet TDT 0.6B v3** engine: interface and Settings entry exist, but the sherpa-onnx path is a stub
