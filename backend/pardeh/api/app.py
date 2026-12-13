@@ -55,7 +55,7 @@ class Services:
         self.cookies = CookieStore(cfg)
         self.lib = Library(self.db, self.settings)
         self.bus = EventBus()
-        self.queue = JobQueue(self.db, self.bus, lambda: {"net": self.settings.get().max_concurrent_downloads, "gpu": 1})
+        self.queue = JobQueue(self.db, self.bus, lambda: {"net": self.settings.get().max_concurrent_downloads, "gpu": 1, "media": 1})
         self.dl = dl
         self.pipes = Pipelines(cfg, self.lib, self.settings, self.queue, dl, self.cookies, stt_factory, translator_factory)
         self.discover = DiscoverServices(cfg, self.db, self.lib, self.settings, self.queue, self.pipes, dl, self.cookies)

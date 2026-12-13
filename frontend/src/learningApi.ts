@@ -37,5 +37,9 @@ export const learningApi = {
   wordStatuses: (id: number, signal?: AbortSignal) => req<Record<string, string>>('GET', `/videos/${id}/words`, undefined, signal),
   comprehension: (id: number, signal?: AbortSignal) => req<{ percent: number | null; known: number; total: number }>('GET', `/videos/${id}/comprehension`, undefined, signal),
   libraryComprehension: (signal?: AbortSignal) => req<Record<number, number | null>>('GET', '/library/comprehension', undefined, signal),
+  exportAnki: () => req<unknown>('POST', '/exports/anki'),
+  exportMp3: (id: number) => req<unknown>('POST', `/videos/${id}/export/mp3`),
+  exportMkv: (id: number) => req<unknown>('POST', `/videos/${id}/export/mkv`),
+  exportLink: async (kind: string, videoId?: number) => (await req<{ url: string }>('GET', `/exports/link?kind=${kind}${videoId !== undefined ? '&video_id=' + videoId : ''}`)).url,
   continueWatching: (signal?: AbortSignal) => req<Video[]>('GET', '/continue', undefined, signal),
 }

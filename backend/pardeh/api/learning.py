@@ -2,12 +2,15 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Query
+from starlette.background import BackgroundTask
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from ..adapters import shell
 from ..domain.errors import NotFound
+from ..services.anki import AnkiExport
 from ..services.cue_editor import CueEditor
+from ..services.export_files import ExportFiles, require_kind
 from ..services.known_words import KnownWords
 from ..services.library import LANGS
 from ..services.sprites import Sprites
@@ -70,6 +73,8 @@ def learning_router(svc) -> APIRouter:
     sprites = Sprites(svc.lib)
     editor = CueEditor(svc.lib)
     known = KnownWords(svc.db, svc.lib)
+    files = ExportFiles(svc.settings.storage_root)
+    anki = AnkiExport(svc.db, svc.lib, files, svc.queue)
     r = APIRouter(prefix="/api")
 
     def lang(value: str) -> str:
@@ -163,6 +168,31 @@ def learning_router(svc) -> APIRouter:
             raise NotFound("Video file not available")
         if not shell.reveal_in_file_manager(path):
             raise Invalid("Could not open the file manager")
+
+    # ---- exports (background jobs, one-time download links) -------------
+    @r.post("/exports/anki", status_code=202)
+    def export_anki():
+        return anki.submit()
+
+    @r.get("/exports/link")
+    def export_link(kind: str, video_id: int | None = None):
+        path, name, delete_after = export_target(kind, video_id)
+        return {"url": f"/api/files/{files.issue(path, name, delete_after)}"}
+
+    @r.get("/files/{token}")
+    def download_file(token: str):
+        link = files.take(token)
+        task = BackgroundTask(link.path.unlink, missing_ok=True) if link.delete_after else None
+        return FileResponse(link.path, filename=link.filename, background=task)
+
+    def export_target(kind: str, video_id: int | None):
+        require_kind(kind)
+        if kind == "anki":
+            path = anki.ready_path()
+            if path is None:
+                raise NotFound("Export not ready")
+            return path, "pardeh-words" + path.suffix, True
+        raise NotFound("Export not ready")
 
     # ---- seek-bar sprites ---------------------------------------------
     @r.get("/videos/{video_id}/sprite")

@@ -3,6 +3,8 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import Button from '../components/Button.vue'
 import EmptyState from '../components/EmptyState.vue'
+import ProgressButton from '../components/ProgressButton.vue'
+import { useExport } from '../exports'
 import Menu from '../components/Menu.vue'
 import type { MenuItem } from '../lib/menu'
 import Flashcards from '../components/Flashcards.vue'
@@ -16,6 +18,7 @@ const items = ref<WordCard[]>([]); const total = ref(0); const due = ref(0)
 const q = ref(''); const loading = ref(true)
 const review = ref<WordCard[] | null>(null)
 const router = useRouter()
+const anki = useExport('anki')
 let ctl: AbortController | null = null
 let seq = 0
 
@@ -54,6 +57,7 @@ const when = (w: WordCard) => (w.due_at <= Date.now() / 1000 ? t('ln_dueNow') : 
   <div class="vocab">
     <header class="row">
       <h1 class="grow">{{ t('ln_vocabulary') }} <span class="muted small">{{ total }}</span></h1>
+      <ProgressButton icon="download" :label="t('ln_exportAnki')" :progress="anki.progress.value" :disabled="!total" @start="anki.start" />
       <Button variant="primary" icon="play" :disabled="!due" data-testid="start-review" @click="startReview">{{ t('ln_review') }} ({{ due }})</Button>
     </header>
     <Flashcards v-if="review" :cards="review" @done="finished" />
