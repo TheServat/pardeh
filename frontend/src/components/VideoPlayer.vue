@@ -8,6 +8,7 @@ import { averageColor, easeColor, glowCss } from '../lib/ambient'
 import { autoPauseStep, currentCue, loopSeek, type Loop, type PauseState } from '../lib/loop'
 import { formatOffset, stepOffset } from '../lib/offset'
 import { tileStyle } from '../lib/sprite'
+import Icon from './Icon.vue'
 import { plain, tokenize } from '../lib/words'
 import type { Bookmark, SpriteInfo, WordPick } from '../learningTypes'
 
@@ -164,7 +165,7 @@ const shortcuts = [['Space / K', 'playPause'], ['← →', 'seek5'], ['J / L', '
     <video ref="video" :src="src" :poster="poster" :muted="muted" :playbackRate.prop="rate" preload="metadata" playsinline
       @loadedmetadata="onLoaded" @timeupdate="onTime" @play="paused = false" @pause="paused = true" @ended="emit('ended')"
       @click="menu ? (menu = null) : toggle()" @dblclick="fullscreen" @volumechange="volume = video!.volume" />
-    <button v-if="paused" class="big-play" :aria-label="t('play')" @click="toggle">▶</button>
+    <button v-if="paused" class="big-play" :aria-label="t('play')" @click="toggle"><Icon name="play" :size="34" /></button>
     <div class="subs" :class="{ lift: visible }" :style="{ bottom: prefs.bottom + '%', fontSize: 1.5 * prefs.size / 100 + 'rem' }" data-testid="subs">
       <div v-for="(l, i) in lines" :key="i + l.lang + l.text" class="line" :class="l.lang" :dir="l.dir">
         <template v-if="l.lang === 'en'">
@@ -190,15 +191,15 @@ const shortcuts = [['Space / K', 'playPause'], ['← →', 'seek5'], ['J / L', '
         </span>
       </div>
       <div class="bar">
-        <button :disabled="!hasPrev" :title="t('prev') + ' (P)'" @click="emit('prev')">⏮</button>
-        <button class="main" :title="paused ? t('play') : t('pause')" @click="toggle">{{ paused ? '▶' : '⏸' }}</button>
-        <button :disabled="!hasNext" :title="t('next') + ' (N)'" @click="emit('next')">⏭</button>
-        <button :title="'M'" @click="muted = !muted">{{ muted || volume === 0 ? '🔇' : '🔊' }}</button>
+        <button :disabled="!hasPrev" :title="t('prev') + ' (P)'" @click="emit('prev')"><Icon name="skip-prev" :size="20" /></button>
+        <button class="main" :title="paused ? t('play') : t('pause')" @click="toggle"><Icon :name="paused ? 'play' : 'pause'" :size="22" /></button>
+        <button :disabled="!hasNext" :title="t('next') + ' (N)'" @click="emit('next')"><Icon name="skip-next" :size="20" /></button>
+        <button :title="'M'" @click="muted = !muted"><Icon :name="muted || volume === 0 ? 'mute' : 'volume'" :size="20" /></button>
         <input class="vol" type="range" min="0" max="1" step="0.05" :value="muted ? 0 : volume" aria-label="volume" @input="setVolume(Number(($event.target as HTMLInputElement).value))" />
         <span class="clock">{{ formatTime(time) }} / {{ formatTime(duration) }}</span>
         <span class="grow" />
         <div class="pop-wrap">
-          <button :class="{ on: prefs.showFa || prefs.showEn }" :aria-expanded="menu === 'subs'" @click="menu = menu === 'subs' ? null : 'subs'">CC</button>
+          <button :class="{ on: prefs.showFa || prefs.showEn }" :aria-expanded="menu === 'subs'" @click="menu = menu === 'subs' ? null : 'subs'"><Icon name="subtitles" :size="20" /></button>
           <div v-if="menu === 'subs'" class="pop" data-testid="subs-menu">
             <label class="switch"><input v-model="prefs.showFa" type="checkbox" /> {{ t('persian') }} <kbd>C</kbd></label>
             <label class="switch"><input v-model="prefs.showEn" type="checkbox" /> {{ t('english') }} <kbd>E</kbd></label>
@@ -232,12 +233,12 @@ const shortcuts = [['Space / K', 'playPause'], ['← →', 'seek5'], ['J / L', '
             <button v-for="r in [0.5, 0.75, 1, 1.25, 1.5, 2]" :key="r" :class="{ on: r === rate }" @click="setRate(r)">{{ r }}x</button>
           </div>
         </div>
-        <button :class="{ on: loop }" :title="t('ln_loopLine') + ' (R)'" data-testid="loop-btn" @click="toggleLoop">⟲</button>
-        <button :title="t('ln_addBookmark') + ' (B)'" @click="emit('bookmark', video?.currentTime ?? 0)">⚑</button>
-        <button :title="t('pipTitle') + ' (I)'" @click="pip">⧉</button>
-        <button :class="{ on: theater }" :title="t('theaterMode') + ' (T)'" @click="emit('theater')">▭</button>
-        <button :title="t('fullscreen') + ' (F)'" @click="fullscreen">⛶</button>
-        <button :title="t('help') + ' (?)'" @click="help = !help">?</button>
+        <button :class="{ on: loop }" :title="t('ln_loopLine') + ' (R)'" data-testid="loop-btn" @click="toggleLoop"><Icon name="repeat" :size="19" /></button>
+        <button :title="t('ln_addBookmark') + ' (B)'" @click="emit('bookmark', video?.currentTime ?? 0)"><Icon name="bookmark" :size="19" /></button>
+        <button :title="t('pipTitle') + ' (I)'" @click="pip"><Icon name="pip" :size="19" /></button>
+        <button :class="{ on: theater }" :title="t('theaterMode') + ' (T)'" @click="emit('theater')"><Icon name="theater" :size="19" /></button>
+        <button :title="t('fullscreen') + ' (F)'" @click="fullscreen"><Icon name="fullscreen" :size="19" /></button>
+        <button :title="t('help') + ' (?)'" @click="help = !help"><Icon name="help" :size="19" /></button>
       </div>
     </div>
 

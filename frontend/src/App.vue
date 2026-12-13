@@ -3,7 +3,9 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { api } from './api'
 import ToastHost from './components/ToastHost.vue'
+import Button from './components/Button.vue'
 import CommandPalette from './components/CommandPalette.vue'
+import Icon from './components/Icon.vue'
 import JobsPanel from './components/JobsPanel.vue'
 import MiniPlayer from './components/MiniPlayer.vue'
 import { closeMini } from './miniplayer'
@@ -30,16 +32,16 @@ const toggleLang = () => setLocale(locale.value === 'fa' ? 'en' : 'fa')
     <header class="topbar">
       <span class="brand">{{ t('appName') }}</span>
       <nav>
-        <router-link to="/">{{ t('library') }}</router-link>
-        <router-link to="/playlists">{{ t('playlists') }}</router-link>
-        <router-link to="/search">{{ t('searchPage') }}</router-link>
-        <router-link to="/subscriptions">{{ t('subscriptions') }}</router-link>
-        <router-link to="/vocabulary">{{ t('ln_vocabulary') }}</router-link>
-        <router-link to="/settings">{{ t('settings') }}</router-link>
+        <router-link to="/"><Icon name="library" :size="17" />{{ t('library') }}</router-link>
+        <router-link to="/playlists"><Icon name="playlist" :size="17" />{{ t('playlists') }}</router-link>
+        <router-link to="/search"><Icon name="search" :size="17" />{{ t('searchPage') }}</router-link>
+        <router-link to="/subscriptions"><Icon name="subscriptions" :size="17" />{{ t('subscriptions') }}</router-link>
+        <router-link to="/vocabulary"><Icon name="vocabulary" :size="17" />{{ t('ln_vocabulary') }}</router-link>
+        <router-link to="/settings"><Icon name="settings" :size="17" />{{ t('settings') }}</router-link>
       </nav>
-      <button class="ghost" :title="t('ln_palette')" data-testid="palette-btn" @click="showPalette = true">Ctrl K</button>
-      <button @click="showJobs = !showJobs">{{ t('jobs') }}<span v-if="count" class="badge">{{ count }}</span></button>
-      <button @click="toggleLang">{{ locale === 'fa' ? 'EN' : 'فا' }}</button>
+      <Button variant="ghost" size="sm" icon="command" :title="t('ln_palette')" data-testid="palette-btn" @click="showPalette = true">Ctrl K</Button>
+      <Button size="sm" icon="download" @click="showJobs = !showJobs">{{ t('jobs') }}<span v-if="count" class="badge">{{ count }}</span></Button>
+      <Button variant="ghost" size="sm" icon="globe" @click="toggleLang">{{ locale === 'fa' ? 'EN' : 'فا' }}</Button>
     </header>
     <main><router-view :key="$route.fullPath" /></main>
     <JobsPanel v-model:open="showJobs" />

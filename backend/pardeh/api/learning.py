@@ -5,6 +5,7 @@ from fastapi import APIRouter, Query
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
+from ..adapters import shell
 from ..domain.errors import NotFound
 from ..services.cue_editor import CueEditor
 from ..services.library import LANGS
@@ -125,6 +126,16 @@ def learning_router(svc) -> APIRouter:
     def edit_cue(video_id: int, track: str, index: int, body: CueEditBody):
         cues = editor.edit(video_id, lang(track), index, body.text, body.expected)
         return {"index": index, "text": cues[index].text}
+
+    # ---- file manager --------------------------------------------------
+    @r.post("/videos/{video_id}/reveal", status_code=204)
+    def reveal(video_id: int):
+        """Open the folder of the video file (the app is local-only; the path is read from the database, never from the request)."""
+        path = svc.lib.abs_path(svc.lib.raw_video(video_id)["file_path"])
+        if path is None or not path.is_file():
+            raise NotFound("Video file not available")
+        if not shell.reveal_in_file_manager(path):
+            raise Invalid("Could not open the file manager")
 
     # ---- seek-bar sprites ---------------------------------------------
     @r.get("/videos/{video_id}/sprite")

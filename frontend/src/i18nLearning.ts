@@ -1,5 +1,11 @@
 /** Strings of the language-learning and viewing-aid features (merged into the main catalogue by i18n.ts). */
 export const learningFa: Record<string, string> = {
+ menu_more: 'گزینه‌های بیشتر', menu_confirm: 'مطمئنید؟ دوباره بزنید', menu_open: 'باز کردن', menu_addToPlaylist: 'افزودن به فهرست پخش',
+  menu_noPlaylists: 'فهرستی وجود ندارد', menu_editTags: 'ویرایش برچسب‌ها', menu_refetch: 'دریافت دوباره زیرنویس', menu_generate: 'ساخت زیرنویس انگلیسی',
+  menu_translate: 'ترجمه به فارسی', menu_summary: 'خلاصه و فصل‌ها', menu_reveal: 'نمایش فایل در پوشه', menu_delete: 'حذف ویدیو', menu_openSource: 'باز کردن منبع',
+  menu_actions: 'کارهای ویدیو', menu_added: 'به فهرست افزوده شد', menu_queued: 'در صف قرار گرفت', menu_removeFromList: 'حذف از فهرست', menu_deleteList: 'حذف فهرست',
+  menu_playAll: 'پخش همه', menu_openVideo: 'باز کردن ویدیو', menu_deleteWord: 'حذف واژه', menu_jump: 'رفتن به لحظه', menu_removeConfirm: 'حذف؟ دوباره بزنید',
+  menu_exportSrt: 'خروجی SRT انگلیسی',
   ln_transcript: 'متن گفتار', ln_lines: 'خط‌ها', ln_bookmarks: 'نشانک‌ها', ln_collapse: 'بستن پنل', ln_open: 'باز کردن پنل',
   ln_searchTranscript: 'جستجو در متن…', ln_followNow: 'دنبال کردن پخش', ln_editCue: 'ویرایش خط',
   ln_addBookmark: 'افزودن نشانک', ln_noBookmarks: 'هنوز نشانکی نیست.', ln_notePlaceholder: 'یادداشت…', ln_bookmarkAdded: 'نشانک افزوده شد',
@@ -13,6 +19,12 @@ export const learningFa: Record<string, string> = {
   sc_loopLine: 'تکرار خط جاری', sc_autoPause: 'توقف پس از هر خط', sc_bookmark: 'نشانک', sc_syncOffset: 'جلو/عقب بردن زیرنویس ۰٫۱ ثانیه', sc_palette: 'جستجوی سریع',
 }
 export const learningEn: Record<string, string> = {
+ menu_more: 'More options', menu_confirm: 'Sure? Press again', menu_open: 'Open', menu_addToPlaylist: 'Add to playlist',
+  menu_noPlaylists: 'No playlists yet', menu_editTags: 'Edit tags', menu_refetch: 'Fetch subtitles again', menu_generate: 'Generate English subtitles',
+  menu_translate: 'Translate to Persian', menu_summary: 'Summary and chapters', menu_reveal: 'Show file in folder', menu_delete: 'Delete video', menu_openSource: 'Open source',
+  menu_actions: 'Video actions', menu_added: 'Added to the playlist', menu_queued: 'Queued', menu_removeFromList: 'Remove from playlist', menu_deleteList: 'Delete playlist',
+  menu_playAll: 'Play all', menu_openVideo: 'Open video', menu_deleteWord: 'Delete word', menu_jump: 'Jump to the moment', menu_removeConfirm: 'Remove? Press again',
+  menu_exportSrt: 'Export English SRT',
   ln_transcript: 'Transcript', ln_lines: 'Lines', ln_bookmarks: 'Bookmarks', ln_collapse: 'Collapse panel', ln_open: 'Open panel',
   ln_searchTranscript: 'Search the transcript…', ln_followNow: 'Follow playback', ln_editCue: 'Edit line',
   ln_addBookmark: 'Add bookmark', ln_noBookmarks: 'No bookmarks yet.', ln_notePlaceholder: 'Note…', ln_bookmarkAdded: 'Bookmark added',

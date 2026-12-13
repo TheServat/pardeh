@@ -1,8 +1,13 @@
 <script setup lang="ts">
 import { jobErrorText, llmCode } from '../toasts'
 import { computed } from 'vue'
+import { useRouter } from 'vue-router'
 import { api } from '../api'
 import { t } from '../i18n'
+import type { MenuItem } from '../lib/menu'
+import type { Job } from '../types'
+import Button from './Button.vue'
+import Menu from './Menu.vue'
 import { jobs } from '../stores'
 
 const open = defineModel<boolean>('open', { default: false })
@@ -15,21 +20,32 @@ const show = (m: string) => {
   return key ? t('err_' + key) : llmCode(m) ? jobErrorText(m) : m
 }
 const act = (fn: () => Promise<unknown>) => fn().catch(() => undefined)
+const router = useRouter()
+const rowItems = (j: Job): MenuItem[] => [
+  { id: 'cancel', label: t('cancel'), icon: 'stop', disabled: !(j.status === 'queued' || j.status === 'running') },
+  { id: 'retry', label: t('retry'), icon: 'refresh', disabled: !(j.status === 'failed' || j.status === 'cancelled') },
+  { id: 'open', label: t('menu_openVideo'), icon: 'video', disabled: typeof j.payload?.video_id !== 'number', separatorBefore: true },
+]
+function onRow(j: Job, id: string): void {
+  if (id === 'cancel') void act(() => api.cancelJob(j.id))
+  else if (id === 'retry') void act(() => api.retryJob(j.id))
+  else if (id === 'open') { open.value = false; void router.push(`/watch/${j.payload.video_id}`) }
+}
 const R = 15; const C = 2 * Math.PI * R
 const dash = (p: number) => `${C * Math.min(Math.max(p, 0), 1)} ${C}`
 </script>
 
 <template>
   <div class="tray" data-testid="jobs-panel">
-    <button v-if="!open && active.length" class="tray-pill" @click="open = true">
+    <Button v-if="!open && active.length" class="tray-pill" @click="open = true">
       <svg viewBox="0 0 36 36" width="26" height="26" class="ring"><circle cx="18" cy="18" :r="R" class="ring-bg" /><circle cx="18" cy="18" :r="R" class="ring-fg" :stroke-dasharray="dash(overall)" /></svg>
       {{ active.length }} {{ t('jobs') }}
-    </button>
+    </Button>
     <aside v-if="open" class="tray-card">
       <div class="row">
         <strong class="grow">{{ t('jobs') }}</strong>
-        <button class="ghost" @click="act(api.clearJobs)">{{ t('clearFinished') }}</button>
-        <button class="ghost" :aria-label="t('close')" @click="open = false">✕</button>
+        <Button variant="ghost" size="sm" icon="delete" @click="act(api.clearJobs)">{{ t('clearFinished') }}</Button>
+        <Button variant="ghost" size="sm" round icon="close" :label="t('close')" @click="open = false" />
       </div>
       <p v-if="!list.length" class="muted">{{ t('noJobs') }}</p>
       <ul>
@@ -44,11 +60,10 @@ const dash = (p: number) => `${C * Math.min(Math.max(p, 0), 1)} ${C}`
             <div class="muted small">{{ t('kind_' + j.kind) }} · {{ t('status_' + j.status) }}</div>
             <div v-if="j.message" class="small" :class="j.status === 'failed' ? 'error' : 'muted'">
               {{ show(j.message) }}
-              <router-link v-if="j.message.includes('needs_cookies')" to="/settings#cookies-card" @click="open = false"><button type="button" class="primary">{{ t('setCookies') }}</button></router-link>
+              <Button v-if="j.message.includes('needs_cookies')" variant="primary" size="sm" icon="cookies" to="/settings#cookies-card" @click="open = false">{{ t('setCookies') }}</Button>
             </div>
           </div>
-          <button v-if="j.status === 'queued' || j.status === 'running'" class="ghost" @click="act(() => api.cancelJob(j.id))">{{ t('cancel') }}</button>
-          <button v-if="j.status === 'failed' || j.status === 'cancelled'" class="ghost" @click="act(() => api.retryJob(j.id))">{{ t('retry') }}</button>
+          <Menu :items="rowItems(j)" :label="t('menu_more')" size="sm" @select="onRow(j, $event)" />
         </li>
       </ul>
     </aside>

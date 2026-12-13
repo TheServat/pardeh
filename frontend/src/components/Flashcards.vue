@@ -4,6 +4,7 @@ import { learningApi } from '../learningApi'
 import { t } from '../i18n'
 import type { WordCard } from '../learningTypes'
 import { toastError } from '../toasts'
+import Button from './Button.vue'
 
 const props = defineProps<{ cards: WordCard[] }>()
 const emit = defineEmits<{ done: [answered: number] }>()
@@ -48,9 +49,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         <p v-if="card.sentence_fa" class="muted small" dir="rtl">{{ card.sentence_fa }}</p>
       </template>
     </div>
-    <button v-if="!shown" class="primary" @click="shown = true">{{ t('ln_show') }} <kbd>Space</kbd></button>
+    <Button v-if="!shown" variant="primary" icon="sparkle" @click="shown = true">{{ t('ln_show') }} <kbd>Space</kbd></Button>
     <div v-else class="row flash-answers">
-      <button v-for="[q, key] in buttons" :key="q" :disabled="busy" :data-testid="'answer-' + q" @click="answer(q)">{{ t(key) }} <kbd>{{ q + 1 }}</kbd></button>
+      <Button v-for="[q, key] in buttons" :key="q" :variant="q === 0 ? 'danger' : q === 2 ? 'primary' : 'secondary'" :disabled="busy" :data-testid="'answer-' + q" @click="answer(q)">{{ t(key) }} <kbd>{{ q + 1 }}</kbd></Button>
     </div>
   </div>
 </template>

@@ -31,5 +31,6 @@ export const learningApi = {
     req<{ index: number; text: string }>('PUT', `/videos/${id}/subtitles/${track}/cues/${index}`, { text, expected }),
 
   sprite: (id: number, signal?: AbortSignal) => req<SpriteInfo>('GET', `/videos/${id}/sprite`, undefined, signal),
+  reveal: (id: number) => req<void>('POST', `/videos/${id}/reveal`),
   continueWatching: (signal?: AbortSignal) => req<Video[]>('GET', '/continue', undefined, signal),
 }

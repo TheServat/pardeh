@@ -5,6 +5,7 @@ import { formatTime } from '../lib/cues'
 import { resumePercent } from '../lib/playerLogic'
 import { useJob } from '../stores'
 import ProgressRing from './ProgressRing.vue'
+import VideoMenu from './VideoMenu.vue'
 import type { Video } from '../types'
 
 const props = defineProps<{ video: Video; playlistId?: number; index?: number }>()
@@ -13,6 +14,7 @@ const resume = computed(() => resumePercent(props.video.position, props.video.du
 </script>
 
 <template>
+  <div class="vcard">
   <router-link class="poster-card" :to="{ path: `/watch/${video.id}`, query: playlistId ? { pl: playlistId } : {} }" :aria-label="video.title">
     <span class="poster" :style="video.has_thumb ? { backgroundImage: `url(/api/videos/${video.id}/thumb)` } : {}">
       <span class="play-glyph" aria-hidden="true">▶</span>
@@ -29,4 +31,6 @@ const resume = computed(() => resumePercent(props.video.position, props.video.du
       </span>
     </span>
   </router-link>
+  <span class="vcard-menu"><VideoMenu :video="video" /></span>
+  </div>
 </template>

@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted } from 'vue'
 import { t } from '../i18n'
 import type { WordPick } from '../learningTypes'
+import Button from './Button.vue'
 
 const props = defineProps<{ pick: WordPick; state: 'loading' | 'ready' | 'error'; meaning: string; saved: boolean; saving: boolean; error?: string }>()
 const emit = defineEmits<{ save: []; close: []; retry: [] }>()
@@ -22,15 +23,15 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey, true))
     <header>
       <strong dir="ltr" class="word-title">{{ pick.word }}</strong>
       <span class="grow" />
-      <button class="quiet" :aria-label="t('cancel')" @click="emit('close')">✕</button>
+      <Button variant="ghost" size="sm" round icon="close" :label="t('cancel')" @click="emit('close')" />
     </header>
     <p v-if="state === 'loading'" class="muted" aria-busy="true">{{ t('ln_loading') }}</p>
-    <p v-else-if="state === 'error'" class="error">{{ error || t('ln_lookupFailed') }} <button class="quiet" @click="emit('retry')">{{ t('retry') }}</button></p>
+    <p v-else-if="state === 'error'" class="error">{{ error || t('ln_lookupFailed') }} <Button variant="ghost" size="sm" icon="refresh" @click="emit('retry')">{{ t('retry') }}</Button></p>
     <p v-else class="meaning" dir="rtl" data-testid="meaning">{{ meaning }}</p>
     <p class="muted small ctx" dir="ltr">{{ pick.sentence }}</p>
     <footer>
-      <button class="primary" :disabled="state !== 'ready' || saved || saving" data-testid="save-word" @click="emit('save')">{{ saved ? '✓ ' + t('ln_saved') : t('ln_saveWord') }}</button>
-      <router-link class="quiet" to="/vocabulary">{{ t('ln_vocabulary') }}</router-link>
+      <Button variant="primary" size="sm" :icon="saved ? 'check' : 'bookmark'" :loading="saving" :disabled="state !== 'ready' || saved" data-testid="save-word" @click="emit('save')">{{ saved ? t('ln_saved') : t('ln_saveWord') }}</Button>
+      <Button variant="ghost" size="sm" icon="vocabulary" to="/vocabulary">{{ t('ln_vocabulary') }}</Button>
     </footer>
   </div>
 </template>

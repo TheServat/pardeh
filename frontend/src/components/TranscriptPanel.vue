@@ -6,6 +6,7 @@ import { FOLLOW_PAUSE_MS, filterRows, rowAt, shouldFollow, type Row } from '../l
 import { flatten, isolateLtr } from '../lib/subtitleView'
 import { plain, tokenize } from '../lib/words'
 import type { Bookmark, WordPick } from '../learningTypes'
+import Button from './Button.vue'
 
 const props = defineProps<{ rows: Row[]; time: number; bookmarks: Bookmark[]; collapsed: boolean; canEditFa: boolean }>()
 const emit = defineEmits<{
@@ -65,11 +66,11 @@ const canEdit = (r: Row, track: 'en' | 'fa') => (track === 'en' ? r.enIndex !== 
 <template>
   <section class="transcript" :class="{ collapsed }" data-testid="transcript" data-no-shortcuts>
     <header class="tr-head">
-      <button class="quiet" :aria-expanded="!collapsed" :title="collapsed ? t('ln_open') : t('ln_collapse')" @click="emit('toggle')">{{ collapsed ? '‹' : '›' }}</button>
+      <Button variant="ghost" size="sm" round :icon="collapsed ? 'chevron-left' : 'chevron-right'" :label="collapsed ? t('ln_open') : t('ln_collapse')" :aria-expanded="!collapsed" @click="emit('toggle')" />
       <template v-if="!collapsed">
         <strong class="grow">{{ t('ln_transcript') }}</strong>
-        <button class="quiet" :class="{ on: tab === 'lines' }" @click="tab = 'lines'">{{ t('ln_lines') }}</button>
-        <button class="quiet" :class="{ on: tab === 'marks' }" data-testid="marks-tab" @click="tab = 'marks'">{{ t('ln_bookmarks') }} ({{ bookmarks.length }})</button>
+        <Button :variant="tab === 'lines' ? 'secondary' : 'ghost'" size="sm" icon="subtitles" :pressed="tab === 'lines'" @click="tab = 'lines'">{{ t('ln_lines') }}</Button>
+        <Button :variant="tab === 'marks' ? 'secondary' : 'ghost'" size="sm" icon="bookmark" :pressed="tab === 'marks'" data-testid="marks-tab" @click="tab = 'marks'">{{ bookmarks.length }}</Button>
       </template>
     </header>
 
@@ -84,36 +85,36 @@ const canEdit = (r: Row, track: 'en' | 'fa') => (track === 'en' ? r.enIndex !== 
             <div v-if="r.en !== undefined" class="tr-en" dir="ltr">
               <template v-if="isEditing(r, 'en')">
                 <textarea v-model="editing!.text" rows="2" dir="ltr" :aria-label="t('ln_editCue')" @keydown.ctrl.enter.prevent="saveEdit" @keydown.esc.stop="editing = null" />
-                <span class="row"><button class="primary" @click="saveEdit">{{ t('save') }}</button><button class="quiet" @click="editing = null">{{ t('cancel') }}</button></span>
+                <span class="row"><Button variant="primary" size="sm" icon="check" @click="saveEdit">{{ t('save') }}</Button><Button variant="ghost" size="sm" @click="editing = null">{{ t('cancel') }}</Button></span>
               </template>
               <template v-else>
                 <template v-for="(tok, i) in tokenize(flatten(r.en))" :key="i">
                   <span v-if="tok.word" class="w" role="button" tabindex="0" @click.stop="pick($event, r, tok.word)" @keydown.enter.stop="pick($event as unknown as MouseEvent, r, tok.word)">{{ tok.text }}</span>
                   <template v-else>{{ tok.text }}</template>
                 </template>
-                <button v-if="canEdit(r, 'en')" class="quiet edit" :title="t('ln_editCue')" @click="startEdit('en', r)">✎</button>
+                <Button v-if="canEdit(r, 'en')" class="edit" variant="ghost" size="sm" round icon="edit" :label="t('ln_editCue')" @click="startEdit('en', r)" />
               </template>
             </div>
             <div v-if="r.fa !== undefined" class="tr-fa" dir="rtl">
               <template v-if="isEditing(r, 'fa')">
                 <textarea v-model="editing!.text" rows="2" dir="rtl" :aria-label="t('ln_editCue')" @keydown.ctrl.enter.prevent="saveEdit" @keydown.esc.stop="editing = null" />
-                <span class="row"><button class="primary" @click="saveEdit">{{ t('save') }}</button><button class="quiet" @click="editing = null">{{ t('cancel') }}</button></span>
+                <span class="row"><Button variant="primary" size="sm" icon="check" @click="saveEdit">{{ t('save') }}</Button><Button variant="ghost" size="sm" @click="editing = null">{{ t('cancel') }}</Button></span>
               </template>
-              <template v-else>{{ faText(r) }}<button v-if="canEdit(r, 'fa')" class="quiet edit" :title="t('ln_editCue')" @click="startEdit('fa', r)">✎</button></template>
+              <template v-else>{{ faText(r) }}<Button v-if="canEdit(r, 'fa')" class="edit" variant="ghost" size="sm" round icon="edit" :label="t('ln_editCue')" @click="startEdit('fa', r)" /></template>
             </div>
           </div>
         </article>
       </div>
-      <button v-if="!following && !query" class="follow-btn" @click="resume">{{ t('ln_followNow') }}</button>
+      <Button v-if="!following && !query" class="follow-btn" variant="primary" size="sm" icon="chevron-down" @click="resume">{{ t('ln_followNow') }}</Button>
     </template>
 
     <div v-else-if="!collapsed" class="tr-list marks" data-testid="marks">
-      <button class="primary add-mark" @click="emit('bookmarkAdd')">＋ {{ t('ln_addBookmark') }} <kbd>B</kbd></button>
+      <Button class="add-mark" variant="primary" icon="bookmark" @click="emit('bookmarkAdd')">{{ t('ln_addBookmark') }} <kbd>B</kbd></Button>
       <p v-if="!bookmarks.length" class="muted small pad">{{ t('ln_noBookmarks') }}</p>
       <div v-for="b in bookmarks" :key="b.id" class="mark-row">
         <button class="tr-time" dir="ltr" @click="emit('seek', b.at_ms / 1000)">{{ formatTime(b.at_ms / 1000) }}</button>
         <input :value="b.note" :placeholder="t('ln_notePlaceholder')" maxlength="500" :aria-label="t('ln_notePlaceholder')" @change="emit('bookmarkNote', b.id, ($event.target as HTMLInputElement).value)" />
-        <button class="quiet danger-q" :title="t('delete')" @click="emit('bookmarkDelete', b.id)">✕</button>
+        <Button class="mark-del" variant="ghost" size="sm" round icon="delete" :label="t('delete')" @click="emit('bookmarkDelete', b.id)" />
       </div>
     </div>
   </section>

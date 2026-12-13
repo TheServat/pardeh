@@ -1,4 +1,4 @@
-import { flushPromises, mount } from '@vue/test-utils'
+import { RouterLinkStub, config, flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { learningApi } from '../learningApi'
 import { closeMini, mini, openMini, shouldMini } from '../miniplayer'
@@ -7,6 +7,7 @@ import TranscriptPanel from './TranscriptPanel.vue'
 import VideoPlayer from './VideoPlayer.vue'
 import WordPopover from './WordPopover.vue'
 
+config.global.stubs = { ...config.global.stubs, RouterLink: RouterLinkStub }  // components render links without a router
 const tick = () => new Promise((r) => setTimeout(r, 40))
 const rows = [
   { key: 0, start: 0, end: 2, en: 'Hello there', fa: 'سلام', enIndex: 0, faIndexes: [0] },
@@ -61,11 +62,11 @@ describe('TranscriptPanel', () => {
     expect(w.emitted('toggle')).toHaveLength(1)
     await w.find('.tr-en .edit').trigger('click')
     await w.find('textarea').setValue('Hi there')
-    await w.find('.tr-en .primary').trigger('click')
+    await w.find('.tr-en .btn-primary').trigger('click')
     expect(w.emitted('edit')![0]).toEqual([{ track: 'en', index: 0, text: 'Hi there' }])
     await w.find('[data-testid=marks-tab]').trigger('click')
     expect(w.find('[data-testid=marks] input').element).toHaveProperty('value', 'idea')
-    await w.find('.mark-row .quiet').trigger('click')
+    await w.find('.mark-row .mark-del').trigger('click')
     expect(w.emitted('bookmarkDelete')![0]).toEqual([7])
     await w.find('.add-mark').trigger('click')
     expect(w.emitted('bookmarkAdd')).toHaveLength(1)
@@ -88,7 +89,7 @@ describe('WordPopover', () => {
     await w.setProps({ saved: true })
     expect(w.find('[data-testid=save-word]').attributes('disabled')).toBeDefined()
     await w.setProps({ state: 'error', saved: false })
-    await w.find('p.error button').trigger('click')
+    await w.find('p.error .btn').trigger('click')
     expect(w.emitted('retry')).toHaveLength(1)
     w.unmount()
   })
@@ -107,7 +108,7 @@ describe('Flashcards', () => {
     const spy = vi.spyOn(learningApi, 'review').mockImplementation(() => new Promise((r) => { release = r as never }))
     const w = mount(Flashcards, { props: { cards: [card(1)] } })
     expect(w.find('[data-testid=flash-meaning]').exists()).toBe(false)
-    await w.find('button.primary').trigger('click')
+    await w.find('button.btn-primary').trigger('click')
     expect(w.find('[data-testid=flash-meaning]').text()).toBe('m1')
     await w.find('[data-testid=answer-2]').trigger('click')
     await w.find('[data-testid=answer-2]').trigger('click')  // double submit
@@ -121,7 +122,7 @@ describe('Flashcards', () => {
   it('requeues a lapsed card at the end of the session', async () => {
     const spy = vi.spyOn(learningApi, 'review').mockResolvedValue({ applied: true, card: card(1, 0) })
     const w = mount(Flashcards, { props: { cards: [card(1)] } })
-    await w.find('button.primary').trigger('click')
+    await w.find('button.btn-primary').trigger('click')
     await w.find('[data-testid=answer-0]').trigger('click')
     await flushPromises()
     expect(w.emitted('done')).toBeUndefined()

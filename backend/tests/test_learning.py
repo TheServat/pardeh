@@ -220,3 +220,14 @@ def test_migration_4_is_idempotent_and_adds_tables(env):
         names = {r["name"] for r in c.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         assert {"vocabulary", "bookmarks", "sub_offsets", "word_cache"} <= names
         assert 4 in {r["version"] for r in c.execute("SELECT version FROM schema_version")}
+
+
+def test_reveal_opens_the_stored_path_only(env, vid, monkeypatch):
+    from pardeh.adapters import shell
+    seen = []
+    monkeypatch.setattr(shell, "reveal_in_file_manager", lambda p: seen.append(p) or True)
+    assert env.post(f"/api/videos/{vid}/reveal").status_code == 204
+    assert seen and seen[0].is_file()
+    monkeypatch.setattr(shell, "reveal_in_file_manager", lambda p: False)
+    assert env.post(f"/api/videos/{vid}/reveal").status_code == 422
+    assert env.post("/api/videos/999/reveal").status_code == 404

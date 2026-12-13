@@ -2,9 +2,11 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { api } from '../api'
 import { t } from '../i18n'
+import type { IconName } from '../lib/icons'
+import Icon from './Icon.vue'
 import { monotonic, type Progress } from '../lib/progress'
 
-const props = withDefaults(defineProps<{ label: string; progress: Progress; readonly?: boolean; disabled?: boolean; primary?: boolean }>(), { readonly: false, disabled: false, primary: false })
+const props = withDefaults(defineProps<{ label: string; progress: Progress; readonly?: boolean; disabled?: boolean; primary?: boolean; icon?: IconName }>(), { readonly: false, disabled: false, primary: false })
 const emit = defineEmits<{ start: [] }>()
 
 const root = ref<HTMLElement>()
@@ -70,8 +72,9 @@ const cancel = () => { if (props.progress.jobId) void api.cancelJob(props.progre
     <button ref="main" type="button" class="pb-main" :disabled="disabled && !busy" :aria-busy="busy" @pointerdown="squash" @click="click">
       <span class="pb-track" aria-hidden="true"><i class="pb-fill" /><i class="pb-seg" /></span>
       <svg v-if="visual === 'done'" class="pb-check" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      <Icon v-if="icon && visual === 'idle'" :name="icon" :size="17" class="pb-icon" />
       <span class="pb-text">{{ text }}</span>
     </button>
-    <button v-if="busy && !readonly" type="button" class="pb-x" :aria-label="t('cancel')" @click.stop="cancel">✕</button>
+    <button v-if="busy && !readonly" type="button" class="pb-x" :aria-label="t('cancel')" @click.stop="cancel"><Icon name="close" :size="14" /></button>
   </span>
 </template>

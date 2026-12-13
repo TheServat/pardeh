@@ -1,17 +1,20 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { learningApi } from '../learningApi'
 import { t } from '../i18n'
 import type { Video } from '../types'
+import { videosChanged } from '../videoActions'
 import Shelf from './Shelf.vue'
 import VideoCard from './VideoCard.vue'
 
 const items = ref<Video[]>([])
 let ctl: AbortController | null = null
-onMounted(async () => {
-  ctl = new AbortController()
+async function load(): Promise<void> {
+  ctl?.abort(); ctl = new AbortController()
   try { items.value = await learningApi.continueWatching(ctl.signal) } catch { /* the shelf is optional */ }
-})
+}
+onMounted(load)
+watch(videosChanged, load)
 onBeforeUnmount(() => ctl?.abort())
 </script>
 

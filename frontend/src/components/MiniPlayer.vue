@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { learningApiSavePosition } from '../miniApi'
 import { t } from '../i18n'
 import { closeMini, mini } from '../miniplayer'
+import Button from './Button.vue'
 
 const router = useRouter()
 const video = ref<HTMLVideoElement>()
@@ -37,8 +38,8 @@ onBeforeUnmount(() => window.removeEventListener('pagehide', save))
     <video ref="video" :src="mini.src" :poster="mini.poster" controls playsinline @loadedmetadata="onLoaded" @timeupdate="onTime" @ended="close" />
     <div class="mini-bar">
       <span class="grow mini-title">{{ mini.title }}</span>
-      <button class="quiet" :title="t('ln_expand')" @click="expand">⤢</button>
-      <button class="quiet" :title="t('cancel')" @click="close">✕</button>
+      <Button variant="ghost" size="sm" round icon="fullscreen" :label="t('ln_expand')" @click="expand" />
+      <Button variant="ghost" size="sm" round icon="close" :label="t('cancel')" @click="close" />
     </div>
   </div>
 </template>

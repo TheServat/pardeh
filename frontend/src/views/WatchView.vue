@@ -3,7 +3,9 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api } from '../api'
 import ChipInput from '../components/ChipInput.vue'
+import Button from '../components/Button.vue'
 import ProgressButton from '../components/ProgressButton.vue'
+import VideoMenu from '../components/VideoMenu.vue'
 import TranscriptPanel from '../components/TranscriptPanel.vue'
 import VideoPlayer from '../components/VideoPlayer.vue'
 import WordPopover from '../components/WordPopover.vue'
@@ -218,7 +220,7 @@ const delSub = (lang: string) => guard(async () => { if (confirm(t('deleteConfir
       <p v-else class="muted pending-note">{{ t('pending') }}</p>
 
       <div class="info">
-        <h1 class="watch-title">{{ video.title }}</h1>
+        <div class="watch-head"><h1 class="watch-title">{{ video.title }}</h1><VideoMenu :video="video" on-watch-page @deleted="router.push('/')" /></div>
         <p class="meta-line muted">
           <span v-if="video.duration">{{ formatTime(video.duration) }}</span>
           <a v-if="video.source_url" :href="video.source_url" target="_blank" rel="noopener noreferrer" dir="ltr">{{ sourceHost }} ↗</a>
@@ -236,22 +238,22 @@ const delSub = (lang: string) => guard(async () => { if (confirm(t('deleteConfir
               <span class="chip" :class="s.kind">{{ s.lang === 'fa-yt' ? 'FA' : s.lang.toUpperCase() }}</span>
               <span class="grow">{{ srcLabel(s) }}</span>
               <a class="quiet" :href="`/api/videos/${video.id}/subtitles/${s.lang}?format=srt`" download>SRT</a>
-              <button class="quiet" @click="delSub(s.lang)">{{ t('delete') }}</button>
+              <Button variant="ghost" size="sm" round icon="delete" :label="t('delete')" @click="delSub(s.lang)" />
             </li>
             <li v-if="!video.subtitles.length" class="muted">{{ t('noSub') }}</li>
           </ul>
           <div class="actions">
-            <ProgressButton :label="'🎙 ' + (hasEn ? t('regenWhisper') : t('generateEn'))" :progress="genP" :disabled="!video.playable" @start="regenerate" />
-            <ProgressButton :label="'文A ' + t('translateFa')" :progress="trP" :disabled="!video.playable" primary @start="guard(() => api.translate(video!.id))" />
-            <ProgressButton v-if="video.source_url" :label="'↻ ' + t('fetchSubsAgain')" :progress="subP" @start="guard(() => api.fetchSubs(video!.id))" />
+            <ProgressButton icon="subtitles" :label="hasEn ? t('regenWhisper') : t('generateEn')" :progress="genP" :disabled="!video.playable" @start="regenerate" />
+            <ProgressButton icon="translate" :label="t('translateFa')" :progress="trP" :disabled="!video.playable" primary @start="guard(() => api.translate(video!.id))" />
+            <ProgressButton v-if="video.source_url" icon="refresh" :label="t('fetchSubsAgain')" :progress="subP" @start="guard(() => api.fetchSubs(video!.id))" />
           </div>
         </section>
 
-        <section class="card-s">
+        <section id="organize" class="card-s">
           <h2>{{ t('organize') }}</h2>
           <label class="field">{{ t('categories') }}<ChipInput v-model="cats" :suggestions="catSuggest" :label="t('categories')" :placeholder="t('addCategory')" @update:model-value="saveMeta" /></label>
           <label class="field">{{ t('tags') }}<ChipInput v-model="tagList" :suggestions="tagSuggest" :label="t('tags')" :placeholder="t('addTag')" @update:model-value="saveMeta" /></label>
-          <div class="danger-zone"><button class="quiet danger-q" @click="remove">{{ t('deleteVideo') }}</button></div>
+          <div class="danger-zone"><Button variant="danger" size="sm" icon="delete" @click="remove">{{ t('deleteVideo') }}</Button></div>
         </section>
       </div>
     </section>

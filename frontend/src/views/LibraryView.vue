@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { api } from '../api'
+import Button from '../components/Button.vue'
 import ContinueShelf from '../components/ContinueShelf.vue'
 import EmptyState from '../components/EmptyState.vue'
 import Shelf from '../components/Shelf.vue'
@@ -10,6 +11,7 @@ import { formatTime } from '../lib/cues'
 import { resumePercent } from '../lib/playerLogic'
 import { categoryShelves, continueWatching } from '../lib/shelves'
 import { onJobFinished } from '../stores'
+import { videosChanged } from '../videoActions'
 import { notify, toastError } from '../toasts'
 import type { NameCount, Playlist, Video } from '../types'
 
@@ -41,6 +43,7 @@ async function loadFacets(): Promise<void> {
   [cats.value, tags.value, lists.value] = await Promise.all([api.categories(), api.tags(), api.playlists()])
 }
 let timer: number | undefined
+watch(videosChanged, () => { void load(); void loadFacets() })  // a menu deleted or changed a video
 watch([q, category, tag], () => { clearTimeout(timer); timer = window.setTimeout(load, 250) })
 const off = onJobFinished(() => { void load(); void loadFacets() })
 onMounted(() => { void load(); void loadFacets().catch(() => undefined) })
@@ -72,7 +75,7 @@ async function upload(e: Event): Promise<void> {
           <span v-for="s in hero.subtitles" :key="s.lang" class="chip" :class="s.kind">{{ s.lang.toUpperCase() }}</span>
         </p>
         <div v-if="resumePercent(hero.position, hero.duration)" class="hero-progress"><i :style="{ width: resumePercent(hero.position, hero.duration) + '%' }" /></div>
-        <router-link class="cta" :to="`/watch/${hero.id}`">▶ {{ resumePercent(hero.position, hero.duration) ? t('resume') : t('play') }}</router-link>
+        <Button variant="primary" icon="play" :to="`/watch/${hero.id}`">{{ resumePercent(hero.position, hero.duration) ? t('resume') : t('play') }}</Button>
       </div>
     </section>
 
@@ -80,17 +83,17 @@ async function upload(e: Event): Promise<void> {
       <input v-model="q" class="search" :placeholder="t('search')" />
       <select v-model="category"><option value="">{{ t('allCategories') }}</option><option v-for="c in cats" :key="c.name" :value="c.name">{{ c.name }} ({{ c.count }})</option></select>
       <select v-model="tag"><option value="">{{ t('allTags') }}</option><option v-for="g in tags" :key="g.name" :value="g.name">{{ g.name }} ({{ g.count }})</option></select>
-      <button class="primary" @click="showAdd = !showAdd">＋ {{ t('addVideo') }}</button>
+      <Button variant="primary" icon="plus" :pressed="showAdd" @click="showAdd = !showAdd">{{ t('addVideo') }}</Button>
     </div>
 
     <div v-if="showAdd || !videos.length && !loading" class="add-box">
       <form class="row" @submit.prevent="submit">
         <input v-model="url" class="grow" dir="ltr" :placeholder="t('pasteUrl')" data-testid="url-input" required />
-        <button class="primary" :disabled="!url.trim()">{{ t('download') }}</button>
+        <Button variant="primary" type="submit" icon="download" :disabled="!url.trim()">{{ t('download') }}</Button>
       </form>
       <form class="row" @submit.prevent="importPath">
         <input v-model="path" class="grow" dir="ltr" :placeholder="t('localPath')" />
-        <button :disabled="!path.trim()">{{ t('importFile') }}</button>
+        <Button type="submit" icon="folder" :disabled="!path.trim()">{{ t('importFile') }}</Button>
         <input type="file" accept="video/*,.mkv" @change="upload" />
       </form>
     </div>

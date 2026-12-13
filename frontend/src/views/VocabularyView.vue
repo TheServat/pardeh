@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
+import Button from '../components/Button.vue'
 import EmptyState from '../components/EmptyState.vue'
+import Menu from '../components/Menu.vue'
+import type { MenuItem } from '../lib/menu'
 import Flashcards from '../components/Flashcards.vue'
 import { t } from '../i18n'
 import { learningApi } from '../learningApi'
@@ -11,6 +15,7 @@ import { notify, toastError } from '../toasts'
 const items = ref<WordCard[]>([]); const total = ref(0); const due = ref(0)
 const q = ref(''); const loading = ref(true)
 const review = ref<WordCard[] | null>(null)
+const router = useRouter()
 let ctl: AbortController | null = null
 let seq = 0
 
@@ -34,6 +39,14 @@ async function startReview(): Promise<void> {
   try { const r = await learningApi.vocabulary({ due: true, limit: 50 }); if (r.items.length) review.value = r.items; else notify('success', t('ln_nothingDue')) } catch (e) { toastError(e) }
 }
 function finished(n: number): void { review.value = null; notify('success', `${t('ln_reviewed')}: ${n}`); void load() }
+const rowItems = (w: WordCard): MenuItem[] => [
+  { id: 'jump', label: t('menu_jump'), icon: 'play', disabled: !w.video_id },
+  { id: 'delete', label: t('menu_deleteWord'), icon: 'delete', danger: true, confirm: true, confirmLabel: t('menu_removeConfirm'), separatorBefore: true },
+]
+function onRow(w: WordCard, id: string): void {
+  if (id === 'delete') void remove(w)
+  else if (id === 'jump' && w.video_id) void router.push({ path: `/watch/${w.video_id}`, query: { t: String(Math.floor(w.at)) } })
+}
 const when = (w: WordCard) => (w.due_at <= Date.now() / 1000 ? t('ln_dueNow') : new Date(w.due_at * 1000).toLocaleDateString())
 </script>
 
@@ -41,7 +54,7 @@ const when = (w: WordCard) => (w.due_at <= Date.now() / 1000 ? t('ln_dueNow') : 
   <div class="vocab">
     <header class="row">
       <h1 class="grow">{{ t('ln_vocabulary') }} <span class="muted small">{{ total }}</span></h1>
-      <button class="primary" :disabled="!due" data-testid="start-review" @click="startReview">{{ t('ln_review') }} ({{ due }})</button>
+      <Button variant="primary" icon="play" :disabled="!due" data-testid="start-review" @click="startReview">{{ t('ln_review') }} ({{ due }})</Button>
     </header>
     <Flashcards v-if="review" :cards="review" @done="finished" />
     <template v-else>
@@ -56,7 +69,7 @@ const when = (w: WordCard) => (w.due_at <= Date.now() / 1000 ? t('ln_dueNow') : 
           <div class="row small">
             <router-link v-if="w.video_id" :to="{ path: `/watch/${w.video_id}`, query: { t: String(Math.floor(w.at)) } }">▶ {{ w.video_title }} · {{ formatTime(w.at) }}</router-link>
             <span class="grow" /><span class="muted">{{ when(w) }}</span>
-            <button class="quiet danger-q" :aria-label="t('delete')" @click="remove(w)">{{ t('delete') }}</button>
+            <Menu :items="rowItems(w)" :label="t('menu_more')" size="sm" @select="onRow(w, $event)" />
           </div>
         </li>
       </ul>
