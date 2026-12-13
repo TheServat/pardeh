@@ -30,8 +30,12 @@ class FakeDownloader(Downloader):
         self.subs: dict[str, tuple[str, str]] = {"en": ("manual", "WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nHello there\n"),
                                                  "fa": ("auto", "WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nسلام\n")}
         self.fail_download = False
+        self.needs_cookies = False
 
     def probe(self, url: str, max_height: int) -> Probe:
+        if self.needs_cookies:
+            from pardeh.domain.errors import NeedsCookies
+            raise NeedsCookies("needs_cookies")
         if "playlist" in url:
             return Probe("playlist", "PL1", "My list", url,
                          entries=[Entry(f"vid{i:08d}", f"Video {i}", f"https://www.youtube.com/watch?v=vid{i:08d}") for i in (1, 2, 3)])
@@ -59,6 +63,9 @@ class FakeDownloader(Downloader):
                 p.write_text(text, "utf-8")
                 out[lang] = (kind, p)
         return out
+
+    def set_cookies(self, browser, file):
+        pass
 
     def update(self):
         return {"before": "1", "after": "2"}

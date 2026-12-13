@@ -19,6 +19,8 @@ class Settings(BaseModel):
     storage_root: str = ""  # empty = <data>/media
     default_sub_langs: list[Literal["fa", "en"]] = ["fa", "en"]
     download_max_height: int = Field(720, ge=144, le=4320)
+    cookies_from_browser: Literal["", "firefox", "chrome", "edge", "brave"] = ""  # for YouTube bot checks
+    cookies_file: str = ""  # Netscape cookies.txt exported by the user
     max_concurrent_downloads: int = Field(2, ge=1, le=6)
     stt_engine: Literal["faster-whisper", "parakeet"] = "faster-whisper"
     stt_model: str = "large-v3-turbo"

@@ -13,9 +13,11 @@ export interface Job {
 export interface NameCount { name: string; count: number }
 export interface Settings {
   ui_language: 'fa' | 'en'; storage_root: string; default_sub_langs: ('fa' | 'en')[]; download_max_height: number
+  cookies_from_browser: '' | 'firefox' | 'chrome' | 'edge' | 'brave'; cookies_file: string
   max_concurrent_downloads: number; stt_engine: string; stt_model: string; stt_device: string; stt_compute_type: string
   translation_provider: 'google' | 'ollama' | 'openrouter' | 'gemini'; ollama_url: string; ollama_model: string
   openrouter_model: string; gemini_model: string; translate_batch_size: number
 }
 export interface SettingsResponse { settings: Settings; secrets: Record<string, string>; storage_root: string }
 export interface SystemInfo { disk_free: number; disk_total: number; storage_root: string; ytdlp_version: string; deno: boolean; ffmpeg: boolean }
+export interface CookieStatus { present: boolean; count: number; updated_at: number | null }

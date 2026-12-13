@@ -6,15 +6,20 @@ import os
 import shutil
 import subprocess
 import sys
+import logging
 import threading
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
-from ..domain.errors import Cancelled, Invalid
+from ..domain.errors import Cancelled, Invalid, NeedsCookies
 
 ProgressCb = Callable[[float, str], None]
 SOCKET_TIMEOUT = 30
+PROBE_TIMEOUT = 90
+log = logging.getLogger("pardeh.ytdlp")
 
 
 def ensure_tools_on_path() -> None:
@@ -61,6 +66,7 @@ class Downloader:
     def fetch_subtitles(self, url: str, dest: Path, langs: list[str], probe: Probe) -> dict[str, tuple[str, Path]]: ...
     def update(self) -> dict[str, str]: ...
     def version(self) -> str: ...
+    def set_cookies(self, browser: str, file: str) -> None: ...
 
 
 def _fmt(max_height: int) -> str:
@@ -70,6 +76,14 @@ def _fmt(max_height: int) -> str:
 class YtDlpDownloader(Downloader):
     def __init__(self) -> None:
         ensure_tools_on_path()
+        self._cookies: dict[str, Any] = {}
+
+    def set_cookies(self, browser: str, file: str) -> None:
+        self._cookies = {}
+        if file and Path(file).is_file():
+            self._cookies["cookiefile"] = file
+        elif browser:
+            self._cookies["cookiesfrombrowser"] = (browser,)
 
     @staticmethod
     def _yt():
@@ -78,12 +92,22 @@ class YtDlpDownloader(Downloader):
     def _base(self) -> dict[str, Any]:
         return {"quiet": True, "no_warnings": True, "noprogress": True, "socket_timeout": SOCKET_TIMEOUT,
                 "retries": 3, "fragment_retries": 3, "extractor_retries": 2, "noplaylist": True,
-                "js_runtimes": {"deno": {}} if shutil.which("deno") else {}}
+                "js_runtimes": {"deno": {}} if shutil.which("deno") else {}, **self._cookies}
 
     def version(self) -> str:
         return importlib.import_module("yt_dlp.version").__version__
 
     def probe(self, url: str, max_height: int) -> Probe:
+        """Initial extraction with a hard overall timeout (extractors can stall on JS/PO-token work)."""
+        pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="probe")
+        try:
+            return pool.submit(self._probe, url, max_height).result(timeout=PROBE_TIMEOUT)
+        except FutureTimeout as e:
+            raise RuntimeError("timeout: YouTube did not answer in time") from e
+        finally:
+            pool.shutdown(wait=False)
+
+    def _probe(self, url: str, max_height: int) -> Probe:
         yt = self._yt()
         is_playlist = "/playlist" in url and "list=" in url
         opts = {**self._base(), "noplaylist": not is_playlist, "extract_flat": "in_playlist" if is_playlist else False,
@@ -92,7 +116,7 @@ class YtDlpDownloader(Downloader):
             with yt.YoutubeDL(opts) as ydl:
                 info = ydl.extract_info(url, download=False)
         except yt.utils.DownloadError as e:
-            raise Invalid(f"Could not read this URL: {_clean_err(e)}") from e
+            raise _classify(e) or Invalid(f"Could not read this URL: {_clean_err(e)}") from e
         if info is None:
             raise Invalid("Nothing found at this URL")
         if info.get("_type") == "playlist" or info.get("entries") is not None:
@@ -128,7 +152,7 @@ class YtDlpDownloader(Downloader):
         except yt.utils.DownloadError as e:
             if cancel.is_set():
                 raise Cancelled() from e
-            raise RuntimeError(_clean_err(e)) from e
+            raise _classify(e) or RuntimeError(_clean_err(e)) from e
         vid = info["id"]
         file = next((p for p in sorted(dest.glob(f"{vid}.*")) if p.suffix in (".mp4", ".mkv", ".webm")), None)
         if file is None:
@@ -141,15 +165,25 @@ class YtDlpDownloader(Downloader):
         wanted = [l for l in langs if l in probe.manual_subs or l in probe.auto_subs]
         if not wanted:
             return {}
-        opts = {**self._base(), "skip_download": True, "writesubtitles": True, "writeautomaticsub": True,
-                "subtitleslangs": wanted, "subtitlesformat": "vtt", "outtmpl": str(dest / "%(id)s.%(ext)s")}
-        with yt.YoutubeDL(opts) as ydl:
-            ydl.extract_info(url, download=True)
         found: dict[str, tuple[str, Path]] = {}
-        for lang in wanted:
+        for lang in wanted:  # one request per language: a 429 on one must not lose the other
+            opts = {**self._base(), "skip_download": True, "writesubtitles": True, "writeautomaticsub": True,
+                    "subtitleslangs": [lang], "subtitlesformat": "vtt", "outtmpl": str(dest / "%(id)s.%(ext)s")}
+            last: Exception | None = None
+            for attempt in range(2):  # bounded retries with backoff for rate limits
+                try:
+                    with yt.YoutubeDL(opts) as ydl:
+                        ydl.extract_info(url, download=True)
+                    last = None
+                    break
+                except yt.utils.DownloadError as e:
+                    last = e
+                    time.sleep(2 * 2 ** attempt)
             f = dest / f"{probe.id}.{lang}.vtt"
             if f.exists():
                 found[lang] = ("manual" if lang in probe.manual_subs else "auto", f)
+            elif last is not None:
+                log.warning("subtitle %s not downloaded: %s", lang, _clean_err(last))
         return found
 
     def update(self) -> dict[str, str]:
@@ -163,6 +197,13 @@ class YtDlpDownloader(Downloader):
         for name in [m for m in sys.modules if m == "yt_dlp" or m.startswith("yt_dlp.") or m.startswith("yt_dlp_plugins")]:
             del sys.modules[name]  # next call imports the new version
         return {"before": before, "after": self.version()}
+
+
+def _classify(e: Exception) -> Exception | None:
+    text = str(e).lower()
+    if "confirm you" in text and "not a bot" in text or "sign in to confirm" in text or "cookies-from-browser" in text:
+        return NeedsCookies("needs_cookies")
+    return None
 
 
 def _clean_err(e: Exception) -> str:

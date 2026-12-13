@@ -71,17 +71,23 @@ class FasterWhisperEngine:
 
     def transcribe(self, audio: Path, language: str | None, progress: ProgressCb, cancel: threading.Event) -> list[Cue]:
         model = self._load()
-        segments, info = model.transcribe(str(audio), language=language, vad_filter=True, word_timestamps=True,
+        words = self._run(model, audio, language, progress, cancel, vad=True)
+        if not words:  # VAD can swallow singing / music-heavy speech: retry once without it
+            words = self._run(model, audio, language, progress, cancel, vad=False)
+        return segment_words(words)
+
+    @staticmethod
+    def _run(model, audio: Path, language: str | None, progress: ProgressCb, cancel: threading.Event, vad: bool) -> list[Word]:
+        segments, info = model.transcribe(str(audio), language=language, vad_filter=vad, word_timestamps=True,
                                           vad_parameters={"min_silence_duration_ms": 500}, condition_on_previous_text=False)
         words: list[Word] = []
         total = max(info.duration, 1.0)
         for seg in segments:
             if cancel.is_set():
                 raise Cancelled()
-            for w in seg.words or []:
-                words.append(Word(w.start, w.end, w.word))
+            words += [Word(w.start, w.end, w.word) for w in seg.words or []]
             progress(min(seg.end / total, 1.0), "transcribing")
-        return segment_words(words)
+        return words
 
 
 class ParakeetEngine:

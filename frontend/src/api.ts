@@ -1,4 +1,5 @@
-import type { Job, NameCount, Playlist, PlaylistDetail, SettingsResponse, SystemInfo, Video } from './types'
+import { t } from './i18n'
+import type { CookieStatus, Job, NameCount, Playlist, PlaylistDetail, SettingsResponse, SystemInfo, Video } from './types'
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message) }
@@ -15,10 +16,11 @@ async function req<T>(method: string, url: string, body?: unknown, signal?: Abor
     try {
       const d = await res.json()
       msg = typeof d.detail === 'string' ? d.detail : JSON.stringify(d.detail)
-    } catch { /* keep status text */ }
+    } catch { msg = res.status === 404 || res.status >= 500 ? t('err_bad_response') : res.statusText }
     throw new ApiError(res.status, msg)
   }
-  return res.status === 204 ? (undefined as T) : ((await res.json()) as T)
+  if (res.status === 204) return undefined as T
+  try { return (await res.json()) as T } catch { throw new ApiError(res.status, t('err_bad_response')) }
 }
 
 export const api = {
@@ -64,5 +66,11 @@ export const api = {
   setSecret: (key: string, value: string) => req<void>('PUT', '/settings/secret', { key, value }),
   system: () => req<SystemInfo>('GET', '/system'),
   ollamaModels: () => req<{ available: boolean; models: string[] }>('GET', '/system/ollama-models'),
+  cookieStatus: () => req<CookieStatus>('GET', '/cookies/status'),
+  pairingToken: () => req<{ token: string }>('GET', '/cookies/pairing'),
+  rotateToken: () => req<{ token: string }>('POST', '/cookies/pairing/rotate'),
+  deleteCookies: () => req<void>('DELETE', '/cookies'),
+  uploadCookies: (text: string) => req<{ count: number }>('POST', '/cookies/upload', { text }),
+  testCookies: () => req<{ ok: boolean; code: string; detail?: string }>('POST', '/cookies/test'),
   updateDownloader: () => req<{ before: string; after: string }>('POST', '/system/update-downloader'),
 }

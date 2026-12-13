@@ -6,6 +6,10 @@ import { jobs } from '../stores'
 
 defineEmits<{ close: [] }>()
 const list = computed(() => [...jobs.values()].sort((a, b) => b.id - a.id))
+const show = (m: string) => {
+  const key = ['needs_cookies', 'timeout'].find((k) => m.includes(k))
+  return key ? t('err_' + key) : m
+}
 const pct = (p: number) => Math.round(p * 100)
 const act = (fn: () => Promise<unknown>) => fn().catch(() => undefined)
 </script>
@@ -25,7 +29,10 @@ const act = (fn: () => Promise<unknown>) => fn().catch(() => undefined)
       </div>
       <div class="muted" style="overflow-wrap:anywhere;font-size:.85rem">{{ j.title }}</div>
       <div v-if="j.status === 'running' || j.status === 'queued'" class="bar"><i :style="{ width: pct(j.progress) + '%' }" /></div>
-      <div v-if="j.message" class="muted" :class="{ error: j.status === 'failed' }" style="font-size:.8rem">{{ j.message }}</div>
+      <div v-if="j.message" class="muted" :class="{ error: j.status === 'failed' }" style="font-size:.8rem">
+        {{ show(j.message) }}
+        <router-link v-if="j.message.includes('needs_cookies')" to="/settings#cookies-card" @click="$emit('close')"><button type="button" class="primary">{{ t('setCookies') }}</button></router-link>
+      </div>
       <div class="row">
         <button v-if="j.status === 'queued' || j.status === 'running'" @click="act(() => api.cancelJob(j.id))">{{ t('cancel') }}</button>
         <button v-if="j.status === 'failed' || j.status === 'cancelled'" @click="act(() => api.retryJob(j.id))">{{ t('retry') }}</button>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { api } from '../api'
+import CookiesCard from '../components/CookiesCard.vue'
 import { formatBytes } from '../lib/cues'
 import { setLocale, t } from '../i18n'
 import type { Settings, SystemInfo } from '../types'
@@ -48,6 +49,9 @@ const toggleLang = (l: 'fa' | 'en') => { const a = s.value!.default_sub_langs; s
         <label style="margin-inline-start:1rem"><input type="checkbox" :checked="s.default_sub_langs.includes('en')" @change="toggleLang('en')" /> {{ t('english') }}</label></span>
       <label>{{ t('maxHeight') }}</label>
       <select v-model.number="s.download_max_height"><option v-for="h in [360, 480, 720, 1080, 1440, 2160]" :key="h" :value="h">{{ h }}p</option></select>
+      <label>{{ t('cookies') }}</label>
+      <select v-model="s.cookies_from_browser"><option value="">–</option><option>firefox</option><option>chrome</option><option>edge</option><option>brave</option></select>
+      <label>cookies.txt</label><input v-model="s.cookies_file" dir="ltr" />
       <label>{{ t('concurrent') }}</label><input v-model.number="s.max_concurrent_downloads" type="number" min="1" max="6" />
     </div>
 
@@ -88,9 +92,11 @@ const toggleLang = (l: 'fa' | 'en') => { const a = s.value!.default_sub_langs; s
     <div class="row"><button class="primary" :disabled="busy">{{ t('save') }}</button><span class="ok">{{ msg }}</span></div>
   </form>
 
+  <CookiesCard style="margin-top:1rem" />
+
   <div v-if="sys" class="panel" style="margin-top:1rem">
     <h2>{{ t('updateDownloader') }}</h2>
-    <div class="row"><span dir="ltr">yt-dlp {{ sys.ytdlp_version }} · deno {{ sys.deno ? '✓' : '✗' }} · ffmpeg {{ sys.ffmpeg ? '✓' : '✗' }}</span>
+    <div class="row"><span dir="ltr">yt-dlp {{ sys.ytdlp_version }} · deno {{ sys.deno ? '✓' : '✗' }} <span v-if="!sys.deno" class="error">{{ t('denoMissing') }}</span> · ffmpeg {{ sys.ffmpeg ? '✓' : '✗' }}</span>
       <button :disabled="busy" @click="update">{{ t('updateDownloader') }}</button></div>
   </div>
 </template>

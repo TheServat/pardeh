@@ -12,6 +12,7 @@ import PlaylistsView from './views/PlaylistsView.vue'
 
 const router = createRouter({
   history: createWebHistory(),
+  scrollBehavior: (to) => (to.hash ? { el: to.hash, behavior: 'smooth' } : undefined),
   routes: [
     { path: '/', component: LibraryView },
     { path: '/playlists', component: PlaylistsView },

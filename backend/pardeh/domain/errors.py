@@ -23,3 +23,8 @@ class InsufficientSpace(PardehError):
 
 class Cancelled(Exception):
     """Raised inside a running job when it was cancelled."""
+
+
+class NeedsCookies(PardehError):
+    """YouTube demands a signed-in session (bot check). Not retryable; the UI explains how to fix it."""
+    status = 403

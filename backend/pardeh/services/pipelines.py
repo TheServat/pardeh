@@ -1,6 +1,7 @@
 """Job handlers: resolve URLs, download videos + subtitles, generate and translate subtitles."""
 from __future__ import annotations
 
+import logging
 import shutil
 from pathlib import Path
 from typing import Callable
@@ -15,18 +16,21 @@ from ..domain.errors import Cancelled, InsufficientSpace, Invalid
 from ..domain.subtitles import clean_auto_captions, parse_cues
 from ..domain.urls import validate_http_url, youtube_video_id
 from ..config import AppConfig
+from .cookies import CookieStore
 from .jobs import JobContext, JobQueue
 from .library import Library
 from .settings import SettingsStore
 from .translation import translate_cues
 
+log = logging.getLogger("pardeh.pipelines")
 DISK_MARGIN = 500 * 1024 * 1024
 
 
 class Pipelines:
-    def __init__(self, cfg: AppConfig, lib: Library, settings: SettingsStore, queue: JobQueue, dl: Downloader,
+    def __init__(self, cfg: AppConfig, lib: Library, settings: SettingsStore, queue: JobQueue, dl: Downloader, cookies: CookieStore,
                  stt_factory: Callable[[], SttEngine] | None = None,
                  translator_factory: Callable[[], Translator] | None = None) -> None:
+        self.cookies = cookies
         self.cfg, self.lib, self.settings, self.queue, self.dl = cfg, lib, settings, queue, dl
         self._stt_factory = stt_factory
         self._translator_factory = translator_factory
@@ -77,6 +81,8 @@ class Pipelines:
     def resolve(self, ctx: JobContext) -> None:
         url = ctx.payload["url"]
         s = self.settings.get()
+        ctx.progress(0.0, "contacting YouTube")
+        self.dl.set_cookies(s.cookies_from_browser, s.cookies_file or self.cookies.path_if_present())
         probe = self.dl.probe(url, s.download_max_height)
         if ctx.cancel.is_set():
             raise Cancelled()
@@ -103,6 +109,7 @@ class Pipelines:
         yt_id, url, vid = p["yt_id"], p["url"], p["video_id"]
         s = self.settings.get()
         root = self.settings.storage_root()
+        self.dl.set_cookies(s.cookies_from_browser, s.cookies_file or self.cookies.path_if_present())
         probe = self.dl.probe(url, s.download_max_height)
         self._check_space(root, probe.est_bytes)
         dest = root / "videos" / yt_id
@@ -117,7 +124,8 @@ class Pipelines:
     def _fetch_subtitles(self, vid: int, url: str, dest: Path, langs: list[str], probe) -> None:
         try:  # subtitles are best effort; a rate limit must not fail the video
             found = self.dl.fetch_subtitles(url, dest, list(langs), probe)
-        except Exception:
+        except Exception as e:
+            log.warning("subtitle fetch failed: %s", e)
             return
         for lang, (kind, path) in found.items():
             cues = parse_cues(path.read_text("utf-8", errors="replace"))

@@ -159,3 +159,21 @@ def test_queue_recovers_running_jobs_after_restart(env):
     q._recover()
     st = {j["dedupe_key"]: j["status"] for j in q.list()}
     assert st["k1"] == "queued" and st["k2"] == "failed"
+
+
+def test_unknown_api_path_is_json_404(env, tmp_path):
+    assert env.get("/api/nope").status_code in (404, 405)
+    assert env.get("/api/nope").headers["content-type"].startswith("application/json")
+
+
+def test_spa_fallback_never_answers_api(tmp_path, sample_mp4):
+    from fastapi.testclient import TestClient
+    from pardeh.api.app import create_app
+    from pardeh.config import AppConfig
+    dist = tmp_path / "dist"
+    (dist / "assets").mkdir(parents=True)
+    (dist / "index.html").write_text("<!doctype html>")
+    with TestClient(create_app(AppConfig(data_dir=tmp_path / "d", frontend_dist=dist), start_queue=False)) as c:
+        assert c.get("/some/page").text.startswith("<!doctype")
+        r = c.get("/api/cookies/nonexistent")
+        assert r.status_code in (404, 405) and r.headers["content-type"].startswith("application/json")

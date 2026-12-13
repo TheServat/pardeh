@@ -22,8 +22,9 @@ from ..adapters.stt import SttEngine
 from ..adapters.translators import Translator
 from ..adapters.ytdlp import Downloader, YtDlpDownloader
 from ..config import AppConfig, load_config
-from ..domain.errors import Invalid, NotFound, PardehError
+from ..domain.errors import Invalid, NeedsCookies, NotFound, PardehError
 from ..domain.subtitles import Cue
+from ..services.cookies import MAX_BYTES, CookieStore, TooManyAttempts
 from ..services.jobs import EventBus, JobQueue
 from ..services.library import LANGS, VIDEO_EXTS, Library
 from ..services.pipelines import Pipelines
@@ -37,11 +38,12 @@ class Services:
         self.cfg = cfg
         self.settings = SettingsStore(cfg)
         self.db = Database(cfg.db_path)
+        self.cookies = CookieStore(cfg)
         self.lib = Library(self.db, self.settings)
         self.bus = EventBus()
         self.queue = JobQueue(self.db, self.bus, lambda: {"net": self.settings.get().max_concurrent_downloads, "gpu": 1})
         self.dl = dl
-        self.pipes = Pipelines(cfg, self.lib, self.settings, self.queue, dl, stt_factory, translator_factory)
+        self.pipes = Pipelines(cfg, self.lib, self.settings, self.queue, dl, self.cookies, stt_factory, translator_factory)
 
 
 class VideoPatch(BaseModel):
@@ -83,6 +85,10 @@ class CueModel(BaseModel):
     text: str = Field(max_length=2000)
 
 
+class CookiesBody(BaseModel):
+    text: str = Field(max_length=MAX_BYTES)
+
+
 class SecretBody(BaseModel):
     key: str
     value: str = Field(max_length=500)
@@ -113,6 +119,8 @@ def create_app(cfg: AppConfig | None = None, downloader: Downloader | None = Non
         if host not in ALLOWED_HOSTS:  # DNS-rebinding protection
             return JSONResponse({"detail": "Bad host"}, status_code=400)
         origin = request.headers.get("origin")
+        if request.url.path == "/api/cookies" and request.method == "POST":
+            return await call_next(request)  # extension endpoint: origin + token checked in the handler
         if origin and request.method not in ("GET", "HEAD", "OPTIONS"):
             oh = urlparse(origin).hostname
             if oh not in ALLOWED_HOSTS:  # cross-site request forgery
@@ -321,6 +329,57 @@ def create_app(cfg: AppConfig | None = None, downloader: Downloader | None = Non
 
         return StreamingResponse(gen(), media_type="text/event-stream", headers={"Cache-Control": "no-cache"})
 
+    # ---- browser cookies (companion extension) --------------------------
+    @api.post("/cookies")
+    async def import_cookies(request: Request):
+        try:
+            ok = svc.cookies.authorize(request.headers.get("origin"), request.headers.get("x-pardeh-token"))
+        except TooManyAttempts:
+            return JSONResponse({"detail": "Too many attempts"}, status_code=429)
+        if not ok:
+            return JSONResponse({"detail": "Forbidden"}, status_code=403)
+        if int(request.headers.get("content-length") or 0) > MAX_BYTES:
+            return JSONResponse({"detail": "Too large"}, status_code=413)
+        body = b""
+        async for chunk in request.stream():
+            body += chunk
+            if len(body) > MAX_BYTES:
+                return JSONResponse({"detail": "Too large"}, status_code=413)
+        return {"count": svc.cookies.save(body.decode("utf-8", errors="replace"))}  # content is never logged or echoed
+
+    @api.post("/cookies/upload")
+    def upload_cookies(body: CookiesBody):
+        """Manual import from the settings wizard (file contents or pasted text); normal origin guard applies."""
+        return {"count": svc.cookies.save(body.text)}
+
+    @api.post("/cookies/test")
+    def test_cookies():
+        s = settings.get()
+        svc.dl.set_cookies(s.cookies_from_browser, s.cookies_file or svc.cookies.path_if_present())
+        try:
+            svc.dl.probe("https://www.youtube.com/watch?v=dQw4w9WgXcQ", 360)
+            return {"ok": True, "code": "ok"}
+        except NeedsCookies:
+            return {"ok": False, "code": "needs_cookies"}
+        except Exception as e:  # network, timeout, extractor errors
+            return {"ok": False, "code": "timeout" if "timeout" in str(e) else "error", "detail": str(e)[:200]}
+
+    @api.get("/cookies/status")
+    def cookies_status():
+        return svc.cookies.status()
+
+    @api.get("/cookies/pairing")
+    def cookies_pairing():
+        return {"token": svc.cookies.token()}
+
+    @api.post("/cookies/pairing/rotate")
+    def cookies_rotate():
+        return {"token": svc.cookies.rotate_token()}
+
+    @api.delete("/cookies", status_code=204)
+    def cookies_delete():
+        svc.cookies.delete()
+
     # ---- settings & system ----------------------------------------------
     @api.get("/settings")
     def get_settings():
@@ -347,7 +406,7 @@ def create_app(cfg: AppConfig | None = None, downloader: Downloader | None = Non
         root = settings.storage_root()
         usage = shutil.disk_usage(root)
         return {"disk_free": usage.free, "disk_total": usage.total, "storage_root": str(root),
-                "ytdlp_version": svc.dl.version(), "deno": bool(shutil.which("deno")), "ffmpeg": bool(shutil.which("ffmpeg"))}
+                "ytdlp_version": svc.dl.version(), "deno": bool(shutil.which("deno")), "deno_path": shutil.which("deno") or "", "ffmpeg": bool(shutil.which("ffmpeg"))}
 
     @api.get("/system/ollama-models")
     def ollama_models():
@@ -372,6 +431,8 @@ def create_app(cfg: AppConfig | None = None, downloader: Downloader | None = Non
 
         @app.get("/{path:path}", include_in_schema=False)
         def spa(path: str):
+            if path == "api" or path.startswith("api/"):  # never let the SPA fallback answer API paths
+                return JSONResponse({"detail": "Not found"}, status_code=404)
             f = (dist / path).resolve()
             if path and dist.resolve() in f.parents and f.is_file():
                 return FileResponse(f)
