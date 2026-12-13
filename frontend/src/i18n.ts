@@ -1,5 +1,6 @@
 import { ref } from 'vue'
 import { learningEn, learningFa } from './i18nLearning'
+import { modelsEn, modelsFa } from './i18nModels'
 
 export type Locale = 'fa' | 'en'
 const messages: Record<Locale, Record<string, string>> = {
@@ -145,5 +146,7 @@ export function setLocale(l: Locale): void {
 
 Object.assign(messages.fa, learningFa)  // language-learning strings live in i18nLearning.ts
 Object.assign(messages.en, learningEn)
+Object.assign(messages.fa, modelsFa)  // per-task model picker strings live in i18nModels.ts
+Object.assign(messages.en, modelsEn)
 
 export const t = (key: string): string => messages[locale.value][key] ?? messages.en[key] ?? key

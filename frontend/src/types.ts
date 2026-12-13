@@ -19,6 +19,16 @@ export interface Settings {
   openrouter_model: string; gemini_model: string; translate_batch_size: number
   summary_provider: LlmProvider; summary_lang: 'fa' | 'en'; summary_length: SummaryLength; summary_ollama_model: string
   subscription_check_hours: number; lan_access: boolean
+  task_models: Partial<Record<'translate' | 'polish' | 'summary' | 'chapters' | 'lookup', TaskModel>>
+}
+export interface TaskModel { provider: 'google' | 'ollama' | 'openrouter' | 'gemini'; model: string }
+export interface ModelInfo {
+  id: string; name: string; ctx: number | null; price_in: number | null; price_out: number | null; free: boolean
+  cost_30min: number | null; role: null | 'recommended' | 'alternative' | 'premium' | 'budget' | 'free'; reason: string
+}
+export interface ModelList {
+  provider: string; task: string | null; source: 'live' | 'cache' | 'stale' | 'fallback'; models: ModelInfo[]
+  recommendation: { id: string | null; reason: string; unavailable: string[]; top_available: boolean } | null
 }
 export interface SettingsResponse { settings: Settings; secrets: Record<string, string>; storage_root: string }
 export interface SystemInfo { disk_free: number; disk_total: number; storage_root: string; ytdlp_version: string; deno: boolean; ffmpeg: boolean }

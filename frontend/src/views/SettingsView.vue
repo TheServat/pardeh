@@ -4,9 +4,11 @@ import { api } from '../api'
 import { toastError } from '../toasts'
 import CookiesCard from '../components/CookiesCard.vue'
 import LanCard from '../components/LanCard.vue'
+import ModelCombobox from '../components/ModelCombobox.vue'
+import { effectiveTaskModel, setTaskModel, TASKS, type TaskName, type TaskProvider } from '../lib/modelList'
 import { formatBytes } from '../lib/cues'
 import { setLocale, t } from '../i18n'
-import type { Settings, SystemInfo } from '../types'
+import type { LlmProvider, Settings, SystemInfo } from '../types'
 
 const s = ref<Settings | null>(null)
 const secrets = ref<Record<string, string>>({})
@@ -20,6 +22,11 @@ const testTr = () => run(async () => {
 })
 const rescan = () => run(async () => { const r = await api.rescan(); msg.value = `+${r.videos} / ${r.subtitles}` })
 const lanKey = ref(0)
+const taskOf = (task: TaskName) => effectiveTaskModel(s.value!, task)
+const pickProvider = (task: TaskName, provider: TaskProvider) => {
+  const cur = taskOf(task)
+  setTaskModel(s.value!, task, { provider, model: provider === cur.provider ? cur.model : '' })  // empty model = that provider's default
+}
 const msg = ref(''); const err = ref(''); const busy = ref(false)
 
 async function load(): Promise<void> {
@@ -76,41 +83,32 @@ const toggleLang = (l: 'fa' | 'en') => { const a = s.value!.default_sub_langs; s
     </div>
 
     <div class="panel form">
-      <h2 style="grid-column:1/-1">{{ t('provider') }}</h2>
-      <label>{{ t('provider') }}</label>
-      <select v-model="s.translation_provider">
-        <option value="google">{{ t('fastDefault') }} · {{ t('unofficial') }}</option><option value="ollama">Ollama (local, context-aware)</option>
-        <option value="openrouter">OpenRouter</option><option value="gemini">Gemini</option>
-      </select>
-      <template v-if="s.translation_provider === 'ollama'">
-        <label>{{ t('ollamaUrl') }}</label><input v-model="s.ollama_url" dir="ltr" />
-        <label>{{ t('numCtx') }}</label><input v-model.number="s.ollama_num_ctx" type="number" min="1024" max="32768" step="1024" />
-        <label>{{ t('sttModel') }}</label>
-        <span><input v-model="s.ollama_model" dir="ltr" list="ollama-models" /><datalist id="ollama-models"><option v-for="m in ollama.models" :key="m" :value="m" /></datalist>
-          <span v-if="!ollama.available" class="error"> {{ t('ollamaDown') }}</span></span>
+      <h2 style="grid-column:1/-1">{{ t('modelPerTask') }}</h2>
+      <template v-for="task in TASKS" :key="task">
+        <label>{{ t('task_' + task) }}</label>
+        <span class="row">
+          <select :value="taskOf(task).provider" :aria-label="t('provider')" @change="pickProvider(task, ($event.target as HTMLSelectElement).value as TaskProvider)">
+            <option v-if="task === 'translate'" value="google">{{ t('fastDefault') }} · {{ t('unofficial') }}</option>
+            <option value="openrouter">OpenRouter</option><option value="gemini">Gemini</option><option value="ollama">Ollama</option>
+          </select>
+          <ModelCombobox v-if="taskOf(task).provider !== 'google'" :provider="taskOf(task).provider as LlmProvider" :task="task"
+            :model-value="taskOf(task).model" @update:model-value="(m: string) => setTaskModel(s!, task, { provider: taskOf(task).provider, model: m })" />
+          <small v-else class="muted">{{ t('taskGoogleNote') }}</small>
+        </span>
       </template>
-      <template v-if="s.translation_provider === 'openrouter'">
-        <label>{{ t('sttModel') }}</label><input v-model="s.openrouter_model" dir="ltr" />
-        <label>{{ t('apiKey') }}</label><span><input v-model="keys.openrouter_api_key" type="password" autocomplete="off" dir="ltr" :placeholder="secrets.openrouter_api_key || ''" /> <small class="muted">{{ t('keyHint') }}</small></span>
-      </template>
-      <template v-if="s.translation_provider === 'gemini'">
-        <label>{{ t('sttModel') }}</label><input v-model="s.gemini_model" dir="ltr" />
-        <label>{{ t('apiKey') }}</label><span><input v-model="keys.gemini_api_key" type="password" autocomplete="off" dir="ltr" :placeholder="secrets.gemini_api_key || ''" /> <small class="muted">{{ t('keyHint') }}</small></span>
-      </template>
-      <label>{{ t('polish') }}</label><span><input v-model="s.polish_with_llm" type="checkbox" />
-        <select v-model="s.polish_provider" :disabled="!s.polish_with_llm"><option>gemini</option><option>openrouter</option><option>ollama</option></select></span>
+      <label>{{ t('ollamaUrl') }}</label><span><input v-model="s.ollama_url" dir="ltr" /> <span v-if="!ollama.available" class="error">{{ t('ollamaDown') }}</span></span>
+      <label>{{ t('numCtx') }}</label><input v-model.number="s.ollama_num_ctx" type="number" min="1024" max="32768" step="1024" />
+      <label>{{ t('apiKey') }} OpenRouter</label><span><input v-model="keys.openrouter_api_key" type="password" autocomplete="off" dir="ltr" :placeholder="secrets.openrouter_api_key || ''" /> <small class="muted">{{ t('keyHint') }}</small></span>
+      <label>{{ t('apiKey') }} Gemini</label><span><input v-model="keys.gemini_api_key" type="password" autocomplete="off" dir="ltr" :placeholder="secrets.gemini_api_key || ''" /> <small class="muted">{{ t('keyHint') }}</small></span>
+      <label>{{ t('polish') }}</label><span><input v-model="s.polish_with_llm" type="checkbox" /></span>
       <label>{{ t('batch') }}</label><input v-model.number="s.translate_batch_size" type="number" min="1" max="80" />
     </div>
     <div class="panel form">
       <h2 style="grid-column:1/-1">{{ t('summarySettings') }}</h2>
-      <label>{{ t('sumProvider') }}</label>
-      <select v-model="s.summary_provider"><option value="gemini">Gemini</option><option value="openrouter">OpenRouter</option><option value="ollama">Ollama</option></select>
       <label>{{ t('sumLang') }}</label>
       <select v-model="s.summary_lang"><option value="fa">{{ t('persian') }}</option><option value="en">{{ t('english') }}</option></select>
       <label>{{ t('sumLength') }}</label>
       <select v-model="s.summary_length"><option value="short">{{ t('lenShort') }}</option><option value="detailed">{{ t('lenDetailed') }}</option></select>
-      <label>{{ t('sumOllamaModel') }}</label>
-      <span><input v-model="s.summary_ollama_model" dir="ltr" list="sum-models" :placeholder="s.ollama_model" /><datalist id="sum-models"><option v-for="m in ollama.models" :key="m" :value="m" /></datalist><br /><small class="muted">{{ t('sumModelHint') }}</small></span>
     </div>
 
     <div class="panel form">

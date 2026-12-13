@@ -1,5 +1,5 @@
 import { t } from './i18n'
-import type { Chapters, CookieStatus, Job, LanInfo, SearchResult, Subscription, SubscriptionInput, Summary, SummaryRequest, NameCount, Playlist, PlaylistDetail, SettingsResponse, SystemInfo, Video } from './types'
+import type { Chapters, ModelList, CookieStatus, Job, LanInfo, SearchResult, Subscription, SubscriptionInput, Summary, SummaryRequest, NameCount, Playlist, PlaylistDetail, SettingsResponse, SystemInfo, Video } from './types'
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message) }
@@ -66,6 +66,7 @@ export const api = {
   saveSettings: (patch: Record<string, unknown>) => req<SettingsResponse>('PUT', '/settings', patch),
   setSecret: (key: string, value: string) => req<void>('PUT', '/settings/secret', { key, value }),
   system: () => req<SystemInfo>('GET', '/system'),
+  models: (provider: string, task: string, signal?: AbortSignal) => req<ModelList>('GET', `/models?provider=${provider}&task=${task}`, undefined, signal),
   ollamaModels: () => req<{ available: boolean; models: string[] }>('GET', '/system/ollama-models'),
   cookieStatus: () => req<CookieStatus>('GET', '/cookies/status'),
   pairingToken: () => req<{ token: string }>('GET', '/cookies/pairing'),
