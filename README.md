@@ -1,5 +1,7 @@
 # Pardeh (پرده)
 
+![Pardeh](brand/cover.png)
+
 A local video library and player with categories, tags and playlists. Paste a YouTube link (video or playlist) and
 Pardeh downloads it with yt-dlp, fetches Persian/English subtitles, **generates English subtitles with a local
 speech-to-text model when none exist**, and translates English to Persian on demand. The player shows Persian (RTL) and
@@ -102,3 +104,9 @@ scripts/dev.py                                   # one command dev runner
 5. زیرنویس: اگر انگلیسی نبود خودکار ساخته می‌شود؛ با «ترجمه به فارسی» ترجمه کنید. مدل‌ها در تنظیمات قابل انتخاب‌اند
    (برای Ollama: `ollama pull translategemma`).
 6. در پخش‌کننده کلید `?` میان‌برها را نشان می‌دهد؛ `C` و `E` زیرنویس فارسی و انگلیسی را روشن/خاموش می‌کنند.
+
+## Brand
+
+`brand/mark.svg` is the app mark (a stage curtain open on a play symbol, two subtitle lines for fa/en) and
+`brand/cover.html` the cover image. `bash scripts/render_brand.sh` renders both with headless Edge/Chrome and installs
+the favicon and PWA icons in `frontend/public`; bump `CACHE` in `frontend/public/sw.js` when an icon changes.

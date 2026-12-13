@@ -1,8 +1,8 @@
 /* Pardeh service worker: caches ONLY the app shell so the UI opens instantly and installs as a PWA.
  * It never touches /api/* (library data, SSE, media streams, subtitles), range requests or non-GET requests,
  * so video and live data always come straight from the server. Service workers need localhost or HTTPS. */
-const CACHE = 'pardeh-shell-v1'
-const SHELL = ['/', '/manifest.json', '/icon-192.png', '/icon-512.png']
+const CACHE = 'pardeh-shell-v2'  // bump whenever a SHELL file changes (brand icons in v2)
+const SHELL = ['/', '/manifest.json', '/icon-192.png', '/icon-512.png', '/favicon.svg']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()))
