@@ -9,6 +9,7 @@ import VideoMenu from '../components/VideoMenu.vue'
 import TranscriptPanel from '../components/TranscriptPanel.vue'
 import VideoPlayer from '../components/VideoPlayer.vue'
 import WordPopover from '../components/WordPopover.vue'
+import { useExport } from '../exports'
 import { learningApi } from '../learningApi'
 import type { Bookmark, Offsets, SpriteInfo, WordPick } from '../learningTypes'
 import { comprehension as scores } from '../learningStore'
@@ -36,6 +37,7 @@ watch(autoplay, (v) => localStorage.setItem('pardeh.autoplay', v ? '1' : '0'))
 const cats = ref<string[]>([]); const tagList = ref<string[]>([])
 const catSuggest = ref<string[]>([]); const tagSuggest = ref<string[]>([])
 const startAt = ref(0)
+const mp3 = useExport('mp3', () => Number(props.id))
 const blurFa = ref(loadBlur(Number(props.id)))
 const setBlur = (on: boolean) => { blurFa.value = on; saveBlur(Number(props.id), on) }  // per video
 const player = ref<InstanceType<typeof VideoPlayer>>()
@@ -238,7 +240,7 @@ const delSub = (lang: string) => guard(async () => { if (confirm(t('deleteConfir
       <VideoPlayer v-if="video.playable" ref="player" :src="`/api/videos/${video.id}/stream`" :poster="video.has_thumb ? `/api/videos/${video.id}/thumb` : undefined"
         :fa="fa" :en="enShifted" :bookmarks="bookmarks" :sprite="sprite" :offsets="offsets" :fa-tracks="faTracks" :fa-track="faTrack" :start-at="startAt" :has-prev="!!prev" :has-next="!!next" :autoplay="autoplay" :theater="theater"
         @fa-track="setFaTrack" @ended="onEnded" @next="go(next)" @prev="go(prev)" @position="savePos" @theater="toggleTheater"
-        @word="openWord" @bookmark="addBookmark" @offset="setOffset" :blur-fa="blurFa" :statuses="statuses" @blur-fa="setBlur" />
+        @word="openWord" @bookmark="addBookmark" @offset="setOffset" :blur-fa="blurFa" :statuses="statuses" :title="video.title" @blur-fa="setBlur" />
       <p v-else class="muted pending-note">{{ t('pending') }}</p>
 
       <div class="info">
@@ -268,6 +270,7 @@ const delSub = (lang: string) => guard(async () => { if (confirm(t('deleteConfir
           <div class="actions">
             <ProgressButton icon="subtitles" :label="hasEn ? t('regenWhisper') : t('generateEn')" :progress="genP" :disabled="!video.playable" @start="regenerate" />
             <ProgressButton icon="translate" :label="t('translateFa')" :progress="trP" :disabled="!video.playable" primary @start="guard(() => api.translate(video!.id))" />
+            <ProgressButton icon="headphones" :label="t('ln_exportMp3')" :progress="mp3.progress.value" :disabled="!video.playable" @start="mp3.start" />
             <ProgressButton v-if="video.source_url" icon="refresh" :label="t('fetchSubsAgain')" :progress="subP" @start="guard(() => api.fetchSubs(video!.id))" />
           </div>
         </section>

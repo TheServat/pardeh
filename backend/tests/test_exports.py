@@ -94,3 +94,21 @@ def test_tokens_cannot_point_outside_the_storage_root(env, tmp_path):
     with pytest.raises(NotFound):
         ExportFiles(env.svc.settings.storage_root).issue(outside, "x", False)
     assert env.get("/api/files/not-a-token").status_code == 404
+
+
+def test_mp3_export_is_cached_and_downloadable_repeatedly(env, vid):  # noqa: F811
+    assert env.get("/api/exports/link", params={"kind": "mp3", "video_id": vid}).status_code == 404
+    assert env.get("/api/exports/link", params={"kind": "mp3"}).status_code == 422
+    assert env.post(f"/api/videos/{vid}/export/mp3").status_code == 202
+    wait_jobs(env)
+    mp3 = env.svc.settings.storage_root() / "audio" / f"{vid}.mp3"
+    assert mp3.is_file() and mp3.read_bytes()[:3] in (b"ID3", b"\xff\xfb", b"\xff\xf3", b"\xff\xf2")
+    first = mp3.stat().st_mtime_ns
+    env.post(f"/api/videos/{vid}/export/mp3")
+    wait_jobs(env)
+    assert mp3.stat().st_mtime_ns == first  # the second run found the cache
+    for _ in range(2):  # a cached file is not deleted by its download link
+        r = env.get(env.get("/api/exports/link", params={"kind": "mp3", "video_id": vid}).json()["url"])
+        assert r.status_code == 200 and "Local.mp3" in r.headers["content-disposition"]
+    assert not list(mp3.parent.glob("*.part.mp3"))
+    assert env.post("/api/videos/999/export/mp3").status_code == 404

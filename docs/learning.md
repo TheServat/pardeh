@@ -51,3 +51,17 @@ scrolls, then resumes (or press "Follow playback"). Search filters both language
   unfinished videos, newest first (`ContinueShelf.vue` on the library).
 * Late responses never overwrite newer state: lookups, vocabulary search, palette search and per-video loads are
   aborted or sequence-checked.
+
+## Blur, word status, exports, audio mode
+* **Blur Persian** (key H held reveals, Shift+H or the CC menu toggles, stored per video in `localStorage`): overlay and transcript.
+* **Word status**: `GET /api/videos/{id}/words` maps each English token to new / learning (saved word) / known. "I know this word" in
+  the popover calls `POST /api/words/known` (table `known_words`, migration 5, lemma-lite in `domain/lemma.py`). Comprehension % = known
+  tokens / all tokens of the English track (`/api/videos/{id}/comprehension`, `/api/library/comprehension`), cached in
+  `video_comprehension` with a signature of the track and the known list. Shown on cards and the watch page; the library sorts by it.
+* **Anki export**: `POST /api/exports/anki` (job `export_anki`, lane `media`, dedupe `export:anki`) builds `anki.apkg` with genanki: word, meaning,
+  both sentences, an mp3 clip of the cue (+-0.3 s) and a jpg frame; without genanki a `anki.zip` (TSV + media) is written. Download with
+  `GET /api/exports/link?kind=anki` which returns a single-use `/api/files/{token}` URL (10 min; the file is deleted after the download).
+* **MP3 export**: `POST /api/videos/{id}/export/mp3` caches `<storage>/audio/<id>.mp3`; the link does not delete the cache.
+* **Audio-only mode** (headphones button, remembered): the picture is hidden, playback continues, Media Session shows title, artwork and
+  next/previous; the **sleep timer** stops after 15/30/60 minutes or at the end of the video.
+* Every ffmpeg call goes through `adapters/ffrun.py` (timeout, killed on cancel). Paths come from the database, links are verified to be inside the storage root.

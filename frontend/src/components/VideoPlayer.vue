@@ -8,6 +8,8 @@ import { averageColor, easeColor, glowCss } from '../lib/ambient'
 import { autoPauseStep, currentCue, loopSeek, type Loop, type PauseState } from '../lib/loop'
 import { formatOffset, stepOffset } from '../lib/offset'
 import { blurKeyAction, revealHeld } from '../lib/blur'
+import { bindMediaSession } from '../lib/mediaSession'
+import { SLEEP_CHOICES, sleepElapsed, sleepMinutesLeft, startSleep, type SleepChoice, type SleepTimer } from '../lib/sleep'
 import { tileStyle } from '../lib/sprite'
 import Icon from './Icon.vue'
 import { statusOf } from '../lib/wordStatus'
@@ -15,7 +17,7 @@ import { plain, tokenize } from '../lib/words'
 import type { Bookmark, SpriteInfo, WordPick } from '../learningTypes'
 
 const props = defineProps<{ src: string; poster?: string; fa: Cue[]; en: Cue[]; startAt: number; hasPrev: boolean; hasNext: boolean; autoplay: boolean; theater?: boolean; faTracks?: string[]; faTrack?: string
-  bookmarks?: Bookmark[]; sprite?: SpriteInfo | null; offsets?: Record<string, number>; blurFa?: boolean; statuses?: Record<string, string> }>()
+  bookmarks?: Bookmark[]; sprite?: SpriteInfo | null; offsets?: Record<string, number>; blurFa?: boolean; statuses?: Record<string, string>; title?: string }>()
 const emit = defineEmits<{ ended: []; next: []; prev: []; position: [seconds: number]; theater: []; faTrack: [key: 'fa' | 'fa-yt']
   word: [pick: WordPick]; bookmark: [seconds: number]; offset: [track: string, value: number]; blurFa: [on: boolean] }>()
 
@@ -29,7 +31,13 @@ const paused = ref(true)
 const volume = ref(1)
 const muted = ref(false)
 const rate = ref(1)
-const menu = ref<'subs' | 'speed' | null>(null)
+const menu = ref<'subs' | 'speed' | 'sleep' | null>(null)
+const audioOnly = ref(localStorage.getItem('pardeh.audioOnly') === '1')   // listen with the picture hidden
+watch(audioOnly, (v) => localStorage.setItem('pardeh.audioOnly', v ? '1' : '0'))
+const sleep = ref<SleepTimer | null>(null)
+const setSleep = (c: SleepChoice | null) => { sleep.value = c === null ? null : startSleep(c, performance.now()); menu.value = null }
+const sleepLabel = computed(() => { const m = sleepMinutesLeft(sleep.value, now.value); return sleep.value ? (m === null ? t('ln_sleepEnd') : `${m}m`) : '' })
+let unbindSession: () => void = () => undefined
 const loop = ref<Loop | null>(null)                       // sentence repeat (A-B on the current cue)
 const autoPause = ref(localStorage.getItem('pardeh.autopause') === '1')
 watch(autoPause, (v) => localStorage.setItem('pardeh.autopause', v ? '1' : '0'))
@@ -65,6 +73,7 @@ const reducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: redu
 function learningTick(): void {
   const v = video.value
   if (!v || v.paused) return
+  if (sleepElapsed(sleep.value, now.value)) { v.pause(); sleep.value = null; return }  // sleep timer
   const t = v.currentTime
   const to = loopSeek(loop.value, t)
   if (to !== null) { v.currentTime = to; return }
@@ -149,9 +158,18 @@ function onKey(e: KeyboardEvent): void {
 }
 const onKeyUp = (e: KeyboardEvent) => { if (e.key.toLowerCase() === 'h') revealHeld.value = false }
 const onBlurWindow = () => { revealHeld.value = false }
-onMounted(() => { raf = requestAnimationFrame(tick); window.addEventListener('keydown', onKey); window.addEventListener('keyup', onKeyUp); window.addEventListener('blur', onBlurWindow) })
+function bindSession(): void {
+  unbindSession()
+  unbindSession = bindMediaSession({ title: props.title ?? '', artwork: props.poster }, {
+    play: () => { void video.value?.play().catch(() => undefined) }, pause: () => video.value?.pause(), seekTo: (s) => seekTo(s), seekBy: (d) => seekBy(d),
+    next: props.hasNext ? () => emit('next') : undefined, prev: props.hasPrev ? () => emit('prev') : undefined,
+  })
+}
+watch(() => [props.title, props.poster, props.hasNext, props.hasPrev], bindSession)
+const onEnded = () => { if (sleep.value?.choice === 'end') { sleep.value = null; return } emit('ended') }  // "end of video" stops autoplay too
+onMounted(() => { bindSession(); raf = requestAnimationFrame(tick); window.addEventListener('keydown', onKey); window.addEventListener('keyup', onKeyUp); window.addEventListener('blur', onBlurWindow) })
 onBeforeUnmount(() => {
-  cancelAnimationFrame(raf); window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', onKeyUp); window.removeEventListener('blur', onBlurWindow); revealHeld.value = false
+  cancelAnimationFrame(raf); unbindSession(); window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', onKeyUp); window.removeEventListener('blur', onBlurWindow); revealHeld.value = false
   if (video.value) emit('position', video.value.currentTime)  // flush the position on leave
 })
 defineExpose({
@@ -166,11 +184,12 @@ const shortcuts = [['Space / K', 'playPause'], ['← →', 'seek5'], ['J / L', '
 </script>
 
 <template>
-  <div ref="root" class="player" :class="{ paused, idle: !visible, theater }" tabindex="0" data-testid="player"
+  <div ref="root" class="player" :class="{ paused, idle: !visible, theater, 'audio-only': audioOnly }" tabindex="0" data-testid="player"
     @pointermove="poke" @pointerdown="poke" @pointerleave="lastActivity = 0" :style="{ '--glow': glow }">
     <video ref="video" :src="src" :poster="poster" :muted="muted" :playbackRate.prop="rate" preload="metadata" playsinline
-      @loadedmetadata="onLoaded" @timeupdate="onTime" @play="paused = false" @pause="paused = true" @ended="emit('ended')"
+      @loadedmetadata="onLoaded" @timeupdate="onTime" @play="paused = false" @pause="paused = true" @ended="onEnded"
       @click="menu ? (menu = null) : toggle()" @dblclick="fullscreen" @volumechange="volume = video!.volume" />
+    <div v-if="audioOnly" class="audio-cover" data-testid="audio-cover" :style="poster ? { backgroundImage: `url(${poster})` } : {}"><Icon name="headphones" :size="48" /><span>{{ title }}</span></div>
     <button v-if="paused" class="big-play" :aria-label="t('play')" @click="toggle"><Icon name="play" :size="34" /></button>
     <div class="subs" :class="{ lift: visible, reveal: revealHeld }" :style="{ bottom: prefs.bottom + '%', fontSize: 1.5 * prefs.size / 100 + 'rem' }" data-testid="subs">
       <div v-for="(l, i) in lines" :key="i + l.lang + l.text" class="line" :class="[l.lang, { blur: blurFa && l.lang === 'fa' }]" :dir="l.dir">
@@ -232,6 +251,14 @@ const shortcuts = [['Space / K', 'playPause'], ['← →', 'seek5'], ['J / L', '
             <label class="switch"><input type="checkbox" :checked="blurFa" data-testid="blur-toggle" @change="emit('blurFa', ($event.target as HTMLInputElement).checked)" /> {{ t('ln_blurFa') }} <kbd>H</kbd></label>
             <label class="switch"><input v-model="autoPause" type="checkbox" /> {{ t('ln_autoPause') }} <kbd>A</kbd></label>
             <label class="switch"><input v-model="ambient" type="checkbox" /> {{ t('ln_ambient') }}</label>
+          </div>
+        </div>
+        <button :class="{ on: audioOnly }" :aria-pressed="audioOnly" :title="t('ln_audioOnly')" data-testid="audio-btn" @click="audioOnly = !audioOnly"><Icon name="headphones" :size="19" /></button>
+        <div class="pop-wrap">
+          <button :class="{ on: !!sleep }" :aria-expanded="menu === 'sleep'" :title="t('ln_sleepTimer')" data-testid="sleep-btn" @click="menu = menu === 'sleep' ? null : 'sleep'"><Icon name="clock" :size="19" /><small v-if="sleep" class="sleep-left">{{ sleepLabel }}</small></button>
+          <div v-if="menu === 'sleep'" class="pop speed" data-testid="sleep-menu">
+            <button v-for="c in SLEEP_CHOICES" :key="c" :class="{ on: sleep?.choice === c }" @click="setSleep(c)">{{ c === 'end' ? t('ln_sleepEnd') : c + 'm' }}</button>
+            <button v-if="sleep" @click="setSleep(null)">{{ t('ln_sleepOff') }}</button>
           </div>
         </div>
         <div class="pop-wrap">

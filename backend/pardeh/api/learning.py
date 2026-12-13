@@ -9,8 +9,9 @@ from pydantic import BaseModel, Field
 from ..adapters import shell
 from ..domain.errors import NotFound
 from ..services.anki import AnkiExport
+from ..services.audio_export import Mp3Export
 from ..services.cue_editor import CueEditor
-from ..services.export_files import ExportFiles, require_kind
+from ..services.export_files import ExportFiles, require_kind, safe_name
 from ..services.known_words import KnownWords
 from ..services.library import LANGS
 from ..services.sprites import Sprites
@@ -75,6 +76,7 @@ def learning_router(svc) -> APIRouter:
     known = KnownWords(svc.db, svc.lib)
     files = ExportFiles(svc.settings.storage_root)
     anki = AnkiExport(svc.db, svc.lib, files, svc.queue)
+    mp3 = Mp3Export(svc.lib, files, svc.queue)
     r = APIRouter(prefix="/api")
 
     def lang(value: str) -> str:
@@ -174,6 +176,10 @@ def learning_router(svc) -> APIRouter:
     def export_anki():
         return anki.submit()
 
+    @r.post("/videos/{video_id}/export/mp3", status_code=202)
+    def export_mp3(video_id: int):
+        return mp3.submit(video_id)
+
     @r.get("/exports/link")
     def export_link(kind: str, video_id: int | None = None):
         path, name, delete_after = export_target(kind, video_id)
@@ -192,6 +198,13 @@ def learning_router(svc) -> APIRouter:
             if path is None:
                 raise NotFound("Export not ready")
             return path, "pardeh-words" + path.suffix, True
+        if video_id is None:
+            raise Invalid("video_id is required")
+        if kind == "mp3":
+            path = mp3.path(video_id)
+            if not path.is_file():
+                raise NotFound("Export not ready")
+            return path, safe_name(svc.lib.raw_video(video_id)["title"]) + ".mp3", False  # the cached file stays
         raise NotFound("Export not ready")
 
     # ---- seek-bar sprites ---------------------------------------------
