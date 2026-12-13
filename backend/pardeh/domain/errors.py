@@ -1,0 +1,25 @@
+"""Domain errors mapped to HTTP responses by the API layer."""
+
+
+class PardehError(Exception):
+    status = 400
+
+
+class NotFound(PardehError):
+    status = 404
+
+
+class Invalid(PardehError):
+    status = 422
+
+
+class Conflict(PardehError):
+    status = 409
+
+
+class InsufficientSpace(PardehError):
+    status = 507
+
+
+class Cancelled(Exception):
+    """Raised inside a running job when it was cancelled."""

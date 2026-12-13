@@ -1,0 +1,169 @@
+"""Job handlers: resolve URLs, download videos + subtitles, generate and translate subtitles."""
+from __future__ import annotations
+
+import shutil
+from pathlib import Path
+from typing import Callable
+
+from ..adapters import media
+from ..adapters.db import Database
+from ..adapters.stt import SttEngine, create_engine
+from ..adapters.translators import (GeminiTranslator, GoogleTranslator, OllamaTranslator,
+                                    OpenRouterTranslator, Translator)
+from ..adapters.ytdlp import Downloader
+from ..domain.errors import Cancelled, InsufficientSpace, Invalid
+from ..domain.subtitles import clean_auto_captions, parse_cues
+from ..domain.urls import validate_http_url, youtube_video_id
+from ..config import AppConfig
+from .jobs import JobContext, JobQueue
+from .library import Library
+from .settings import SettingsStore
+from .translation import translate_cues
+
+DISK_MARGIN = 500 * 1024 * 1024
+
+
+class Pipelines:
+    def __init__(self, cfg: AppConfig, lib: Library, settings: SettingsStore, queue: JobQueue, dl: Downloader,
+                 stt_factory: Callable[[], SttEngine] | None = None,
+                 translator_factory: Callable[[], Translator] | None = None) -> None:
+        self.cfg, self.lib, self.settings, self.queue, self.dl = cfg, lib, settings, queue, dl
+        self._stt_factory = stt_factory
+        self._translator_factory = translator_factory
+        self._stt: tuple[tuple, SttEngine] | None = None
+        queue.handlers.update(resolve=self.resolve, download=self.download, transcribe=self.transcribe, translate=self.translate)
+
+    # ---- enqueue helpers (used by the API) -----------------------------
+    def submit_url(self, url: str) -> dict:
+        url = validate_http_url(url)
+        job, _ = self.queue.enqueue("resolve", f"resolve:{url}", {"url": url}, url)
+        return job
+
+    def submit_transcribe(self, video_id: int) -> dict:
+        v = self.lib.raw_video(video_id)
+        job, _ = self.queue.enqueue("transcribe", f"transcribe:{video_id}", {"video_id": video_id}, v["title"])
+        return job
+
+    def submit_translate(self, video_id: int, src: str = "en", dst: str = "fa") -> dict:
+        if (src, dst) != ("en", "fa"):
+            raise Invalid("Only English to Persian translation is supported")
+        v = self.lib.raw_video(video_id)
+        job, _ = self.queue.enqueue("translate", f"translate:{video_id}:{dst}", {"video_id": video_id, "src": src, "dst": dst}, v["title"])
+        return job
+
+    # ---- factories -------------------------------------------------------
+    def stt(self) -> SttEngine:
+        if self._stt_factory:
+            return self._stt_factory()
+        s = self.settings.get()
+        key = (s.stt_engine, s.stt_model, s.stt_device, s.stt_compute_type)
+        if self._stt is None or self._stt[0] != key:
+            self._stt = (key, create_engine(*key, self.cfg.models_dir))
+        return self._stt[1]
+
+    def translator(self) -> Translator:
+        if self._translator_factory:
+            return self._translator_factory()
+        s = self.settings.get()
+        if s.translation_provider == "ollama":
+            return OllamaTranslator(s.ollama_url, s.ollama_model)
+        if s.translation_provider == "openrouter":
+            return OpenRouterTranslator(self.settings.secret("openrouter_api_key"), s.openrouter_model)
+        if s.translation_provider == "gemini":
+            return GeminiTranslator(self.settings.secret("gemini_api_key"), s.gemini_model)
+        return GoogleTranslator()
+
+    # ---- handlers --------------------------------------------------------
+    def resolve(self, ctx: JobContext) -> None:
+        url = ctx.payload["url"]
+        s = self.settings.get()
+        probe = self.dl.probe(url, s.download_max_height)
+        if ctx.cancel.is_set():
+            raise Cancelled()
+        if probe.kind == "video":
+            self._queue_video(probe.id, probe.title, probe.duration, probe.url)
+            return
+        playlist_id = self.lib.create_playlist(probe.title, url)
+        ids = []
+        for e in probe.entries:
+            ids.append(self.lib.upsert_youtube_video(e.id, e.title, e.duration, e.url))
+        self.lib.set_playlist_items(playlist_id, ids)  # preserves YouTube order
+        for e in probe.entries:
+            self._queue_video(e.id, e.title, e.duration, e.url)
+
+    def _queue_video(self, yt_id: str, title: str, duration: float, url: str) -> None:
+        existing = self.lib.find_by_youtube_id(yt_id)
+        if existing is not None and existing["status"] == "ready":
+            return  # dedupe: already downloaded
+        vid = self.lib.upsert_youtube_video(yt_id, title, duration, url)
+        self.queue.enqueue("download", f"download:{yt_id}", {"video_id": vid, "url": url, "yt_id": yt_id}, title)
+
+    def download(self, ctx: JobContext) -> None:
+        p = ctx.payload
+        yt_id, url, vid = p["yt_id"], p["url"], p["video_id"]
+        s = self.settings.get()
+        root = self.settings.storage_root()
+        probe = self.dl.probe(url, s.download_max_height)
+        self._check_space(root, probe.est_bytes)
+        dest = root / "videos" / yt_id
+        ctx.progress(0.0, "downloading")
+        res = self.dl.download(url, dest, s.download_max_height, ctx.progress, ctx.cancel)
+        self.lib.mark_ready(vid, self.lib.rel(res.file), self.lib.rel(res.thumb) if res.thumb else None, res.title, res.duration or None)
+        self._fetch_subtitles(vid, url, dest, s.default_sub_langs, probe)
+        have_en = self.lib.subtitle_info(vid, "en") is not None
+        if not have_en:  # most important feature: generate English when none exists
+            self.queue.enqueue("transcribe", f"transcribe:{vid}", {"video_id": vid}, res.title)
+
+    def _fetch_subtitles(self, vid: int, url: str, dest: Path, langs: list[str], probe) -> None:
+        try:  # subtitles are best effort; a rate limit must not fail the video
+            found = self.dl.fetch_subtitles(url, dest, list(langs), probe)
+        except Exception:
+            return
+        for lang, (kind, path) in found.items():
+            cues = parse_cues(path.read_text("utf-8", errors="replace"))
+            if kind == "auto":
+                cues = clean_auto_captions(cues)
+            if cues:
+                self.lib.save_subtitle(vid, lang, kind, cues)
+
+    def _check_space(self, root: Path, need: int) -> None:
+        free = shutil.disk_usage(root).free
+        if need and free < need * 1.2 + DISK_MARGIN:
+            raise InsufficientSpace(f"Not enough disk space: need ~{need // 2**20} MB, free {free // 2**20} MB")
+
+    def transcribe(self, ctx: JobContext) -> None:
+        vid = ctx.payload["video_id"]
+        v = self.lib.raw_video(vid)
+        path = self.lib.abs_path(v["file_path"])
+        if path is None or not path.exists():
+            raise Invalid("Video file is missing")
+        cues = self.stt().transcribe(path, None, ctx.progress, ctx.cancel)
+        if not cues:
+            raise Invalid("No speech detected")
+        self.lib.save_subtitle(vid, "en", "generated", cues)
+
+    def translate(self, ctx: JobContext) -> None:
+        vid, src, dst = ctx.payload["video_id"], ctx.payload["src"], ctx.payload["dst"]
+        if self.lib.subtitle_info(vid, src) is None:
+            self.transcribe(ctx)  # no English yet: generate it first (same GPU lane slot)
+        cues = self.lib.load_subtitle(vid, src)
+        checkpoint = self.lib.subtitle_file(vid, dst).with_suffix(".partial.json")
+        out = translate_cues(cues, self.translator(), src, dst, self.settings.get().translate_batch_size,
+                             checkpoint, ctx.progress, ctx.cancel)
+        self.lib.save_subtitle(vid, dst, "translated", out)
+
+    # ---- local import --------------------------------------------------
+    def import_file(self, path: Path, title: str | None = None, copy: bool = False) -> int:
+        root = self.settings.storage_root()
+        if copy:
+            dest = root / "uploads" / path.name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(path, dest)
+            path = dest
+        stored = self.lib.rel(path) if root in path.resolve().parents else str(path.resolve())
+        dur = media.probe_duration(path)
+        vid = self.lib.add_local_video(title or path.stem, dur, stored)
+        thumb = root / "thumbs" / f"{vid}.jpg"
+        if media.make_thumbnail(path, thumb, min(2.0, dur / 2)):
+            self.lib.set_thumb(vid, self.lib.rel(thumb))
+        return vid
