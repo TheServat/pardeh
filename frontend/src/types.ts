@@ -15,7 +15,7 @@ export interface Settings {
   ui_language: 'fa' | 'en'; storage_root: string; default_sub_langs: ('fa' | 'en')[]; download_max_height: number
   cookies_from_browser: '' | 'firefox' | 'chrome' | 'edge' | 'brave'; cookies_file: string
   max_concurrent_downloads: number; stt_engine: string; stt_model: string; stt_device: string; stt_compute_type: string
-  translation_provider: 'google' | 'ollama' | 'openrouter' | 'gemini'; ollama_url: string; ollama_model: string
+  translation_provider: 'google' | 'ollama' | 'openrouter' | 'gemini'; ollama_url: string; ollama_model: string; ollama_num_ctx: number; polish_with_llm: boolean; polish_provider: 'ollama' | 'openrouter' | 'gemini'
   openrouter_model: string; gemini_model: string; translate_batch_size: number
 }
 export interface SettingsResponse { settings: Settings; secrets: Record<string, string>; storage_root: string }

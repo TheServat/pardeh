@@ -15,6 +15,11 @@ from pardeh.config import AppConfig
 from pardeh.domain.subtitles import Cue
 
 
+@pytest.fixture(autouse=True)
+def _never_real_data(monkeypatch):
+    monkeypatch.delenv("PARDEH_DATA", raising=False)
+
+
 @pytest.fixture(scope="session")
 def sample_mp4(tmp_path_factory) -> Path:
     out = tmp_path_factory.mktemp("sample") / "sample.mp4"
@@ -85,7 +90,12 @@ class FakeStt:
 
 class FakeTranslator:
     def translate(self, lines, before, after, src, dst):
-        return [f"fa:{l}" for l in lines]
+        import re
+        out = []
+        for l in lines:  # keep "n. " numbering used by the sentence packer
+            m = re.match(r"^(\d+\. )(.*)$", l)
+            out.append(f"{m.group(1)}fa:{m.group(2)}" if m else f"fa:{l}")
+        return out
 
 
 @pytest.fixture

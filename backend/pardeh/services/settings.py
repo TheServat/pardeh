@@ -26,12 +26,15 @@ class Settings(BaseModel):
     stt_model: str = "large-v3-turbo"
     stt_device: Literal["auto", "cuda", "cpu"] = "auto"
     stt_compute_type: str = "int8"
-    translation_provider: Literal["google", "ollama", "openrouter", "gemini"] = "ollama"
+    translation_provider: Literal["google", "ollama", "openrouter", "gemini"] = "google"  # fast; Ollama is slow on 4 GB GPUs
     ollama_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "translategemma"
+    ollama_num_ctx: int = Field(4096, ge=1024, le=32768)
+    polish_with_llm: bool = False  # optional second pass after the Google pass
+    polish_provider: Literal["ollama", "openrouter", "gemini"] = "gemini"
     openrouter_model: str = "google/gemma-3-27b-it:free"
     gemini_model: str = "gemini-2.5-flash"
-    translate_batch_size: int = Field(20, ge=1, le=80)
+    translate_batch_size: int = Field(10, ge=1, le=80)
 
 
 class SettingsStore:

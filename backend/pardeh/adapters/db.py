@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import sqlite3
+import threading
+import time
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
@@ -63,27 +65,96 @@ CREATE TABLE IF NOT EXISTS jobs (
   updated_at TEXT NOT NULL DEFAULT (datetime('now')));
 -- Idempotency: at most one active job per dedupe key.
 CREATE UNIQUE INDEX IF NOT EXISTS jobs_active_key ON jobs(dedupe_key) WHERE status IN ('queued','running');
+CREATE TABLE IF NOT EXISTS tcache (key TEXT PRIMARY KEY, provider TEXT NOT NULL, text TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS jobs_status ON jobs(status);
 """
+
+
+def _statements(script: str):
+    buf = ""
+    for line in script.splitlines(keepends=True):
+        buf += line
+        if sqlite3.complete_statement(buf):
+            yield buf
+            buf = ""
+
+
+def _m1(c: sqlite3.Connection) -> None:
+    for st in _statements(SCHEMA):
+        c.execute(st)
+
+
+def _m2_provider_column(c: sqlite3.Connection) -> None:
+    if "provider" not in {r["name"] for r in c.execute("PRAGMA table_info(subtitles)")}:
+        c.execute("ALTER TABLE subtitles ADD COLUMN provider TEXT")
+
+
+# Forward-only, idempotent migrations. Never drop or recreate user tables.
+MIGRATIONS = [(1, _m1), (2, _m2_provider_column)]
+LATEST = MIGRATIONS[-1][0]
 
 
 class Database:
     def __init__(self, path: Path) -> None:
         self.path = path
         path.parent.mkdir(parents=True, exist_ok=True)
-        with self.connect() as c:
-            c.executescript(SCHEMA)
-            cols = {r["name"] for r in c.execute("PRAGMA table_info(subtitles)")}
-            if "provider" not in cols:  # lightweight migration for databases created before this column existed
-                c.execute("ALTER TABLE subtitles ADD COLUMN provider TEXT")
+        self._lock = threading.Lock()
+        self._ready = False
+        self.ensure_schema()
+
+    def ensure_schema(self) -> None:
+        """Create/upgrade the schema transactionally; back up an existing database before changing it."""
+        with self._lock:
+            conn = sqlite3.connect(self.path, timeout=30, isolation_level=None)
+            conn.row_factory = sqlite3.Row
+            try:
+                conn.execute("PRAGMA journal_mode=WAL")
+                have = {r["name"] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+                current = 0
+                if "schema_version" in have:
+                    current = conn.execute("SELECT COALESCE(MAX(version),0) v FROM schema_version").fetchone()["v"]
+                elif "jobs" in have:
+                    current = 1  # legacy database created before versioning
+                pending = [(v, fn) for v, fn in MIGRATIONS if v > current or "jobs" not in have]
+                if not pending and "schema_version" in have:
+                    self._ready = True
+                    return
+                if "videos" in have and self.path.stat().st_size > 0:  # existing user data: keep a copy first
+                    stamp = time.strftime("%Y%m%d-%H%M%S")
+                    dst = sqlite3.connect(self.path.with_name(f"{self.path.name}.bak-{stamp}"))
+                    conn.backup(dst)
+                    dst.close()
+                conn.execute("BEGIN IMMEDIATE")
+                try:
+                    conn.execute("CREATE TABLE IF NOT EXISTS schema_version (version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL DEFAULT (datetime('now')))")
+                    conn.execute("CREATE TABLE IF NOT EXISTS tcache (key TEXT PRIMARY KEY, provider TEXT NOT NULL, text TEXT NOT NULL)")
+                    for v, fn in MIGRATIONS:
+                        fn(conn)
+                        conn.execute("INSERT OR IGNORE INTO schema_version(version) VALUES(?)", (v,))
+                    conn.execute("COMMIT")
+                except BaseException:
+                    conn.execute("ROLLBACK")
+                    raise
+                self._ready = True
+            finally:
+                conn.close()
 
     @contextmanager
     def connect(self) -> Iterator[sqlite3.Connection]:
+        if not self._ready or not self.path.exists():
+            self.ensure_schema()  # self-heals if the file was replaced while the app was running
         conn = sqlite3.connect(self.path, timeout=30, isolation_level=None)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("PRAGMA foreign_keys=ON")
         try:
+            if conn.execute("SELECT 1 FROM sqlite_master WHERE name='jobs'").fetchone() is None:
+                conn.close()
+                self._ready = False
+                self.ensure_schema()
+                conn = sqlite3.connect(self.path, timeout=30, isolation_level=None)
+                conn.row_factory = sqlite3.Row
+                conn.execute("PRAGMA foreign_keys=ON")
             yield conn
         finally:
             conn.close()

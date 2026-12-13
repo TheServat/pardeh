@@ -5,6 +5,9 @@ import asyncio
 import json
 import logging
 import shutil
+import sys
+import tempfile
+import time
 from urllib.parse import urlparse
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -28,9 +31,16 @@ from ..services.cookies import MAX_BYTES, CookieStore, TooManyAttempts
 from ..services.jobs import EventBus, JobQueue
 from ..services.library import LANGS, VIDEO_EXTS, Library
 from ..services.pipelines import Pipelines
+from ..services.rescan import rescan
 from ..services.settings import SECRET_KEYS, SettingsStore
 
 ALLOWED_HOSTS = {"localhost", "127.0.0.1", "::1", "testserver"}
+
+
+def _under_tmp(path) -> bool:
+    import os
+    norm = lambda p: os.path.normcase(os.path.realpath(p))
+    return norm(path).startswith(norm(tempfile.gettempdir()))
 
 
 class Services:
@@ -99,6 +109,8 @@ def create_app(cfg: AppConfig | None = None, downloader: Downloader | None = Non
                translator_factory: Callable[[], Translator] | None = None,
                start_queue: bool = True) -> FastAPI:
     cfg = cfg or load_config()
+    if "pytest" in sys.modules and not _under_tmp(cfg.data_dir):
+        raise RuntimeError(f"Tests must use a temporary data dir, got {cfg.data_dir}")  # never touch real user data
     cfg.data_dir.mkdir(parents=True, exist_ok=True)
     logging.getLogger("httpx").setLevel(logging.WARNING)  # request URLs must never reach the logs
     svc = Services(cfg, downloader or YtDlpDownloader(), stt_factory, translator_factory)
@@ -411,6 +423,27 @@ def create_app(cfg: AppConfig | None = None, downloader: Downloader | None = Non
         usage = shutil.disk_usage(root)
         return {"disk_free": usage.free, "disk_total": usage.total, "storage_root": str(root),
                 "ytdlp_version": svc.dl.version(), "deno": bool(shutil.which("deno")), "deno_path": shutil.which("deno") or "", "ffmpeg": bool(shutil.which("ffmpeg"))}
+
+    @api.post("/library/rescan")
+    def library_rescan():
+        return rescan(lib)
+
+    @api.post("/translation/test")
+    def translation_test():
+        """Translate two sample lines with the current provider and report speed plus a recommendation."""
+        tr = pipes.translator()
+        t0 = time.monotonic()
+        try:
+            if hasattr(tr, "warm"):
+                tr.warm()
+            out = tr.translate(["1. Hello, how are you today?", "2. This is a short subtitle test."], [], [], "en", "fa")
+        except Exception as e:
+            return {"ok": False, "detail": str(e)[:200]}
+        secs = round(time.monotonic() - t0, 2)
+        tps = round(getattr(tr, "last_tps", 0.0), 1)
+        slow = settings.get().translation_provider == "ollama" and (tps and tps < 15 or secs > 20)
+        return {"ok": True, "seconds": secs, "tokens_per_second": tps or None, "sample": out[:2],
+                "recommendation": "slow" if slow else "ok"}
 
     @api.get("/system/ollama-models")
     def ollama_models():

@@ -203,3 +203,51 @@ def test_same_url_twice_creates_one_job_while_active(env):
     r1 = env.post("/api/downloads", json={"url": YT})
     r2 = env.post("/api/downloads", json={"url": YT})
     assert r1.json()["id"] == r2.json()["id"] and len(env.get("/api/jobs").json()) == 1
+
+
+def test_rescan_recovers_library_from_files(env, sample_mp4):
+    root = env.svc.settings.storage_root()
+    d = root / "videos" / "abcdefghijk"
+    d.mkdir(parents=True)
+    import shutil
+    shutil.copy(sample_mp4, d / "abcdefghijk.mp4")
+    (root / "subs" / "7").mkdir(parents=True)
+    (root / "subs" / "7" / "en.vtt").write_text("WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nhi\n")
+    r = env.post("/api/library/rescan").json()
+    assert r["videos"] == 1 and r["subtitles"] == 1
+    v = env.get("/api/videos").json()[0]
+    assert v["youtube_id"] == "abcdefghijk" and v["playable"] and v["subtitles"][0]["lang"] == "en"
+    assert env.post("/api/library/rescan").json()["videos"] == 0  # idempotent
+
+
+def test_database_migrations_are_safe_and_self_healing(tmp_path):
+    import sqlite3
+    from pardeh.adapters.db import Database
+    path = tmp_path / "x.db"
+    db = Database(path)
+    with db.tx() as c:
+        c.execute("INSERT INTO videos(title) VALUES('keep me')")
+    Database(path)  # re-init on a live database must not touch data
+    assert sqlite3.connect(path).execute("SELECT title FROM videos").fetchone()[0] == "keep me"
+    raw = sqlite3.connect(path)               # emulate a replaced/emptied file: every table gone
+    for (t,) in raw.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchall():
+        raw.execute(f'DROP TABLE "{t}"')
+    raw.commit(); raw.close()
+    with db.connect() as c:                    # schema is recreated instead of crashing
+        assert c.execute("SELECT COUNT(*) FROM jobs").fetchone()[0] == 0
+    legacy = tmp_path / "legacy.db"            # pre-versioning database gets a backup before migration
+    c = sqlite3.connect(legacy)
+    c.executescript("CREATE TABLE videos(id INTEGER PRIMARY KEY, title TEXT); INSERT INTO videos VALUES(1,'old');")
+    c.close()
+    Database(legacy)
+    assert list(tmp_path.glob("legacy.db.bak-*"))
+    assert sqlite3.connect(legacy).execute("SELECT title FROM videos").fetchone()[0] == "old"
+
+
+def test_tests_refuse_real_data_dir():
+    import pytest
+    from pardeh.api.app import create_app
+    from pardeh.config import AppConfig
+    from pathlib import Path
+    with pytest.raises(RuntimeError):
+        create_app(AppConfig(data_dir=Path("C:/Users/nobody/pardeh-data")), start_queue=False)

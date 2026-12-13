@@ -66,6 +66,9 @@ def translate_cues(cues: list[Cue], tr: Translator, src: str, dst: str, batch_si
         hi = min(lo + batch_size, len(cues))
         key = str(lo)
         if key not in done or len(done[key]) != hi - lo:
+            bi = lo // batch_size
+            if hasattr(tr, "sub_progress"):  # token-level progress inside the batch
+                tr.sub_progress = lambda f, bi=bi: progress((bi + f) / total_batches, f"batch {bi + 1}/{total_batches}")
             done[key] = _translate_range(tr, cues, lo, hi, src, dst, sleep, cancel)
             checkpoint.parent.mkdir(parents=True, exist_ok=True)
             tmp = checkpoint.with_suffix(".tmp")

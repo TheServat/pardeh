@@ -20,6 +20,10 @@ suite('describe', () => {
     expect(describe(job({ kind: 'translate', progress: 0.3, message: 'batch 3/10' }))).toMatchObject({ pct: 30, stage: 'stage_translating', detail: '3/10' })
     expect(describe(job({ kind: 'download', progress: 0.5, message: '2.1MiB/s' }))).toMatchObject({ stage: 'stage_downloading', detail: '2.1MiB/s' })
   })
+  it('maps model loading and sentence progress', () => {
+    expect(describe(job({ message: 'loading model' })).stage).toBe('stage_loadingModel')
+    expect(describe(job({ kind: 'translate', progress: 0.5, message: 'sentence 5/10' }))).toMatchObject({ stage: 'stage_sentences', detail: '5/10', pct: 50 })
+  })
   it('maps queued, done and failed', () => {
     expect(describe(job({ status: 'queued' })).stage).toBe('stage_queued')
     expect(describe(job({ status: 'done' }))).toMatchObject({ state: 'done', pct: 100 })

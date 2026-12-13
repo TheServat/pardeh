@@ -10,7 +10,7 @@ const active = computed(() => list.value.filter((j) => j.status === 'queued' || 
 const overall = computed(() => (active.value.length ? active.value.reduce((n, j) => n + j.progress, 0) / active.value.length : 0))
 const pct = (p: number) => Math.round(p * 100)
 const show = (m: string) => {
-  const key = ['needs_cookies', 'timeout'].find((k) => m.includes(k))
+  const key = ['needs_cookies', 'timeout', 'google_unavailable', 'ollama_model_missing'].find((k) => m.includes(k))
   return key ? t('err_' + key) : m
 }
 const act = (fn: () => Promise<unknown>) => fn().catch(() => undefined)

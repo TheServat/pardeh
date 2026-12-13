@@ -10,7 +10,7 @@ from ..adapters import media
 from ..adapters.db import Database
 from ..adapters.stt import SttEngine, create_engine
 from ..adapters.translators import (GeminiTranslator, GoogleTranslator, OllamaTranslator,
-                                    OpenRouterTranslator, Translator)
+                                    OpenRouterTranslator, Translator, _LlmTranslator)
 from ..adapters.ytdlp import Downloader
 from ..domain.errors import Cancelled, InsufficientSpace, Invalid
 from ..domain.subtitles import clean_auto_captions, parse_cues, plan_subtitles
@@ -20,6 +20,7 @@ from .cookies import CookieStore
 from .jobs import JobContext, JobQueue
 from .library import Library
 from .settings import SettingsStore
+from .sentences import TranslationCache, translate_cues_by_sentence
 from .translation import translate_cues
 
 log = logging.getLogger("pardeh.pipelines")
@@ -31,6 +32,7 @@ class Pipelines:
                  stt_factory: Callable[[], SttEngine] | None = None,
                  translator_factory: Callable[[], Translator] | None = None) -> None:
         self.cookies = cookies
+        self.tcache = TranslationCache(lib.db)
         self.cfg, self.lib, self.settings, self.queue, self.dl = cfg, lib, settings, queue, dl
         self._stt_factory = stt_factory
         self._translator_factory = translator_factory
@@ -70,7 +72,7 @@ class Pipelines:
             return self._translator_factory()
         s = self.settings.get()
         if s.translation_provider == "ollama":
-            return OllamaTranslator(s.ollama_url, s.ollama_model)
+            return OllamaTranslator(s.ollama_url, s.ollama_model, s.ollama_num_ctx)
         if s.translation_provider == "openrouter":
             return OpenRouterTranslator(self.settings.secret("openrouter_api_key"), s.openrouter_model)
         if s.translation_provider == "gemini":
@@ -181,10 +183,44 @@ class Pipelines:
         if self.lib.subtitle_info(vid, src) is None:
             self.transcribe(ctx)  # no English yet: generate it first (same GPU lane slot)
         cues = self.lib.load_subtitle(vid, src)
-        checkpoint = self.lib.subtitle_file(vid, dst).with_suffix(".partial.json")
-        out = translate_cues(cues, self.translator(), src, dst, self.settings.get().translate_batch_size,
-                             checkpoint, ctx.progress, ctx.cancel)
-        self.lib.save_subtitle(vid, dst, "translated", out, self.settings.get().translation_provider)
+        s = self.settings.get()
+        tr = self.translator()
+        if s.translation_provider == "google":
+            out = translate_cues_by_sentence(cues, tr, self.tcache, "google", src, dst, ctx.progress, ctx.cancel)
+            if s.polish_with_llm:
+                out = self._polish(ctx, cues, out)
+        else:
+            if hasattr(tr, "warm"):
+                ctx.progress(0.0, "loading model")
+                tr.warm()
+            checkpoint = self.lib.subtitle_file(vid, dst).with_suffix(".partial.json")
+            out = translate_cues(cues, tr, src, dst, s.translate_batch_size, checkpoint, ctx.progress, ctx.cancel)
+        self.lib.save_subtitle(vid, dst, "translated", out, s.translation_provider + ("+polish" if s.translation_provider == "google" and s.polish_with_llm else ""))
+
+    def _polish(self, ctx: JobContext, en: list[Cue], fa: list[Cue]) -> list[Cue]:
+        """Optional second pass: an LLM fixes idioms using the English context (best effort, keeps timing)."""
+        s = self.settings.get()
+        llm: _LlmTranslator
+        if s.polish_provider == "ollama":
+            llm = OllamaTranslator(s.ollama_url, s.ollama_model, s.ollama_num_ctx)
+        elif s.polish_provider == "openrouter":
+            llm = OpenRouterTranslator(self.settings.secret("openrouter_api_key"), s.openrouter_model)
+        else:
+            llm = GeminiTranslator(self.settings.secret("gemini_api_key"), s.gemini_model)
+        out = list(fa)
+        n = s.translate_batch_size * 2
+        for lo in range(0, len(fa), n):
+            if ctx.cancel.is_set():
+                raise Cancelled()
+            hi = min(lo + n, len(fa))
+            try:
+                fixed = llm.polish([c.text for c in en[lo:hi]], [c.text for c in fa[lo:hi]])
+            except Exception as e:  # polishing is optional: keep the draft on any failure
+                log.warning("polish skipped: %s", e)
+                continue
+            if len(fixed) == hi - lo:
+                out[lo:hi] = [Cue(c.start, c.end, f.strip() or c.text) for c, f in zip(fa[lo:hi], fixed)]
+        return out
 
     # ---- local import --------------------------------------------------
     def import_file(self, path: Path, title: str | None = None, copy: bool = False) -> int:

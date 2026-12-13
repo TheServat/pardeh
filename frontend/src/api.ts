@@ -73,5 +73,7 @@ export const api = {
   deleteCookies: () => req<void>('DELETE', '/cookies'),
   uploadCookies: (text: string) => req<{ count: number }>('POST', '/cookies/upload', { text }),
   testCookies: () => req<{ ok: boolean; code: string; detail?: string }>('POST', '/cookies/test'),
+  testTranslation: () => req<{ ok: boolean; seconds?: number; tokens_per_second?: number | null; sample?: string[]; recommendation?: string; detail?: string }>('POST', '/translation/test'),
+  rescan: () => req<{ videos: number; subtitles: number; skipped: number }>('POST', '/library/rescan'),
   updateDownloader: () => req<{ before: string; after: string }>('POST', '/system/update-downloader'),
 }

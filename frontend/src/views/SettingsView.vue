@@ -12,6 +12,12 @@ const secrets = ref<Record<string, string>>({})
 const keys = ref({ openrouter_api_key: '', gemini_api_key: '' })
 const sys = ref<SystemInfo | null>(null)
 const ollama = ref<{ available: boolean; models: string[] }>({ available: true, models: [] })
+const tt = ref<{ text: string; bad: boolean } | null>(null)
+const testTr = () => run(async () => {
+  const r = await api.testTranslation()
+  tt.value = r.ok ? { text: `${r.seconds} ${t('seconds')}${r.tokens_per_second ? ` · ${r.tokens_per_second} ${t('tps')}` : ''}${r.recommendation === 'slow' ? ' — ' + t('slowHint') : ''}`, bad: r.recommendation === 'slow' } : { text: r.detail ?? t('error'), bad: true }
+})
+const rescan = () => run(async () => { const r = await api.rescan(); msg.value = `+${r.videos} / ${r.subtitles}` })
 const msg = ref(''); const err = ref(''); const busy = ref(false)
 
 async function load(): Promise<void> {
@@ -70,11 +76,12 @@ const toggleLang = (l: 'fa' | 'en') => { const a = s.value!.default_sub_langs; s
       <h2 style="grid-column:1/-1">{{ t('provider') }}</h2>
       <label>{{ t('provider') }}</label>
       <select v-model="s.translation_provider">
-        <option value="ollama">Ollama (local)</option><option value="google">Google Translate ({{ t('unofficial') }})</option>
+        <option value="google">{{ t('fastDefault') }} · {{ t('unofficial') }}</option><option value="ollama">Ollama (local, context-aware)</option>
         <option value="openrouter">OpenRouter</option><option value="gemini">Gemini</option>
       </select>
       <template v-if="s.translation_provider === 'ollama'">
         <label>{{ t('ollamaUrl') }}</label><input v-model="s.ollama_url" dir="ltr" />
+        <label>{{ t('numCtx') }}</label><input v-model.number="s.ollama_num_ctx" type="number" min="1024" max="32768" step="1024" />
         <label>{{ t('sttModel') }}</label>
         <span><input v-model="s.ollama_model" dir="ltr" list="ollama-models" /><datalist id="ollama-models"><option v-for="m in ollama.models" :key="m" :value="m" /></datalist>
           <span v-if="!ollama.available" class="error"> {{ t('ollamaDown') }}</span></span>
@@ -87,9 +94,14 @@ const toggleLang = (l: 'fa' | 'en') => { const a = s.value!.default_sub_langs; s
         <label>{{ t('sttModel') }}</label><input v-model="s.gemini_model" dir="ltr" />
         <label>{{ t('apiKey') }}</label><span><input v-model="keys.gemini_api_key" type="password" autocomplete="off" dir="ltr" :placeholder="secrets.gemini_api_key || ''" /> <small class="muted">{{ t('keyHint') }}</small></span>
       </template>
+      <label>{{ t('polish') }}</label><span><input v-model="s.polish_with_llm" type="checkbox" />
+        <select v-model="s.polish_provider" :disabled="!s.polish_with_llm"><option>gemini</option><option>openrouter</option><option>ollama</option></select></span>
       <label>{{ t('batch') }}</label><input v-model.number="s.translate_batch_size" type="number" min="1" max="80" />
     </div>
-    <div class="row"><button class="primary" :disabled="busy">{{ t('save') }}</button><span class="ok">{{ msg }}</span></div>
+    <div class="row"><button class="primary" :disabled="busy">{{ t('save') }}</button>
+      <button type="button" :disabled="busy" @click="testTr">{{ t('testTranslation') }}</button>
+      <button type="button" :disabled="busy" @click="rescan">{{ t('rescan') }}</button>
+      <span class="ok">{{ msg }}</span><span v-if="tt" :class="tt.bad ? 'error' : 'ok'">{{ tt.text }}</span></div>
   </form>
 
   <CookiesCard style="margin-top:1rem" />

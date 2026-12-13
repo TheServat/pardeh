@@ -31,8 +31,11 @@ export function describe(job: Job | undefined): Progress {
   const msg = job.message ?? ''
   let stage = 'stage_working'; let detail = ''
   const batch = /^batch (\d+)\/(\d+)$/.exec(msg)
+  const sent = /^sentence (\d+)\/(\d+)$/.exec(msg)
   if (msg === 'preparing') stage = 'stage_extracting'
   else if (msg === 'transcribing') stage = 'stage_transcribing'
+  else if (msg === 'loading model') stage = 'stage_loadingModel'
+  else if (sent) { stage = 'stage_sentences'; detail = `${sent[1]}/${sent[2]}` }
   else if (batch) { stage = 'stage_translating'; detail = `${batch[1]}/${batch[2]}` }
   else if (job.kind === 'download') { stage = 'stage_downloading'; detail = msg === 'downloading' ? '' : msg }
   else if (job.kind === 'subtitles' || job.kind === 'resolve') stage = 'stage_contacting'
