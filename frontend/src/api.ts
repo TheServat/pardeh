@@ -1,0 +1,68 @@
+import type { Job, NameCount, Playlist, PlaylistDetail, SettingsResponse, SystemInfo, Video } from './types'
+
+export class ApiError extends Error {
+  constructor(public status: number, message: string) { super(message) }
+}
+
+async function req<T>(method: string, url: string, body?: unknown, signal?: AbortSignal): Promise<T> {
+  const res = await fetch('/api' + url, {
+    method, signal,
+    headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  })
+  if (!res.ok) {
+    let msg = res.statusText
+    try {
+      const d = await res.json()
+      msg = typeof d.detail === 'string' ? d.detail : JSON.stringify(d.detail)
+    } catch { /* keep status text */ }
+    throw new ApiError(res.status, msg)
+  }
+  return res.status === 204 ? (undefined as T) : ((await res.json()) as T)
+}
+
+export const api = {
+  videos: (p: Record<string, string | number | undefined>, signal?: AbortSignal) => {
+    const q = new URLSearchParams()
+    for (const [k, v] of Object.entries(p)) if (v !== undefined && v !== '') q.set(k, String(v))
+    return req<Video[]>('GET', '/videos?' + q, undefined, signal)
+  },
+  video: (id: number) => req<Video>('GET', `/videos/${id}`),
+  patchVideo: (id: number, body: { title?: string; categories?: string[]; tags?: string[] }) => req<Video>('PATCH', `/videos/${id}`, body),
+  deleteVideo: (id: number) => req<void>('DELETE', `/videos/${id}`),
+  savePosition: (id: number, position: number) => req<void>('POST', `/videos/${id}/position`, { position }),
+  importPath: (path: string, copy_file = false) => req<{ id: number }>('POST', '/videos/import', { path, copy_file }),
+  upload: async (file: File) => {
+    const fd = new FormData(); fd.append('file', file)
+    const res = await fetch('/api/videos/upload', { method: 'POST', body: fd })
+    if (!res.ok) throw new ApiError(res.status, (await res.json().catch(() => ({}))).detail ?? res.statusText)
+    return (await res.json()) as { id: number }
+  },
+  subtitleText: async (id: number, lang: string, signal?: AbortSignal) => {
+    const res = await fetch(`/api/videos/${id}/subtitles/${lang}`, { signal })
+    return res.ok ? await res.text() : null
+  },
+  generate: (id: number) => req<Job>('POST', `/videos/${id}/subtitles/generate`),
+  translate: (id: number) => req<Job>('POST', `/videos/${id}/subtitles/translate`),
+  categories: () => req<NameCount[]>('GET', '/categories'),
+  tags: () => req<NameCount[]>('GET', '/tags'),
+  playlists: () => req<Playlist[]>('GET', '/playlists'),
+  playlist: (id: number) => req<PlaylistDetail>('GET', `/playlists/${id}`),
+  createPlaylist: (name: string, video_ids: number[] = []) => req<PlaylistDetail>('POST', '/playlists', { name, video_ids }),
+  deletePlaylist: (id: number) => req<void>('DELETE', `/playlists/${id}`),
+  addToPlaylist: (id: number, video_id: number) => req<PlaylistDetail>('POST', `/playlists/${id}/items`, { video_id }),
+  removeFromPlaylist: (id: number, vid: number) => req<void>('DELETE', `/playlists/${id}/items/${vid}`),
+  translatePlaylist: (id: number) => req<Job[]>('POST', `/playlists/${id}/subtitles/translate`),
+  generatePlaylist: (id: number) => req<Job[]>('POST', `/playlists/${id}/subtitles/generate`),
+  download: (url: string) => req<Job>('POST', '/downloads', { url }),
+  jobs: () => req<Job[]>('GET', '/jobs'),
+  cancelJob: (id: number) => req<Job>('POST', `/jobs/${id}/cancel`),
+  retryJob: (id: number) => req<Job>('POST', `/jobs/${id}/retry`),
+  clearJobs: () => req<void>('DELETE', '/jobs'),
+  settings: () => req<SettingsResponse>('GET', '/settings'),
+  saveSettings: (patch: Record<string, unknown>) => req<SettingsResponse>('PUT', '/settings', patch),
+  setSecret: (key: string, value: string) => req<void>('PUT', '/settings/secret', { key, value }),
+  system: () => req<SystemInfo>('GET', '/system'),
+  ollamaModels: () => req<{ available: boolean; models: string[] }>('GET', '/system/ollama-models'),
+  updateDownloader: () => req<{ before: string; after: string }>('POST', '/system/update-downloader'),
+}
