@@ -1,0 +1,56 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { learningApi } from '../learningApi'
+import { t } from '../i18n'
+import type { WordCard } from '../learningTypes'
+import { toastError } from '../toasts'
+
+const props = defineProps<{ cards: WordCard[] }>()
+const emit = defineEmits<{ done: [answered: number] }>()
+const queue = ref<WordCard[]>([...props.cards])
+const shown = ref(false)
+const busy = ref(false)
+const answered = ref(0)
+const card = computed(() => queue.value[0])
+const buttons = [[0, 'ln_again'], [1, 'ln_hard'], [2, 'ln_good'], [3, 'ln_easy']] as const
+
+async function answer(q: number): Promise<void> {
+  const c = card.value
+  if (!c || busy.value || !shown.value) return  // busy: a double click never sends two answers
+  busy.value = true
+  try {
+    const r = await learningApi.review(c.id, q, c.reps)
+    answered.value++
+    queue.value.shift()
+    // A lapse comes back at the end of this session; `applied: false` means another tab already answered it.
+    if (r.applied && q === 0) queue.value.push(r.card)
+    shown.value = false
+    if (!queue.value.length) emit('done', answered.value)
+  } catch (e) { toastError(e) } finally { busy.value = false }
+}
+function onKey(e: KeyboardEvent): void {
+  if ((e.target as HTMLElement).tagName === 'INPUT') return
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); shown.value = true }
+  else if (['1', '2', '3', '4'].includes(e.key)) void answer(Number(e.key) - 1)
+}
+onMounted(() => window.addEventListener('keydown', onKey))
+onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+</script>
+
+<template>
+  <div v-if="card" class="flash" data-testid="flashcard">
+    <p class="muted small">{{ queue.length }} {{ t('ln_left') }}</p>
+    <div class="flash-card">
+      <strong class="flash-word" dir="ltr">{{ card.word }}</strong>
+      <p class="muted" dir="ltr">{{ card.sentence }}</p>
+      <template v-if="shown">
+        <p class="meaning" dir="rtl" data-testid="flash-meaning">{{ card.meaning }}</p>
+        <p v-if="card.sentence_fa" class="muted small" dir="rtl">{{ card.sentence_fa }}</p>
+      </template>
+    </div>
+    <button v-if="!shown" class="primary" @click="shown = true">{{ t('ln_show') }} <kbd>Space</kbd></button>
+    <div v-else class="row flash-answers">
+      <button v-for="[q, key] in buttons" :key="q" :disabled="busy" :data-testid="'answer-' + q" @click="answer(q)">{{ t(key) }} <kbd>{{ q + 1 }}</kbd></button>
+    </div>
+  </div>
+</template>

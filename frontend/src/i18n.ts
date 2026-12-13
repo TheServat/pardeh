@@ -1,4 +1,5 @@
 import { ref } from 'vue'
+import { learningEn, learningFa } from './i18nLearning'
 
 export type Locale = 'fa' | 'en'
 const messages: Record<Locale, Record<string, string>> = {
@@ -141,5 +142,8 @@ export function setLocale(l: Locale): void {
   document.documentElement.lang = l
   document.documentElement.dir = l === 'fa' ? 'rtl' : 'ltr'
 }
+
+Object.assign(messages.fa, learningFa)  // language-learning strings live in i18nLearning.ts
+Object.assign(messages.en, learningEn)
 
 export const t = (key: string): string => messages[locale.value][key] ?? messages.en[key] ?? key

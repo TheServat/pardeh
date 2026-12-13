@@ -46,8 +46,20 @@ class CueEditBody(BaseModel):
     expected: str | None = Field(None, max_length=2000)
 
 
+def lookup_provider(svc) -> str:
+    """Provider used for word meanings (also the cache key). Single switch point: uses the per-task model
+    setting `model_for("lookup")` once it exists, else the configured translation provider."""
+    model_for = getattr(svc.settings, "model_for", None)
+    if callable(model_for):
+        choice = model_for("lookup")
+        provider = choice[0] if isinstance(choice, (tuple, list)) else getattr(choice, "provider", None)
+        if provider:
+            return str(provider)
+    return svc.settings.get().translation_provider
+
+
 def learning_router(svc) -> APIRouter:
-    vocab = Vocabulary(svc.db, svc.pipes.translator, lambda: svc.settings.get().translation_provider)
+    vocab = Vocabulary(svc.db, svc.pipes.translator, lambda: lookup_provider(svc))
     watching = Watching(svc.db, svc.lib)
     sprites = Sprites(svc.lib)
     editor = CueEditor(svc.lib)

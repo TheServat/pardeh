@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { api } from '../api'
+import ContinueShelf from '../components/ContinueShelf.vue'
 import EmptyState from '../components/EmptyState.vue'
 import Shelf from '../components/Shelf.vue'
 import VideoCard from '../components/VideoCard.vue'
@@ -99,7 +100,7 @@ async function upload(e: Event): Promise<void> {
     <EmptyState v-else-if="!videos.length" :title="t('noResults')" />
 
     <template v-else>
-      <Shelf v-if="resumeList.length > 1" :title="t('continueWatching')"><VideoCard v-for="v in resumeList" :key="v.id" :video="v" /></Shelf>
+      <ContinueShelf v-if="!filtering" />
       <Shelf v-if="lists.length && !filtering" :title="t('playlists')" to="/playlists">
         <router-link v-for="p in lists" :key="p.id" :to="`/playlists/${p.id}`" class="list-chip"><strong>{{ p.name }}</strong><span class="muted">{{ p.count }}</span></router-link>
       </Shelf>

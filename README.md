@@ -73,6 +73,10 @@ API keys live in `data/secrets.json` (git-ignored) and are masked in the UI.
 Translation works in batches with surrounding context, validates the cue count (splits the batch on mismatch), retries
 with backoff and resumes from a checkpoint after a restart.
 
+## Learning and viewing aids
+
+Transcript panel, click-a-word meanings with a vocabulary deck and spaced-repetition review, sentence repeat, auto-pause, subtitle sync offsets, cue editing, bookmarks, seek-bar previews, cinema glow, mini player, continue watching and a Ctrl+K command palette. See [docs/learning.md](docs/learning.md).
+
 ## Status / not implemented
 
 * **Parakeet TDT 0.6B v3** engine: interface and Settings entry exist, but the sherpa-onnx path is a stub

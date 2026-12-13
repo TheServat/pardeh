@@ -4,9 +4,17 @@ import { t } from '../i18n'
 import { formatTime, type Cue } from '../lib/cues'
 import { clampTime, controlsVisible, hoverTime, percent } from '../lib/playerLogic'
 import { clampPrefs, visibleLines, type SubtitlePrefs } from '../lib/subtitleView'
+import { averageColor, easeColor, glowCss } from '../lib/ambient'
+import { autoPauseStep, currentCue, loopSeek, type Loop, type PauseState } from '../lib/loop'
+import { formatOffset, stepOffset } from '../lib/offset'
+import { tileStyle } from '../lib/sprite'
+import { plain, tokenize } from '../lib/words'
+import type { Bookmark, SpriteInfo, WordPick } from '../learningTypes'
 
-const props = defineProps<{ src: string; poster?: string; fa: Cue[]; en: Cue[]; startAt: number; hasPrev: boolean; hasNext: boolean; autoplay: boolean; theater?: boolean; faTracks?: string[]; faTrack?: string }>()
-const emit = defineEmits<{ ended: []; next: []; prev: []; position: [seconds: number]; theater: []; faTrack: [key: 'fa' | 'fa-yt'] }>()
+const props = defineProps<{ src: string; poster?: string; fa: Cue[]; en: Cue[]; startAt: number; hasPrev: boolean; hasNext: boolean; autoplay: boolean; theater?: boolean; faTracks?: string[]; faTrack?: string
+  bookmarks?: Bookmark[]; sprite?: SpriteInfo | null; offsets?: Record<string, number> }>()
+const emit = defineEmits<{ ended: []; next: []; prev: []; position: [seconds: number]; theater: []; faTrack: [key: 'fa' | 'fa-yt']
+  word: [pick: WordPick]; bookmark: [seconds: number]; offset: [track: string, value: number] }>()
 
 const root = ref<HTMLElement>()
 const video = ref<HTMLVideoElement>()
@@ -19,6 +27,13 @@ const volume = ref(1)
 const muted = ref(false)
 const rate = ref(1)
 const menu = ref<'subs' | 'speed' | null>(null)
+const loop = ref<Loop | null>(null)                       // sentence repeat (A-B on the current cue)
+const autoPause = ref(localStorage.getItem('pardeh.autopause') === '1')
+watch(autoPause, (v) => localStorage.setItem('pardeh.autopause', v ? '1' : '0'))
+const ambient = ref(localStorage.getItem('pardeh.ambient') !== '0')
+watch(ambient, (v) => localStorage.setItem('pardeh.ambient', v ? '1' : '0'))
+const glow = ref('rgba(240, 162, 74, 0.35)')
+let pauseState: PauseState = { armed: null }
 const help = ref(false)
 const hover = ref<{ x: number; t: number } | null>(null)
 const lastActivity = ref(performance.now())
@@ -37,7 +52,45 @@ const tick = () => {  // one rAF loop: smooth cue switching + idle detection
     buffered.value = b.length ? b.end(b.length - 1) : 0
   }
   now.value = performance.now()
+  learningTick()
   raf = requestAnimationFrame(tick)
+}
+const sampler = typeof document !== 'undefined' ? document.createElement('canvas') : null
+let colour: [number, number, number] = [240, 162, 74]
+let lastGlow = 0
+const reducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+function learningTick(): void {
+  const v = video.value
+  if (!v || v.paused) return
+  const t = v.currentTime
+  const to = loopSeek(loop.value, t)
+  if (to !== null) { v.currentTime = to; return }
+  const step = autoPauseStep(pauseState, currentCue(props.en, props.fa, t), t, autoPause.value)
+  pauseState = step.state
+  if (step.pause) v.pause()
+  // Ambient glow: a throttled 8x8 sample of the frame; skipped when motion is reduced or the mode is off.
+  if (props.theater && ambient.value && sampler && !reducedMotion() && now.value - lastGlow > 500) {
+    lastGlow = now.value
+    try {
+      sampler.width = sampler.height = 8
+      const g = sampler.getContext('2d', { willReadFrequently: true })
+      g?.drawImage(v, 0, 0, 8, 8)
+      if (g) { colour = easeColor(colour, averageColor(g.getImageData(0, 0, 8, 8).data)); glow.value = glowCss(colour) }
+    } catch { /* tainted or unsupported canvas: keep the last colour */ }
+  }
+}
+function toggleLoop(): void {
+  if (loop.value) { loop.value = null; return }
+  const c = currentCue(props.en, props.fa, video.value?.currentTime ?? 0)
+  if (c) loop.value = { start: c.start, end: c.end }
+}
+const primaryTrack = () => (prefs.value.showEn ? 'en' : props.faTrack ?? 'fa')
+const offsetOf = (track: string) => props.offsets?.[track] ?? 0
+const nudge = (track: string, d: 1 | -1) => emit('offset', track, stepOffset(offsetOf(track), d))
+function pickWord(e: MouseEvent, word: string, line: string): void {
+  video.value?.pause()
+  const fa = lines.value.find((l) => l.lang === 'fa')
+  emit('word', { word, sentence: line, sentenceFa: fa ? plain(fa.text) : '', time: video.value?.currentTime ?? 0, x: e.clientX, y: e.clientY })
 }
 const poke = () => { lastActivity.value = performance.now() }
 
@@ -73,6 +126,7 @@ const onUp = () => { dragging = false }
 function onKey(e: KeyboardEvent): void {
   const el = e.target as HTMLElement
   if (['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName) && !(el as HTMLInputElement).type?.match(/range/)) return
+  if (el.closest?.('[data-no-shortcuts]')) return
   if (e.ctrlKey || e.metaKey || e.altKey) return
   poke()
   const k = e.key.toLowerCase()
@@ -81,6 +135,8 @@ function onKey(e: KeyboardEvent): void {
     arrowup: () => setVolume(volume.value + 0.05), arrowdown: () => setVolume(volume.value - 0.05),
     f: fullscreen, t: () => emit('theater'), i: pip, m: () => { muted.value = !muted.value },
     c: () => { prefs.value.showFa = !prefs.value.showFa }, e: () => { prefs.value.showEn = !prefs.value.showEn },
+    r: toggleLoop, a: () => { autoPause.value = !autoPause.value }, b: () => emit('bookmark', video.value?.currentTime ?? 0),
+    '[': () => nudge(primaryTrack(), -1), ']': () => nudge(primaryTrack(), 1),
     n: () => emit('next'), p: () => emit('prev'), '?': () => { help.value = !help.value }, escape: () => { help.value = false; menu.value = null },
   }
   const fn = map[k]
@@ -91,20 +147,34 @@ onBeforeUnmount(() => {
   cancelAnimationFrame(raf); window.removeEventListener('keydown', onKey)
   if (video.value) emit('position', video.value.currentTime)  // flush the position on leave
 })
-defineExpose({ time })
+defineExpose({
+  time,
+  pause: () => video.value?.pause(),
+  play: () => { void video.value?.play().catch(() => undefined) },
+  seek: (s: number) => { if (video.value) seekTo(s) },
+  snapshot: () => ({ time: video.value?.currentTime ?? 0, playing: !!video.value && !video.value.paused }),
+})
 const shortcuts = [['Space / K', 'playPause'], ['← →', 'seek5'], ['J / L', 'seek10'], ['↑ ↓', 'volume'], ['F', 'fullscreen'], ['T', 'theaterMode'],
-  ['I', 'pip'], ['M', 'mute'], ['C', 'persian'], ['E', 'english'], ['N / P', 'nextPrev'], ['?', 'help']] as const
+  ['I', 'pip'], ['M', 'mute'], ['C', 'persian'], ['E', 'english'], ['N / P', 'nextPrev'], ['R', 'loopLine'], ['A', 'autoPause'], ['B', 'bookmark'], ['[ ]', 'syncOffset'], ['Ctrl+K', 'palette'], ['?', 'help']] as const
 </script>
 
 <template>
   <div ref="root" class="player" :class="{ paused, idle: !visible, theater }" tabindex="0" data-testid="player"
-    @pointermove="poke" @pointerdown="poke" @pointerleave="lastActivity = 0">
+    @pointermove="poke" @pointerdown="poke" @pointerleave="lastActivity = 0" :style="{ '--glow': glow }">
     <video ref="video" :src="src" :poster="poster" :muted="muted" :playbackRate.prop="rate" preload="metadata" playsinline
       @loadedmetadata="onLoaded" @timeupdate="onTime" @play="paused = false" @pause="paused = true" @ended="emit('ended')"
       @click="menu ? (menu = null) : toggle()" @dblclick="fullscreen" @volumechange="volume = video!.volume" />
     <button v-if="paused" class="big-play" :aria-label="t('play')" @click="toggle">▶</button>
     <div class="subs" :class="{ lift: visible }" :style="{ bottom: prefs.bottom + '%', fontSize: 1.5 * prefs.size / 100 + 'rem' }" data-testid="subs">
-      <div v-for="(l, i) in lines" :key="i + l.lang + l.text" class="line" :class="l.lang" :dir="l.dir">{{ l.text }}</div>
+      <div v-for="(l, i) in lines" :key="i + l.lang + l.text" class="line" :class="l.lang" :dir="l.dir">
+        <template v-if="l.lang === 'en'">
+          <template v-for="(tok, j) in tokenize(l.text)" :key="j">
+            <span v-if="tok.word" class="w" role="button" @click.stop="pickWord($event, tok.word, l.text)">{{ tok.text }}</span>
+            <template v-else>{{ tok.text }}</template>
+          </template>
+        </template>
+        <template v-else>{{ l.text }}</template>
+      </div>
     </div>
 
     <div class="controls" @click.stop>
@@ -113,7 +183,11 @@ const shortcuts = [['Space / K', 'playPause'], ['← →', 'seek5'], ['J / L', '
         <i class="buf" :style="{ width: percent(buffered, duration) + '%' }" />
         <i class="played" :style="{ width: percent(time, duration) + '%' }" />
         <i class="knob" :style="{ left: percent(time, duration) + '%' }" />
-        <span v-if="hover" class="tip" :style="{ left: hover.x + 'px' }">{{ formatTime(hover.t) }}</span>
+        <i v-for="b in bookmarks ?? []" :key="b.id" class="mark" :style="{ left: percent(b.at_ms / 1000, duration) + '%' }" :title="b.note" data-testid="mark" />
+        <span v-if="hover" class="tip" :style="{ left: hover.x + 'px' }">
+          <span v-if="sprite && tileStyle(sprite, hover.t)" class="tip-thumb" :style="tileStyle(sprite, hover.t)!" data-testid="preview" />
+          {{ formatTime(hover.t) }}
+        </span>
       </div>
       <div class="bar">
         <button :disabled="!hasPrev" :title="t('prev') + ' (P)'" @click="emit('prev')">⏮</button>
@@ -137,6 +211,19 @@ const shortcuts = [['Space / K', 'playPause'], ['← →', 'seek5'], ['J / L', '
             <label class="slider">{{ t('size') }}<input v-model.number="prefs.size" type="range" min="60" max="220" /></label>
             <label class="slider">{{ t('position') }}<input v-model.number="prefs.bottom" type="range" min="0" max="60" /></label>
             <button @click="prefs.faFirst = !prefs.faFirst">{{ t('swapOrder') }}</button>
+            <div class="switch" data-testid="offsets">
+              <span>{{ t('ln_syncOffset') }} <kbd>[ ]</kbd></span>
+            </div>
+            <div v-for="trk in ['en', faTrack ?? 'fa']" :key="trk" class="switch offset-row">
+              <span>{{ trk === 'en' ? t('english') : t('persian') }}</span>
+              <span class="stepper" dir="ltr">
+                <button :aria-label="trk + ' -0.1'" @click="nudge(trk, -1)">−</button>
+                <output>{{ formatOffset(offsetOf(trk)) }}</output>
+                <button :aria-label="trk + ' +0.1'" @click="nudge(trk, 1)">＋</button>
+              </span>
+            </div>
+            <label class="switch"><input v-model="autoPause" type="checkbox" /> {{ t('ln_autoPause') }} <kbd>A</kbd></label>
+            <label class="switch"><input v-model="ambient" type="checkbox" /> {{ t('ln_ambient') }}</label>
           </div>
         </div>
         <div class="pop-wrap">
@@ -145,6 +232,8 @@ const shortcuts = [['Space / K', 'playPause'], ['← →', 'seek5'], ['J / L', '
             <button v-for="r in [0.5, 0.75, 1, 1.25, 1.5, 2]" :key="r" :class="{ on: r === rate }" @click="setRate(r)">{{ r }}x</button>
           </div>
         </div>
+        <button :class="{ on: loop }" :title="t('ln_loopLine') + ' (R)'" data-testid="loop-btn" @click="toggleLoop">⟲</button>
+        <button :title="t('ln_addBookmark') + ' (B)'" @click="emit('bookmark', video?.currentTime ?? 0)">⚑</button>
         <button :title="t('pipTitle') + ' (I)'" @click="pip">⧉</button>
         <button :class="{ on: theater }" :title="t('theaterMode') + ' (T)'" @click="emit('theater')">▭</button>
         <button :title="t('fullscreen') + ' (F)'" @click="fullscreen">⛶</button>
