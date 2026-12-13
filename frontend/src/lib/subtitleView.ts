@@ -8,10 +8,28 @@ export const defaultPrefs = (): SubtitlePrefs => ({ showFa: true, showEn: true, 
 
 export interface Line { lang: 'fa' | 'en'; text: string; dir: 'rtl' | 'ltr' }
 
+// A left-to-right run inside Persian text: Latin words, numbers and the math between them
+// ("w1 x1 + w2x2 + b", "ReLU(z)", "0.4 * 2"). Starts and ends on a letter, digit or closing bracket.
+const LTR_RUN = /[A-Za-z0-9][A-Za-z0-9 +\-*/=^().,:%_'’]*[A-Za-z0-9)%]|[A-Za-z]/g
+const LRI = '\u2066'
+const PDI = '\u2069'
+
+/** One paragraph (the stored two-line split is the source language's, not the translation's). */
+export function flatten(text: string): string {
+  return text.replace(/\s*\n\s*/g, ' ').trim()
+}
+
+/** Wrap left-to-right runs in bidi isolates so they keep their order inside right-to-left text. */
+export function isolateLtr(text: string): string {
+  return text.replace(LTR_RUN, (run) => (/[A-Za-z]/.test(run) || /[+*/=^]/.test(run) ? LRI + run + PDI : run))
+}
+
 /** What the overlay should display at time t, honouring toggles and order (pure, testable). */
 export function visibleLines(fa: Cue[], en: Cue[], t: number, prefs: SubtitlePrefs): Line[] {
-  const f: Line[] = prefs.showFa ? activeCues(fa, t).map((c) => ({ lang: 'fa', text: c.text, dir: 'rtl' })) : []
-  const e: Line[] = prefs.showEn ? activeCues(en, t).map((c) => ({ lang: 'en', text: c.text, dir: 'ltr' })) : []
+  const f: Line[] = prefs.showFa
+    ? activeCues(fa, t).map((c) => ({ lang: 'fa', text: isolateLtr(flatten(c.text)), dir: 'rtl' }))
+    : []
+  const e: Line[] = prefs.showEn ? activeCues(en, t).map((c) => ({ lang: 'en', text: flatten(c.text), dir: 'ltr' })) : []
   return prefs.faFirst ? [...f, ...e] : [...e, ...f]
 }
 

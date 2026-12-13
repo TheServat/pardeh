@@ -114,3 +114,50 @@ def test_plan_subtitles_policy():
     assert plan_subtitles([], ["de-orig", "en", "fa"], both) == [("fa", "fa-yt")]          # en would be a translation
     assert plan_subtitles([], [], both) == []
     assert plan_subtitles(["fa"], [], ["en"]) == []
+
+
+ROLLING_VTT = """WEBVTT
+Kind: captions
+Language: en
+
+00:00:00.080 --> 00:00:01.990 align:start position:0%
+ 
+Give<00:00:00.240><c> me</c><00:00:00.400><c> 24</c><00:00:00.800><c> minutes.</c><00:00:01.360><c> I</c><00:00:01.520><c> will</c>
+
+00:00:01.990 --> 00:00:02.000 align:start position:0%
+Give me 24 minutes. I will
+ 
+
+00:00:02.000 --> 00:00:04.070 align:start position:0%
+Give me 24 minutes. I will
+make<00:00:02.560><c> it</c><00:00:02.800><c> [music]</c><00:00:03.000><c> click,</c><00:00:03.600><c> forever.</c>
+"""
+
+
+def test_word_timed_captions_keep_first_line_and_word_times():
+    from pardeh.domain.subtitles import parse_timed_words
+    words = parse_timed_words(ROLLING_VTT)
+    assert [w.text for w in words] == ["Give", "me", "24", "minutes.", "I", "will", "make", "it", "click,", "forever."]
+    assert words[0].start == 0.08 and words[3].start == 0.8 and words[3].end == 1.36
+    assert words[-1].start == 3.6 and words[-1].end == 4.07
+
+
+def test_auto_captions_become_sentence_aligned_cues():
+    from pardeh.domain.subtitles import auto_captions_to_cues
+    cues = auto_captions_to_cues(ROLLING_VTT)
+    assert [c.text.replace("\n", " ") for c in cues] == ["Give me 24 minutes.", "I will make it click, forever."]
+    assert cues[0].start == 0.08 and cues[1].start == 1.36
+    assert cues[0].end <= cues[1].start  # reading tail never overlaps the next cue
+    assert all("<" not in c.text and "[" not in c.text for c in cues)
+
+
+def test_whitespace_line_does_not_drop_a_cue():
+    assert parse_cues("WEBVTT\n\n00:00:01.000 --> 00:00:02.000\n \nhello\n") == [Cue(1, 2, "hello")]
+
+
+def test_forced_cut_prefers_clause_break_and_sentence_end_stays():
+    words = [Word(i * 0.3, i * 0.3 + 0.25, t) for i, t in enumerate(
+        "one two three four, five six seven eight nine ten eleven twelve thirteen done.".split())]
+    texts = [c.text.replace("\n", " ") for c in segment_words(words, max_chars=20)]
+    assert texts[0] == "one two three four,"
+    assert texts[-1].endswith("done.") and texts[-1] != "done."

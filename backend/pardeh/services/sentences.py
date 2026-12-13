@@ -17,6 +17,7 @@ from ..domain.subtitles import Cue, _wrap
 
 MAX_REQUEST_CHARS = 4500
 _END = re.compile(r"[.!?؟…][\"')\]]*$")
+_CLAUSE_END = re.compile(r"[,;:،؛.!?؟…][\"')\]]*$")
 _NUM = re.compile(r"^\s*(\d+)\s*[.)\-:]\s*(.*)$")
 
 
@@ -75,10 +76,19 @@ def distribute(text: str, cues: list[Cue], max_line: int = 42) -> list[str]:
     acc = 0.0
     for i, w in enumerate(weights):
         acc += w
-        upto = len(words) if i == k - 1 else max(done, round(len(words) * acc / total))
+        upto = len(words) if i == k - 1 else _snap(words, max(done, round(len(words) * acc / total)), done)
         parts.append(" ".join(words[done:upto]))
         done = upto
     return [_wrap(p, max_line, 2) if p else "…" for p in parts]
+
+
+def _snap(words: list[str], cut: int, floor: int, reach: int = 2) -> int:
+    """Move a proportional cut to a nearby clause end (comma, semicolon...) so a phrase is not split."""
+    for d in sorted(range(-reach, reach + 1), key=abs):
+        j = cut + d
+        if floor < j < len(words) and _CLAUSE_END.search(words[j - 1]):
+            return j
+    return cut
 
 
 def _spread(words: list[str], k: int, max_line: int) -> list[str]:

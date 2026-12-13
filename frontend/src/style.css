@@ -132,7 +132,7 @@ textarea { font-family: monospace; }
 .big-play { position: absolute; inset: 0; margin: auto; width: 84px; height: 84px; border-radius: 50%; font-size: 2rem; background: rgba(240,162,74,.92); color: #1b1206; border: 0; padding: 0 0 0 6px; box-shadow: 0 0 60px rgba(240,162,74,.45); }
 .subs { position: absolute; inset-inline: 6%; display: grid; gap: .3rem; justify-items: center; pointer-events: none; text-align: center; transition: transform .25s var(--ease); }
 .subs.lift { transform: translateY(-4.2rem); }
-.subs .line { background: rgba(8,7,12,.78); padding: .05em .7em; border-radius: 8px; white-space: pre-line; line-height: 1.75; text-shadow: 0 1px 2px #000; }
+.subs .line { background: rgba(8,7,12,.78); padding: .05em .7em; border-radius: 8px; max-width: min(100%, 34em); text-wrap: balance; unicode-bidi: isolate; line-height: 1.75; text-shadow: 0 1px 2px #000; }
 .subs .line.fa { font-family: 'Vazirmatn', sans-serif; font-weight: 500; }
 .subs .line.en { font-size: .82em; color: #ece6da; }
 .controls { position: absolute; inset-inline: 0; bottom: 0; padding: 2.6rem 1rem .6rem; background: linear-gradient(transparent, rgba(0,0,0,.88)); display: grid; gap: .2rem; direction: ltr;

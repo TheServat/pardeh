@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clampPrefs, defaultPrefs, visibleLines } from './subtitleView'
+import { clampPrefs, defaultPrefs, flatten, isolateLtr, visibleLines } from './subtitleView'
 
 const fa = [{ start: 0, end: 5, text: 'سلام دنیا' }]
 const en = [{ start: 0, end: 5, text: 'Hello world' }]
@@ -24,5 +24,16 @@ describe('clampPrefs', () => {
   it('sanitises stored preferences', () => {
     expect(clampPrefs({ size: 9999, bottom: -5, showFa: 'x' as never })).toEqual({ ...defaultPrefs(), size: 250, bottom: 0 })
     expect(clampPrefs({ size: NaN }).size).toBe(100)
+  })
+})
+
+describe('Persian lines with English inside', () => {
+  it('isolates Latin and math runs so their order survives right-to-left layout', () => {
+    expect(isolateLtr('مجموع نورون w1 x1 + w2x2 + b است.')).toBe('مجموع نورون ⁦w1 x1 + w2x2 + b⁩ است.')
+    expect(isolateLtr('تابع relu نام دارد')).toBe('تابع ⁦relu⁩ نام دارد')
+    expect(isolateLtr('عدد 2.04 است')).toBe('عدد 2.04 است') // plain numbers already behave
+  })
+  it('joins the stored line split into one paragraph', () => {
+    expect(flatten('دو ورودی را x1\nو x2 می نامیم')).toBe('دو ورودی را x1 و x2 می نامیم')
   })
 })

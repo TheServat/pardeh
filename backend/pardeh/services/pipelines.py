@@ -13,7 +13,7 @@ from ..adapters.translators import (GeminiTranslator, GoogleTranslator, OllamaTr
                                     OpenRouterTranslator, Translator, _LlmTranslator)
 from ..adapters.ytdlp import Downloader
 from ..domain.errors import Cancelled, InsufficientSpace, Invalid
-from ..domain.subtitles import clean_auto_captions, parse_cues, plan_subtitles
+from ..domain.subtitles import auto_captions_to_cues, parse_cues, plan_subtitles
 from ..domain.urls import validate_http_url, youtube_video_id
 from ..config import AppConfig
 from .cookies import CookieStore
@@ -136,9 +136,10 @@ class Pipelines:
             if yt_lang not in found:
                 continue
             kind, path = found[yt_lang]
-            cues = parse_cues(path.read_text("utf-8", errors="replace"))
-            if kind == "auto":
-                cues = clean_auto_captions(cues)
+            content = path.read_text("utf-8", errors="replace")
+            cues = parse_cues(content)
+            if kind == "auto":  # rolling captions: rebuild sentence-aligned cues from the word timing
+                cues = auto_captions_to_cues(content)
                 kind = "youtube-mt" if track == "fa-yt" else "youtube-auto"
             if cues:
                 self.lib.save_subtitle(vid, track, kind, cues)

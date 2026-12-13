@@ -105,3 +105,11 @@ def test_ollama_sends_small_context_and_keep_alive_and_streams(monkeypatch):
     assert t.translate(["hello"], [], [], "en", "fa") == ["x"]
     assert sent["options"]["num_ctx"] == 4096 and sent["keep_alive"] == "10m" and sent["stream"] is True
     assert ticks and t.last_tps == 10.0
+
+
+def test_distribute_snaps_cut_to_clause_end():
+    from pardeh.domain.subtitles import Cue
+    from pardeh.services.sentences import distribute
+    cues = [Cue(0, 2, "a"), Cue(2, 4, "b")]
+    parts = distribute("یک دو سه، چهار پنج شش هفت", cues)
+    assert parts[0] == "یک دو سه،" and parts[1] == "چهار پنج شش هفت"

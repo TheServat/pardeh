@@ -21,7 +21,7 @@ def parse_timestamp(value: str) -> float:
     if not m:
         raise ValueError(f"bad timestamp: {value!r}")
     h, mi, s, ms = m.groups()
-    return int(h or 0) * 3600 + int(mi) * 60 + int(s) + int(ms) / 1000
+    return (int(h or 0) * 3_600_000 + int(mi) * 60_000 + int(s) * 1000 + int(ms)) / 1000  # exact to the ms
 
 
 def format_timestamp(seconds: float, sep: str = ".") -> str:
@@ -32,25 +32,30 @@ def format_timestamp(seconds: float, sep: str = ".") -> str:
     return f"{h:02d}:{m:02d}:{s:02d}{sep}{ms:03d}"
 
 
-def parse_cues(content: str) -> list[Cue]:
-    """Parse WebVTT or SRT text into cues. Tolerant: skips malformed blocks."""
-    content = content.lstrip("﻿").replace("\r\n", "\n").replace("\r", "\n")
-    cues: list[Cue] = []
+def _blocks(content: str) -> list[tuple[float, float, list[str]]]:
+    """(start, end, text lines) per cue. Blank-looking lines inside a cue (YouTube writes " ") are kept as
+    separators only; a block without a timing line continues the previous cue instead of being lost."""
+    content = content.lstrip("\ufeff").replace("\r\n", "\n").replace("\r", "\n")
+    out: list[tuple[float, float, list[str]]] = []
     for block in re.split(r"\n[ \t]*\n(?:[ \t]*\n)*", content):
         lines = block.split("\n")
-        for i, line in enumerate(lines):
-            m = _ARROW.match(line)
-            if not m:
-                continue
-            try:
-                start, end = parse_timestamp(m.group(1)), parse_timestamp(m.group(2))
-            except ValueError:
-                break
-            text = "\n".join(t for t in lines[i + 1 :] if t.strip())
-            if text and end > start:
-                cues.append(Cue(start, end, text))
-            break
-    return cues
+        i = next((n for n, ln in enumerate(lines) if _ARROW.match(ln)), -1)
+        if i < 0:
+            if out and lines and not re.match(r"^(NOTE|STYLE|REGION)\b", lines[0].strip()):
+                out[-1][2].extend(ln for ln in lines if ln.strip())
+            continue
+        m = _ARROW.match(lines[i])
+        try:
+            start, end = parse_timestamp(m.group(1)), parse_timestamp(m.group(2))
+        except ValueError:
+            continue
+        out.append((start, end, [ln for ln in lines[i + 1 :] if ln.strip()]))
+    return out
+
+
+def parse_cues(content: str) -> list[Cue]:
+    """Parse WebVTT or SRT text into cues. Tolerant: skips malformed blocks."""
+    return [Cue(a, b, "\n".join(body)) for a, b, body in _blocks(content) if body and b > a]
 
 
 def to_vtt(cues: list[Cue]) -> str:
@@ -151,26 +156,100 @@ def segment_words(
     def length(ws: list[Word]) -> int:
         return len(" ".join(w.text.strip() for w in ws))
 
+    def emit(ws: list[Word]) -> None:
+        cues.append(Cue(ws[0].start, ws[-1].end, _wrap(" ".join(w.text.strip() for w in ws), max_chars, max_lines)))
+
     def flush() -> None:
         nonlocal buf
         if buf:
-            cues.append(Cue(buf[0].start, buf[-1].end, _wrap(" ".join(w.text.strip() for w in buf), max_chars, max_lines)))
+            emit(buf)
             buf = []
+
+    def split_forced() -> None:
+        """A limit forces a cut: prefer the last clause break (comma, colon...) in the later part of the buffer."""
+        nonlocal buf
+        k = max((i for i, w in enumerate(buf) if _CLAUSE.search(w.text.strip())), default=-1)
+        if k >= len(buf) // 3 and k < len(buf) - 1:
+            emit(buf[: k + 1])
+            buf = buf[k + 1 :]
+        else:
+            flush()
 
     for w in words:
         if not w.text.strip():
             continue
-        if buf and (
-            w.start - buf[-1].end > max_gap
-            or length(buf + [w]) > max_chars * max_lines
-            or w.end - buf[0].start > max_duration
-        ):
+        if buf and w.start - buf[-1].end > max_gap:
             flush()
+        elif buf and _SENTENCE_END.search(w.text.strip()) and length(buf + [w]) <= max_chars * max_lines + 14 \
+                and w.end - buf[0].start <= max_duration + 1.5:
+            pass  # closes the sentence: keep it with its words
+        elif buf and (length(buf + [w]) > max_chars * max_lines or w.end - buf[0].start > max_duration):
+            split_forced()
+            if buf and (length(buf + [w]) > max_chars * max_lines or w.end - buf[0].start > max_duration):
+                flush()
         buf.append(w)
-        if re.search(r"[.!?؟…]$", w.text.strip()) and length(buf) > max_chars // 2:
+        if _SENTENCE_END.search(w.text.strip()) and length(buf) > max_chars // 3:
             flush()
     flush()
     return cues
+
+
+_SENTENCE_END = re.compile(r"[.!?؟…][\"')\]]*$")
+_CLAUSE = re.compile(r"[,;:،؛]$")
+_WORD_TS = re.compile(r"<(\d+:\d{2}:\d{2}\.\d{3})>")
+_NON_SPEECH = re.compile(r"^\[[^\]]*\]$")
+
+
+def parse_timed_words(content: str) -> list[Word]:
+    """Word timestamps from YouTube's rolling auto-captions (`word<00:00:01.200><c> next</c>`).
+
+    Each rolling cue repeats the previous line and adds one new line; only the new (last) line carries the
+    word times. A word lasts until the next word starts (or its cue ends). Non-speech tags such as `[music]`
+    are dropped. Returns [] when the file has no word timing, so callers fall back to line cues.
+    """
+    if not _WORD_TS.search(content):
+        return []
+    words: list[Word] = []
+    last_line = ""
+    for start, end, body in _blocks(content):
+        if not body or end - start < 0.05:
+            continue
+        raw = body[-1]
+        plain = " ".join(_TAG.sub("", raw).split())
+        if not plain or plain == last_line:
+            continue
+        last_line = plain
+        # Split the line into (start time, text) pieces: the text before the first tag starts with the cue.
+        pieces: list[tuple[float, str]] = []
+        pos, t = 0, start
+        for tm in _WORD_TS.finditer(raw):
+            pieces.append((t, raw[pos : tm.start()]))
+            t, pos = max(parse_timestamp(tm.group(1)), t), tm.end()
+        pieces.append((t, raw[pos:]))
+        line_words = [(ts, w) for ts, text in pieces for w in _TAG.sub("", text).split()]
+        for n, (ts, w) in enumerate(line_words):
+            nxt = line_words[n + 1][0] if n + 1 < len(line_words) else end
+            if not _NON_SPEECH.match(w):
+                words.append(Word(ts, max(nxt, ts + 0.01), w))
+    return words
+
+
+def pad_cues(cues: list[Cue], min_duration: float = 1.0, tail: float = 0.4, gap: float = 0.04) -> list[Cue]:
+    """Give each cue a short reading tail (and a minimum duration) without ever overlapping the next one."""
+    out: list[Cue] = []
+    for i, c in enumerate(cues):
+        limit = cues[i + 1].start - gap if i + 1 < len(cues) else c.end + tail
+        end = max(c.end, min(max(c.end + tail, c.start + min_duration), limit))
+        out.append(replace(c, end=end))
+    return out
+
+
+def auto_captions_to_cues(content: str) -> list[Cue]:
+    """Readable, sentence-aligned cues from a YouTube auto-caption file (word timing when available)."""
+    words = parse_timed_words(content)
+    if words:
+        return pad_cues(segment_words(words))
+    return clean_auto_captions(parse_cues(content))
 
 
 def _wrap(text: str, max_chars: int, max_lines: int) -> str:
