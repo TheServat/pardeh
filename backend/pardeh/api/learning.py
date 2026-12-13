@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 from ..adapters import shell
 from ..domain.errors import NotFound
 from ..services.cue_editor import CueEditor
+from ..services.known_words import KnownWords
 from ..services.library import LANGS
 from ..services.sprites import Sprites
 from ..services.vocabulary import Vocabulary
@@ -22,6 +23,10 @@ class WordBody(BaseModel):
     sentence_fa: str = Field("", max_length=2000)
     video_id: int | None = None
     at: float = Field(0, ge=0, le=1e7)
+
+
+class KnownBody(BaseModel):
+    word: str = Field(min_length=1, max_length=60)
 
 
 class ReviewBody(BaseModel):
@@ -64,6 +69,7 @@ def learning_router(svc) -> APIRouter:
     watching = Watching(svc.db, svc.lib)
     sprites = Sprites(svc.lib)
     editor = CueEditor(svc.lib)
+    known = KnownWords(svc.db, svc.lib)
     r = APIRouter(prefix="/api")
 
     def lang(value: str) -> str:
@@ -91,6 +97,27 @@ def learning_router(svc) -> APIRouter:
     @r.post("/vocabulary/{word_id}/review")
     def review_word(word_id: int, body: ReviewBody):
         return vocab.review(word_id, body.quality, body.seen_reps)
+
+    # ---- known words and comprehension ---------------------------------
+    @r.post("/words/known")
+    def mark_known(body: KnownBody):
+        return {"lemma": known.mark(body.word)}
+
+    @r.delete("/words/known/{word}", status_code=204)
+    def unmark_known(word: str):
+        known.unmark(word)
+
+    @r.get("/videos/{video_id}/words")
+    def word_statuses(video_id: int):
+        return known.statuses(video_id)
+
+    @r.get("/videos/{video_id}/comprehension")
+    def comprehension(video_id: int):
+        return known.comprehension(video_id)
+
+    @r.get("/library/comprehension")
+    def library_comprehension():
+        return known.library()
 
     # ---- bookmarks, offsets, continue watching ------------------------
     @r.get("/videos/{video_id}/bookmarks")

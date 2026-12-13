@@ -194,9 +194,31 @@ def _m3_discover(c: sqlite3.Connection) -> None:
         c.execute(st)
 
 
+_PROGRESS = """
+CREATE TABLE IF NOT EXISTS known_words (lemma TEXT PRIMARY KEY, created_at TEXT NOT NULL DEFAULT (datetime('now')));
+CREATE TABLE IF NOT EXISTS video_comprehension (   -- cache: known/total English tokens, valid while `sig` matches
+  video_id INTEGER PRIMARY KEY REFERENCES videos(id) ON DELETE CASCADE,
+  known INTEGER NOT NULL, total INTEGER NOT NULL, sig TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS watch_days (            -- seconds actually watched per day and video (kept after a video is deleted)
+  day TEXT NOT NULL, video_id INTEGER NOT NULL, seconds REAL NOT NULL DEFAULT 0, PRIMARY KEY (day, video_id));
+CREATE TABLE IF NOT EXISTS review_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, word_id INTEGER, quality INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS review_log_at ON review_log(at);
+"""
+
+
+def _m5_progress(c: sqlite3.Connection) -> None:
+    """Known words, comprehension cache, watched state, watch-time and review logs."""
+    for st in _statements(_PROGRESS):
+        c.execute(st)
+    if "watched_at" not in {r["name"] for r in c.execute("PRAGMA table_info(videos)")}:
+        c.execute("ALTER TABLE videos ADD COLUMN watched_at INTEGER")  # epoch seconds, NULL = not watched
+
+
 # Forward-only, idempotent migrations. Never drop or recreate user tables.
 MIGRATIONS = [(1, _m1), (2, _m2_provider_column), (3, _m3_discover),
-              (4, _m4_learning)]
+              (4, _m4_learning),
+              (5, _m5_progress)]
 LATEST = MIGRATIONS[-1][0]
 
 
