@@ -4,11 +4,19 @@ import { useRoute, useRouter } from 'vue-router'
 import { api } from '../api'
 import ChipInput from '../components/ChipInput.vue'
 import ProgressButton from '../components/ProgressButton.vue'
+import TranscriptPanel from '../components/TranscriptPanel.vue'
 import VideoPlayer from '../components/VideoPlayer.vue'
+import WordPopover from '../components/WordPopover.vue'
+import { learningApi } from '../learningApi'
+import type { Bookmark, Offsets, SpriteInfo, WordPick } from '../learningTypes'
+import { shiftCues } from '../lib/offset'
+import { buildRows } from '../lib/transcript'
+import { openMini, shouldMini } from '../miniplayer'
+import VideoInsights from '../components/VideoInsights.vue'
 import { t } from '../i18n'
 import { formatTime, parseCues, type Cue } from '../lib/cues'
 import { onJobFinished, useJob } from '../stores'
-import { guard, toastError } from '../toasts'
+import { guard, notify, toastError } from '../toasts'
 import type { PlaylistDetail, Video } from '../types'
 
 const props = defineProps<{ id: string }>()
@@ -24,6 +32,14 @@ watch(autoplay, (v) => localStorage.setItem('pardeh.autoplay', v ? '1' : '0'))
 const cats = ref<string[]>([]); const tagList = ref<string[]>([])
 const catSuggest = ref<string[]>([]); const tagSuggest = ref<string[]>([])
 const startAt = ref(0)
+const player = ref<InstanceType<typeof VideoPlayer>>()
+const bookmarks = ref<Bookmark[]>([])
+const offsets = ref<Offsets>({})
+const sprite = ref<SpriteInfo | null>(null)
+const panelCollapsed = ref(localStorage.getItem('pardeh.transcript') === '0')
+const togglePanel = () => { panelCollapsed.value = !panelCollapsed.value; localStorage.setItem('pardeh.transcript', panelCollapsed.value ? '0' : '1') }
+let aux = new AbortController()
+let spriteTimer = 0
 let ctl = new AbortController()
 
 async function loadSubs(v: Video): Promise<void> {
@@ -40,16 +56,122 @@ async function loadSubs(v: Video): Promise<void> {
 async function load(): Promise<void> {
   try {
     const v = await api.video(Number(props.id))
-    video.value = v; startAt.value = v.position
+    video.value = v
+    const t0 = Number(route.query.t)  // ?t= deep link (search results) wins over the saved position
+    startAt.value = route.query.t !== undefined && Number.isFinite(t0) && t0 >= 0 ? t0 : v.position
     cats.value = [...v.categories]; tagList.value = [...v.tags]
     if (route.query.pl) playlist.value = await api.playlist(Number(route.query.pl))
+    void loadAux(v)
     await loadSubs(v)
     void Promise.all([api.categories(), api.tags()]).then(([c, g]) => { catSuggest.value = c.map((x) => x.name); tagSuggest.value = g.map((x) => x.name) }).catch(() => undefined)
   } catch (e) { toastError(e, () => { void load() }) }
 }
 const off = onJobFinished(() => { if (video.value) void api.video(video.value.id).then((v) => { video.value = v; return loadSubs(v) }).catch(() => undefined) })
 onMounted(load)
-onBeforeUnmount(() => { off(); ctl.abort() })
+onBeforeUnmount(() => {
+  off(); ctl.abort(); aux.abort(); clearTimeout(spriteTimer); clearTimeout(offsetTimer); lookupCtl?.abort()
+  const snap = player.value?.snapshot()  // a playing video continues in the corner when leaving for another page
+  if (video.value && shouldMini(snap, router.currentRoute.value.path)) {
+    openMini({ id: video.value.id, title: video.value.title, src: `/api/videos/${video.value.id}/stream`, position: snap!.time, poster: video.value.has_thumb ? `/api/videos/${video.value.id}/thumb` : undefined })
+  }
+})
+
+/** Bookmarks, sync offsets and the seek-bar sprite: loaded in parallel, dropped if the video changed meanwhile. */
+async function loadAux(v: Video): Promise<void> {
+  aux.abort(); aux = new AbortController(); clearTimeout(spriteTimer)
+  const signal = aux.signal
+  const [b, o] = await Promise.all([learningApi.bookmarks(v.id, signal).catch(() => []), learningApi.offsets(v.id, signal).catch(() => ({}))])
+  if (signal.aborted) return
+  bookmarks.value = b; offsets.value = o
+  let tries = 0
+  const poll = async (): Promise<void> => {  // the sprite is generated lazily: ask again until ready
+    const s = await learningApi.sprite(v.id, signal).catch(() => null)
+    if (signal.aborted) return
+    sprite.value = s
+    if (s?.status === 'pending' && ++tries < 40) spriteTimer = window.setTimeout(poll, 3000)
+  }
+  void poll()
+}
+
+// ---- sync offsets (absolute values, saved in order after a short pause) ----------------
+let offsetTimer = 0
+let offsetChain: Promise<unknown> = Promise.resolve()
+const dirty = new Map<string, number>()
+function setOffset(track: string, value: number): void {
+  offsets.value = { ...offsets.value, [track]: value }
+  dirty.set(track, value)
+  clearTimeout(offsetTimer)
+  offsetTimer = window.setTimeout(() => {
+    const id = idNum()
+    for (const [k, v] of dirty) offsetChain = offsetChain.then(() => learningApi.setOffset(id, k, v)).catch((e) => toastError(e))
+    dirty.clear()
+  }, 500)
+}
+
+// ---- bookmarks -------------------------------------------------------------
+const addBookmark = (at?: number) => guard(async () => {
+  const b = await learningApi.addBookmark(idNum(), at ?? player.value?.time ?? 0)
+  if (!bookmarks.value.some((x) => x.id === b.id)) bookmarks.value = [...bookmarks.value, b].sort((x, y) => x.at_ms - y.at_ms)
+  notify('success', t('ln_bookmarkAdded'))
+})
+const noteBookmark = (id: number, note: string) => guard(async () => {
+  const b = await learningApi.noteBookmark(idNum(), id, note)
+  bookmarks.value = bookmarks.value.map((x) => (x.id === id ? b : x))
+})
+const removeBookmark = (id: number) => guard(async () => { await learningApi.deleteBookmark(idNum(), id); bookmarks.value = bookmarks.value.filter((x) => x.id !== id) })
+
+// ---- word meaning popover ---------------------------------------------------
+const pick = ref<WordPick | null>(null)
+const lookup = ref<{ state: 'loading' | 'ready' | 'error'; meaning: string; saved: boolean; saving: boolean }>({ state: 'loading', meaning: '', saved: false, saving: false })
+let lookupCtl: AbortController | null = null
+let lookupSeq = 0
+let resumeAfter = false
+async function openWord(p: WordPick): Promise<void> {
+  if (!pick.value) resumeAfter = player.value?.snapshot().playing ?? false
+  player.value?.pause()
+  pick.value = p
+  await runLookup(p.word)
+}
+async function runLookup(word: string): Promise<void> {
+  lookupCtl?.abort(); lookupCtl = new AbortController()
+  const mine = ++lookupSeq  // a slow answer for an older word never replaces the newer word
+  lookup.value = { state: 'loading', meaning: '', saved: false, saving: false }
+  try {
+    const r = await learningApi.lookup(word, lookupCtl.signal)
+    if (mine === lookupSeq) lookup.value = { ...lookup.value, state: 'ready', meaning: r.meaning }
+  } catch (e) { if (mine === lookupSeq && (e as Error).name !== 'AbortError') lookup.value = { ...lookup.value, state: 'error' } }
+}
+async function saveWord(): Promise<void> {
+  const p = pick.value
+  if (!p || lookup.value.saving || lookup.value.saved) return
+  lookup.value.saving = true
+  try {
+    await learningApi.saveWord({ word: p.word, meaning: lookup.value.meaning, sentence: p.sentence, sentence_fa: p.sentenceFa, video_id: idNum(), at: p.time })
+    if (pick.value === p) lookup.value.saved = true
+  } catch (e) { toastError(e) } finally { lookup.value.saving = false }
+}
+function closeWord(): void {
+  lookupCtl?.abort(); lookupSeq++; pick.value = null
+  if (resumeAfter) player.value?.play()
+  resumeAfter = false
+}
+
+// ---- cue editing -------------------------------------------------------------
+async function editCue(e: { track: 'en' | 'fa'; index: number; text: string }): Promise<void> {
+  const key = e.track === 'en' ? 'en' : faTrack.value
+  const list = key === 'en' ? en : key === 'fa' ? faMain : faYt
+  const cue = list.value[e.index]
+  if (!cue) return
+  try {
+    const r = await learningApi.editCue(idNum(), key, e.index, e.text, cue.text)
+    list.value = list.value.map((c, i) => (i === e.index ? { ...c, text: r.text } : c))
+    video.value = await api.video(idNum())  // the track is now marked as edited
+  } catch (x) {
+    toastError(x)
+    if (video.value) void loadSubs(video.value)  // stale data (409): reload the track
+  }
+}
+
 
 const index = computed(() => playlist.value?.videos.findIndex((v) => v.id === Number(props.id)) ?? -1)
 const neighbour = (d: number) => { const l = playlist.value?.videos ?? []; for (let i = index.value + d; i >= 0 && i < l.length; i += d) if (l[i].playable) return l[i]; return undefined }
@@ -66,7 +188,10 @@ async function savePos(sec: number): Promise<void> {
 
 const faTracks = computed(() => (['fa', 'fa-yt'] as const).filter((k) => video.value?.subtitles.some((s) => s.lang === k)))
 const faTrack = computed(() => (faTracks.value.includes(faPref.value) ? faPref.value : faTracks.value[0] ?? 'fa'))
-const fa = computed(() => (faTrack.value === 'fa' ? faMain.value : faYt.value))
+const faRaw = computed(() => (faTrack.value === 'fa' ? faMain.value : faYt.value))
+const fa = computed(() => shiftCues(faRaw.value, offsets.value[faTrack.value] ?? 0))
+const enShifted = computed(() => shiftCues(en.value, offsets.value.en ?? 0))
+const rows = computed(() => buildRows(enShifted.value, fa.value))
 const setFaTrack = (k: 'fa' | 'fa-yt') => { faPref.value = k; localStorage.setItem('pardeh.faTrack', k) }
 const srcLabel = (s: { lang: string; kind: string; provider?: string | null }) => t('src_' + s.kind) + (s.kind === 'translated' && s.provider ? ` (${s.provider})` : '')
 const hasEn = computed(() => video.value?.subtitles.some((s) => s.lang === 'en') ?? false)
@@ -84,11 +209,12 @@ const delSub = (lang: string) => guard(async () => { if (confirm(t('deleteConfir
 </script>
 
 <template>
-  <div v-if="video" class="watch" :class="{ theater, withlist: !!playlist }">
+  <div v-if="video" class="watch withside" :class="{ theater, withlist: !!playlist, 'panel-collapsed': panelCollapsed }">
     <section class="stage">
-      <VideoPlayer v-if="video.playable" :src="`/api/videos/${video.id}/stream`" :poster="video.has_thumb ? `/api/videos/${video.id}/thumb` : undefined"
-        :fa="fa" :en="en" :fa-tracks="faTracks" :fa-track="faTrack" :start-at="startAt" :has-prev="!!prev" :has-next="!!next" :autoplay="autoplay" :theater="theater"
-        @fa-track="setFaTrack" @ended="onEnded" @next="go(next)" @prev="go(prev)" @position="savePos" @theater="toggleTheater" />
+      <VideoPlayer v-if="video.playable" ref="player" :src="`/api/videos/${video.id}/stream`" :poster="video.has_thumb ? `/api/videos/${video.id}/thumb` : undefined"
+        :fa="fa" :en="enShifted" :bookmarks="bookmarks" :sprite="sprite" :offsets="offsets" :fa-tracks="faTracks" :fa-track="faTrack" :start-at="startAt" :has-prev="!!prev" :has-next="!!next" :autoplay="autoplay" :theater="theater"
+        @fa-track="setFaTrack" @ended="onEnded" @next="go(next)" @prev="go(prev)" @position="savePos" @theater="toggleTheater"
+        @word="openWord" @bookmark="addBookmark" @offset="setOffset" />
       <p v-else class="muted pending-note">{{ t('pending') }}</p>
 
       <div class="info">
@@ -102,6 +228,7 @@ const delSub = (lang: string) => guard(async () => { if (confirm(t('deleteConfir
       </div>
 
       <div class="cards">
+        <VideoInsights :video-id="video.id" :duration="video.duration" />
         <section class="card-s">
           <h2>{{ t('subtitles') }}</h2>
           <ul class="tracklist-s">
@@ -129,6 +256,10 @@ const delSub = (lang: string) => guard(async () => { if (confirm(t('deleteConfir
       </div>
     </section>
 
+    <div class="side">
+      <TranscriptPanel v-if="video.playable" :rows="rows" :time="player?.time ?? 0" :bookmarks="bookmarks" :collapsed="panelCollapsed" :can-edit-fa="faTrack === 'fa'"
+        @toggle="togglePanel" @seek="player?.seek($event)" @word="openWord" @edit="editCue"
+        @bookmark-add="addBookmark()" @bookmark-delete="removeBookmark" @bookmark-note="noteBookmark" />
     <aside v-if="playlist" class="rail-up">
       <div class="row"><strong class="grow">{{ playlist.name }}</strong><label class="small muted"><input v-model="autoplay" type="checkbox" /> {{ t('autoplay') }}</label></div>
       <p class="small muted">{{ t('upNext') }}</p>
@@ -137,5 +268,8 @@ const delSub = (lang: string) => guard(async () => { if (confirm(t('deleteConfir
         <span class="pl-t"><span class="small">{{ v.title }}</span><span class="small muted">{{ formatTime(v.duration) }}</span></span>
       </router-link>
     </aside>
+    </div>
+    <WordPopover v-if="pick" :pick="pick" :state="lookup.state" :meaning="lookup.meaning" :saved="lookup.saved" :saving="lookup.saving"
+      @save="saveWord" @close="closeWord" @retry="runLookup(pick.word)" />
   </div>
 </template>
