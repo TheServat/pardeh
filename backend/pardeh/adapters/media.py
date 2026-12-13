@@ -23,3 +23,32 @@ def make_thumbnail(video: Path, out: Path, at: float) -> bool:
         return out.exists()
     except (subprocess.SubprocessError, OSError):
         return False
+
+
+SPRITE_COLS = 10
+SPRITE_W, SPRITE_H = 160, 90
+
+
+def sprite_layout(duration: float, max_frames: int = 100) -> tuple[int, int, int]:
+    """(interval seconds, frame count, rows) of a preview sprite for a video of `duration` seconds."""
+    interval = max(2, -(-int(duration) // max_frames)) if duration > 0 else 2
+    count = max(1, -(-int(duration) // interval)) if duration > 0 else 1
+    return interval, count, -(-count // SPRITE_COLS)
+
+
+def make_sprite(video: Path, out: Path, interval: int, rows: int) -> bool:
+    """One JPEG with a SPRITE_COLS x rows grid of frames, one every `interval` seconds (keyframes only: fast)."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out.with_suffix(".tmp.jpg")
+    vf = (f"fps=1/{interval},scale={SPRITE_W}:{SPRITE_H}:force_original_aspect_ratio=decrease,"
+          f"pad={SPRITE_W}:{SPRITE_H}:(ow-iw)/2:(oh-ih)/2,tile={SPRITE_COLS}x{rows}")
+    try:
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-skip_frame", "nokey", "-i", str(video), "-an", "-vf", vf,
+                        "-frames:v", "1", "-q:v", "6", str(tmp)], capture_output=True, timeout=900, check=True)
+        if not tmp.exists():
+            return False
+        tmp.replace(out)  # atomic: readers never see a half-written file
+        return True
+    except (subprocess.SubprocessError, OSError):
+        tmp.unlink(missing_ok=True)
+        return False

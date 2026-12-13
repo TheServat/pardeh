@@ -27,6 +27,7 @@ from ..adapters.ytdlp import Downloader, YtDlpDownloader
 from ..config import AppConfig, load_config
 from ..domain.errors import Invalid, NeedsCookies, NotFound, PardehError
 from ..domain.subtitles import Cue
+from .learning import learning_router
 from ..services.cookies import MAX_BYTES, CookieStore, TooManyAttempts
 from ..services.jobs import EventBus, JobQueue
 from ..services.library import LANGS, VIDEO_EXTS, Library
@@ -460,6 +461,7 @@ def create_app(cfg: AppConfig | None = None, downloader: Downloader | None = Non
         except RuntimeError as e:
             raise Invalid(str(e)) from e
 
+    app.include_router(learning_router(svc))  # language learning, bookmarks, sprites (api/learning.py)
     app.include_router(api)
 
     if cfg.frontend_dist:

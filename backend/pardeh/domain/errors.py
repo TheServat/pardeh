@@ -28,3 +28,8 @@ class Cancelled(Exception):
 class NeedsCookies(PardehError):
     """YouTube demands a signed-in session (bot check). Not retryable; the UI explains how to fix it."""
     status = 403
+
+
+class Unavailable(PardehError):
+    """An upstream service (translation provider) did not answer in time or failed."""
+    status = 503

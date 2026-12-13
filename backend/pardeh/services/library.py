@@ -148,7 +148,7 @@ class Library:
 
     def set_position(self, video_id: int, position: float) -> None:
         with self.db.tx() as conn:
-            conn.execute("UPDATE videos SET position=? WHERE id=?", (max(0.0, position), video_id))
+            conn.execute("UPDATE videos SET position=?, position_at=CAST(strftime('%s','now') AS INTEGER) WHERE id=?", (max(0.0, position), video_id))
 
     def delete_video(self, video_id: int) -> None:
         row = self.raw_video(video_id)

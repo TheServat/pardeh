@@ -89,8 +89,51 @@ def _m2_provider_column(c: sqlite3.Connection) -> None:
         c.execute("ALTER TABLE subtitles ADD COLUMN provider TEXT")
 
 
+_LEARNING = """
+CREATE TABLE IF NOT EXISTS word_cache (   -- meaning of one English word per translation provider
+  word TEXT NOT NULL, provider TEXT NOT NULL, meaning TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (word, provider));
+CREATE TABLE IF NOT EXISTS vocabulary (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  word TEXT NOT NULL COLLATE NOCASE,
+  meaning TEXT NOT NULL DEFAULT '',
+  sentence TEXT NOT NULL DEFAULT '',
+  sentence_fa TEXT NOT NULL DEFAULT '',
+  video_id INTEGER REFERENCES videos(id) ON DELETE SET NULL,
+  at REAL NOT NULL DEFAULT 0,             -- seconds into the video
+  ease REAL NOT NULL DEFAULT 2.5,         -- SM-2-lite state
+  interval_days INTEGER NOT NULL DEFAULT 0,
+  reps INTEGER NOT NULL DEFAULT 0,
+  due_at INTEGER NOT NULL DEFAULT 0,      -- epoch seconds
+  created_at TEXT NOT NULL DEFAULT (datetime('now')));
+-- Idempotency: saving the same word from the same sentence of the same video twice is a no-op.
+CREATE UNIQUE INDEX IF NOT EXISTS vocabulary_unique ON vocabulary(word, COALESCE(video_id, 0), sentence);
+CREATE INDEX IF NOT EXISTS vocabulary_due ON vocabulary(due_at);
+CREATE TABLE IF NOT EXISTS bookmarks (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  video_id INTEGER NOT NULL REFERENCES videos(id) ON DELETE CASCADE,
+  at_ms INTEGER NOT NULL,
+  note TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (video_id, at_ms));
+CREATE TABLE IF NOT EXISTS sub_offsets (   -- subtitle sync shift per video and track
+  video_id INTEGER NOT NULL REFERENCES videos(id) ON DELETE CASCADE,
+  lang TEXT NOT NULL, offset_ms INTEGER NOT NULL,
+  PRIMARY KEY (video_id, lang));
+"""
+
+
+def _m4_learning(c: sqlite3.Connection) -> None:
+    """Vocabulary, bookmarks, subtitle offsets, word cache and the time of the last resume position."""
+    for st in _statements(_LEARNING):
+        c.execute(st)
+    if "position_at" not in {r["name"] for r in c.execute("PRAGMA table_info(videos)")}:
+        c.execute("ALTER TABLE videos ADD COLUMN position_at INTEGER NOT NULL DEFAULT 0")
+
+
 # Forward-only, idempotent migrations. Never drop or recreate user tables.
-MIGRATIONS = [(1, _m1), (2, _m2_provider_column)]
+MIGRATIONS = [(1, _m1), (2, _m2_provider_column),
+              (4, _m4_learning)]
 LATEST = MIGRATIONS[-1][0]
 
 

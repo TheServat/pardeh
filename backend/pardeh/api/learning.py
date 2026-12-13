@@ -1,0 +1,130 @@
+"""HTTP routes for language learning and viewing aids (validation + delegation only)."""
+from __future__ import annotations
+
+from fastapi import APIRouter, Query
+from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field
+
+from ..domain.errors import NotFound
+from ..services.cue_editor import CueEditor
+from ..services.library import LANGS
+from ..services.sprites import Sprites
+from ..services.vocabulary import Vocabulary
+from ..services.watching import MAX_NOTE, Watching
+from ..domain.errors import Invalid
+
+
+class WordBody(BaseModel):
+    word: str = Field(min_length=1, max_length=60)
+    meaning: str = Field("", max_length=500)
+    sentence: str = Field("", max_length=2000)
+    sentence_fa: str = Field("", max_length=2000)
+    video_id: int | None = None
+    at: float = Field(0, ge=0, le=1e7)
+
+
+class ReviewBody(BaseModel):
+    quality: int = Field(ge=0, le=3)
+    seen_reps: int = Field(ge=0, le=100000)
+
+
+class BookmarkBody(BaseModel):
+    at: float = Field(ge=0, le=1e7)
+    note: str = Field("", max_length=MAX_NOTE)
+
+
+class NoteBody(BaseModel):
+    note: str = Field(max_length=MAX_NOTE)
+
+
+class OffsetBody(BaseModel):
+    offset: float = Field(ge=-120, le=120)
+
+
+class CueEditBody(BaseModel):
+    text: str = Field(max_length=2000)
+    expected: str | None = Field(None, max_length=2000)
+
+
+def learning_router(svc) -> APIRouter:
+    vocab = Vocabulary(svc.db, svc.pipes.translator, lambda: svc.settings.get().translation_provider)
+    watching = Watching(svc.db, svc.lib)
+    sprites = Sprites(svc.lib)
+    editor = CueEditor(svc.lib)
+    r = APIRouter(prefix="/api")
+
+    def lang(value: str) -> str:
+        if value not in LANGS:
+            raise Invalid("Unsupported language")
+        return value
+
+    # ---- words ---------------------------------------------------------
+    @r.get("/words/lookup")
+    def lookup(word: str = Query(min_length=1, max_length=60)):
+        return vocab.lookup(word)
+
+    @r.post("/vocabulary", status_code=201)
+    def save_word(body: WordBody):
+        return vocab.save(body.word, body.meaning, body.sentence, body.sentence_fa, body.video_id, body.at)
+
+    @r.get("/vocabulary")
+    def list_words(q: str = Query("", max_length=100), due: bool = False, limit: int = 200, offset: int = 0):
+        return {"items": vocab.list(q, due, limit, offset), **vocab.counts()}
+
+    @r.delete("/vocabulary/{word_id}", status_code=204)
+    def delete_word(word_id: int):
+        vocab.delete(word_id)
+
+    @r.post("/vocabulary/{word_id}/review")
+    def review_word(word_id: int, body: ReviewBody):
+        return vocab.review(word_id, body.quality, body.seen_reps)
+
+    # ---- bookmarks, offsets, continue watching ------------------------
+    @r.get("/videos/{video_id}/bookmarks")
+    def bookmarks(video_id: int):
+        return watching.bookmarks(video_id)
+
+    @r.post("/videos/{video_id}/bookmarks", status_code=201)
+    def add_bookmark(video_id: int, body: BookmarkBody):
+        return watching.add_bookmark(video_id, body.at, body.note)
+
+    @r.patch("/videos/{video_id}/bookmarks/{bookmark_id}")
+    def note_bookmark(video_id: int, bookmark_id: int, body: NoteBody):
+        return watching.set_note(video_id, bookmark_id, body.note)
+
+    @r.delete("/videos/{video_id}/bookmarks/{bookmark_id}", status_code=204)
+    def delete_bookmark(video_id: int, bookmark_id: int):
+        watching.delete_bookmark(video_id, bookmark_id)
+
+    @r.get("/videos/{video_id}/offsets")
+    def offsets(video_id: int):
+        return watching.offsets(video_id)
+
+    @r.put("/videos/{video_id}/offsets/{track}")
+    def set_offset(video_id: int, track: str, body: OffsetBody):
+        return watching.set_offset(video_id, track, body.offset)
+
+    @r.get("/continue")
+    def continue_watching(limit: int = 20):
+        return watching.continue_watching(limit)
+
+    # ---- cue editing ---------------------------------------------------
+    @r.put("/videos/{video_id}/subtitles/{track}/cues/{index}")
+    def edit_cue(video_id: int, track: str, index: int, body: CueEditBody):
+        cues = editor.edit(video_id, lang(track), index, body.text, body.expected)
+        return {"index": index, "text": cues[index].text}
+
+    # ---- seek-bar sprites ---------------------------------------------
+    @r.get("/videos/{video_id}/sprite")
+    def sprite_info(video_id: int):
+        return sprites.info(video_id)
+
+    @r.get("/videos/{video_id}/sprite.jpg")
+    def sprite_image(video_id: int):
+        svc.lib.raw_video(video_id)
+        path = sprites.path(video_id)
+        if not path.is_file():
+            raise NotFound("Sprite not ready")
+        return FileResponse(path, media_type="image/jpeg", headers={"Cache-Control": "max-age=86400"})
+
+    return r
