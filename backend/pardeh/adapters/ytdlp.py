@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import importlib
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -48,6 +49,15 @@ class Probe:
     manual_subs: list[str] = field(default_factory=list)
     auto_subs: list[str] = field(default_factory=list)
     est_bytes: int = 0
+    chapters: list[tuple[float, str]] = field(default_factory=list)  # (start seconds, title) when YouTube has them
+
+
+@dataclass
+class Feed:
+    """The newest entries of a channel or playlist, newest first (used by subscriptions)."""
+    title: str
+    kind: str  # channel | playlist
+    entries: list[Entry]
 
 
 @dataclass
@@ -64,6 +74,7 @@ class Downloader:
     def probe(self, url: str, max_height: int) -> Probe: ...
     def download(self, url: str, dest: Path, max_height: int, progress: ProgressCb, cancel: threading.Event) -> DownloadResult: ...
     def fetch_subtitles(self, url: str, dest: Path, langs: list[str], probe: Probe) -> dict[str, tuple[str, Path]]: ...
+    def list_feed(self, url: str, limit: int) -> Feed: ...
     def update(self) -> dict[str, str]: ...
     def version(self) -> str: ...
     def set_cookies(self, browser: str, file: str) -> None: ...
@@ -128,7 +139,37 @@ class YtDlpDownloader(Downloader):
         return Probe("video", info["id"], info.get("title") or info["id"], info.get("webpage_url") or url, dur,
                      manual_subs=sorted((info.get("subtitles") or {}).keys()),
                      auto_subs=sorted((info.get("automatic_captions") or {}).keys()),
-                     est_bytes=int(sum(sizes)) or int(dur * 400_000))
+                     est_bytes=int(sum(sizes)) or int(dur * 400_000),
+                     chapters=[(float(c["start_time"]), str(c.get("title") or "").strip()) for c in info.get("chapters") or []
+                               if c.get("start_time") is not None and str(c.get("title") or "").strip()])
+
+    def list_feed(self, url: str, limit: int) -> Feed:
+        """Newest `limit` entries without resolving each video (flat extraction), under a hard timeout."""
+        pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="feed")
+        try:
+            return pool.submit(self._feed, url, limit).result(timeout=PROBE_TIMEOUT)
+        except FutureTimeout as e:
+            raise RuntimeError("timeout: YouTube did not answer in time") from e
+        finally:
+            pool.shutdown(wait=False)
+
+    def _feed(self, url: str, limit: int) -> Feed:
+        yt = self._yt()
+        is_playlist = "list=" in url
+        target = url if is_playlist or url.rstrip("/").endswith(("/videos", "/streams")) else url.rstrip("/") + "/videos"
+        opts = {**self._base(), "noplaylist": False, "extract_flat": "in_playlist", "skip_download": True, "playlistend": limit,
+                "lazy_playlist": True}
+        try:
+            with yt.YoutubeDL(opts) as ydl:
+                info = ydl.extract_info(target, download=False)
+        except yt.utils.DownloadError as e:
+            raise _classify(e) or Invalid(f"Could not read this URL: {_clean_err(e)}") from e
+        if not info or info.get("entries") is None:
+            raise Invalid("Nothing found at this URL")
+        entries = [Entry(e["id"], e.get("title") or e["id"], e.get("url") or f"https://www.youtube.com/watch?v={e['id']}",
+                         float(e.get("duration") or 0)) for e in info["entries"] if e and e.get("id") and len(str(e["id"])) == 11]
+        title = re.sub(r" - Videos$", "", info.get("title") or "")
+        return Feed(title or url, "playlist" if is_playlist else "channel", entries[:limit])
 
     def download(self, url: str, dest: Path, max_height: int, progress: ProgressCb, cancel: threading.Event) -> DownloadResult:
         yt = self._yt()

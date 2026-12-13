@@ -28,6 +28,9 @@ from ..config import AppConfig, load_config
 from ..domain.errors import Invalid, NeedsCookies, NotFound, PardehError
 from ..domain.subtitles import Cue
 from .learning import learning_router
+from . import discover as discover_api, lan as lan_api
+from ..services.discover import DiscoverServices
+from ..services.lan import COOKIE as LAN_COOKIE
 from ..services.cookies import MAX_BYTES, CookieStore, TooManyAttempts
 from ..services.jobs import EventBus, JobQueue
 from ..services.library import LANGS, VIDEO_EXTS, Library
@@ -55,6 +58,7 @@ class Services:
         self.queue = JobQueue(self.db, self.bus, lambda: {"net": self.settings.get().max_concurrent_downloads, "gpu": 1})
         self.dl = dl
         self.pipes = Pipelines(cfg, self.lib, self.settings, self.queue, dl, self.cookies, stt_factory, translator_factory)
+        self.discover = DiscoverServices(cfg, self.db, self.lib, self.settings, self.queue, self.pipes, dl, self.cookies)
 
 
 class VideoPatch(BaseModel):
@@ -120,7 +124,9 @@ def create_app(cfg: AppConfig | None = None, downloader: Downloader | None = Non
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         if start_queue:
             svc.queue.start()
+            svc.discover.start()
         yield
+        svc.discover.stop()
         svc.queue.stop()
 
     app = FastAPI(title="Pardeh", version="0.1.0", lifespan=lifespan)
@@ -129,14 +135,18 @@ def create_app(cfg: AppConfig | None = None, downloader: Downloader | None = Non
     @app.middleware("http")
     async def guard(request: Request, call_next):
         host = request.url.hostname
-        if host not in ALLOWED_HOSTS:  # DNS-rebinding protection
+        lan = svc.discover.lan
+        client = request.client.host if request.client else None
+        if (denied := lan.deny(request.method, request.url.path, client, request.cookies.get(LAN_COOKIE))):
+            return JSONResponse({"detail": denied[1]}, status_code=denied[0])  # non-loopback needs the LAN setting and token cookie
+        if not lan.host_allowed(host, client):  # DNS-rebinding protection (LAN clients may use an IP or this machine's name)
             return JSONResponse({"detail": "Bad host"}, status_code=400)
         origin = request.headers.get("origin")
         if request.url.path == "/api/cookies" and request.method == "POST":
             return await call_next(request)  # extension endpoint: origin + token checked in the handler
         if origin and request.method not in ("GET", "HEAD", "OPTIONS"):
             oh = urlparse(origin).hostname
-            if oh not in ALLOWED_HOSTS:  # cross-site request forgery
+            if oh not in ALLOWED_HOSTS and not lan.origin_allowed(oh, host):  # cross-site request forgery
                 return JSONResponse({"detail": "Bad origin"}, status_code=403)
         return await call_next(request)
 
@@ -461,6 +471,8 @@ def create_app(cfg: AppConfig | None = None, downloader: Downloader | None = Non
         except RuntimeError as e:
             raise Invalid(str(e)) from e
 
+    app.include_router(discover_api.build_router(svc.discover))  # summaries, chapters, search, subscriptions, models
+    app.include_router(lan_api.build_router(svc.discover.lan))  # LAN access token and QR
     app.include_router(learning_router(svc))  # language learning, bookmarks, sprites (api/learning.py)
     app.include_router(api)
 

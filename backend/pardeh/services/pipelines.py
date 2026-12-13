@@ -37,6 +37,7 @@ class Pipelines:
         self._stt_factory = stt_factory
         self._translator_factory = translator_factory
         self._stt: tuple[tuple, SttEngine] | None = None
+        self.on_probe: Callable[[int, object], None] | None = None  # hook(video_id, probe) set by the chapters feature
         queue.handlers.update(resolve=self.resolve, download=self.download, transcribe=self.transcribe, translate=self.translate, subtitles=self.refetch_subtitles)
 
     # ---- enqueue helpers (used by the API) -----------------------------
@@ -71,13 +72,17 @@ class Pipelines:
         if self._translator_factory:
             return self._translator_factory()
         s = self.settings.get()
-        if s.translation_provider == "ollama":
-            return OllamaTranslator(s.ollama_url, s.ollama_model, s.ollama_num_ctx)
-        if s.translation_provider == "openrouter":
-            return OpenRouterTranslator(self.settings.secret("openrouter_api_key"), s.openrouter_model)
-        if s.translation_provider == "gemini":
-            return GeminiTranslator(self.settings.secret("gemini_api_key"), s.gemini_model)
-        return GoogleTranslator()
+        return self._llm_translator(s, s.model_for("translate")) or GoogleTranslator()
+
+    def _llm_translator(self, s, tm) -> _LlmTranslator | None:
+        """The per-task provider and model (settings.model_for) as a translator; None for the free Google provider."""
+        if tm.provider == "ollama":
+            return OllamaTranslator(s.ollama_url, tm.model, s.ollama_num_ctx)
+        if tm.provider == "openrouter":
+            return OpenRouterTranslator(self.settings.secret("openrouter_api_key"), tm.model)
+        if tm.provider == "gemini":
+            return GeminiTranslator(self.settings.secret("gemini_api_key"), tm.model)
+        return None
 
     # ---- handlers --------------------------------------------------------
     def resolve(self, ctx: JobContext) -> None:
@@ -99,12 +104,16 @@ class Pipelines:
         for e in probe.entries:
             self._queue_video(e.id, e.title, e.duration, e.url)
 
-    def _queue_video(self, yt_id: str, title: str, duration: float, url: str) -> None:
+    def _queue_video(self, yt_id: str, title: str, duration: float, url: str, options: dict | None = None) -> None:
+        """`options` (max_height, auto_subs, translate) come from a subscription; absent means the global settings."""
         existing = self.lib.find_by_youtube_id(yt_id)
         if existing is not None and existing["status"] == "ready":
             return  # dedupe: already downloaded
         vid = self.lib.upsert_youtube_video(yt_id, title, duration, url)
-        self.queue.enqueue("download", f"download:{yt_id}", {"video_id": vid, "url": url, "yt_id": yt_id}, title)
+        self.queue.enqueue("download", f"download:{yt_id}", {"video_id": vid, "url": url, "yt_id": yt_id, **(options or {})}, title)
+
+    def queue_video(self, yt_id: str, title: str, duration: float, url: str, options: dict | None = None) -> None:
+        self._queue_video(yt_id, title, duration, url, options)
 
     def download(self, ctx: JobContext) -> None:
         p = ctx.payload
@@ -112,15 +121,24 @@ class Pipelines:
         s = self.settings.get()
         root = self.settings.storage_root()
         self.dl.set_cookies(s.cookies_from_browser, s.cookies_file or self.cookies.path_if_present())
-        probe = self.dl.probe(url, s.download_max_height)
+        max_height = p.get("max_height") or s.download_max_height
+        probe = self.dl.probe(url, max_height)
         self._check_space(root, probe.est_bytes)
         dest = root / "videos" / yt_id
         ctx.progress(0.0, "downloading")
-        res = self.dl.download(url, dest, s.download_max_height, ctx.progress, ctx.cancel)
+        res = self.dl.download(url, dest, max_height, ctx.progress, ctx.cancel)
         self.lib.mark_ready(vid, self.lib.rel(res.file), self.lib.rel(res.thumb) if res.thumb else None, res.title, res.duration or None)
-        self._fetch_subtitles(vid, url, dest, s.default_sub_langs, probe)
+        if self.on_probe:
+            try:  # chapters are a bonus: never fail a download because of them
+                self.on_probe(vid, probe)
+            except Exception as e:
+                log.warning("chapters not stored: %s", type(e).__name__)
+        if p.get("auto_subs", True):
+            self._fetch_subtitles(vid, url, dest, s.default_sub_langs, probe)
         have_en = self.lib.subtitle_info(vid, "en") is not None
-        if not have_en:  # most important feature: generate English when none exists
+        if p.get("translate"):  # subscription asked for Persian: the translate job generates English first when missing
+            self.queue.enqueue("translate", f"translate:{vid}:fa", {"video_id": vid, "src": "en", "dst": "fa"}, res.title)
+        elif not have_en and p.get("auto_subs", True):  # most important feature: generate English when none exists
             self.queue.enqueue("transcribe", f"transcribe:{vid}", {"video_id": vid}, res.title)
 
     def _fetch_subtitles(self, vid: int, url: str, dest: Path, langs: list[str], probe) -> None:
@@ -186,7 +204,8 @@ class Pipelines:
         cues = self.lib.load_subtitle(vid, src)
         s = self.settings.get()
         tr = self.translator()
-        if s.translation_provider == "google":
+        provider = s.model_for("translate").provider
+        if provider == "google":
             out = translate_cues_by_sentence(cues, tr, self.tcache, "google", src, dst, ctx.progress, ctx.cancel)
             if s.polish_with_llm:
                 out = self._polish(ctx, cues, out)
@@ -196,18 +215,14 @@ class Pipelines:
                 tr.warm()
             checkpoint = self.lib.subtitle_file(vid, dst).with_suffix(".partial.json")
             out = translate_cues(cues, tr, src, dst, s.translate_batch_size, checkpoint, ctx.progress, ctx.cancel)
-        self.lib.save_subtitle(vid, dst, "translated", out, s.translation_provider + ("+polish" if s.translation_provider == "google" and s.polish_with_llm else ""))
+        self.lib.save_subtitle(vid, dst, "translated", out, provider + ("+polish" if provider == "google" and s.polish_with_llm else ""))
 
     def _polish(self, ctx: JobContext, en: list[Cue], fa: list[Cue]) -> list[Cue]:
         """Optional second pass: an LLM fixes idioms using the English context (best effort, keeps timing)."""
         s = self.settings.get()
-        llm: _LlmTranslator
-        if s.polish_provider == "ollama":
-            llm = OllamaTranslator(s.ollama_url, s.ollama_model, s.ollama_num_ctx)
-        elif s.polish_provider == "openrouter":
-            llm = OpenRouterTranslator(self.settings.secret("openrouter_api_key"), s.openrouter_model)
-        else:
-            llm = GeminiTranslator(self.settings.secret("gemini_api_key"), s.gemini_model)
+        llm = self._llm_translator(s, s.model_for("polish"))
+        if llm is None:
+            return fa
         out = list(fa)
         n = s.translate_batch_size * 2
         for lo in range(0, len(fa), n):

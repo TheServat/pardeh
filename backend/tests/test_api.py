@@ -230,8 +230,8 @@ def test_database_migrations_are_safe_and_self_healing(tmp_path):
     Database(path)  # re-init on a live database must not touch data
     assert sqlite3.connect(path).execute("SELECT title FROM videos").fetchone()[0] == "keep me"
     raw = sqlite3.connect(path)               # emulate a replaced/emptied file: every table gone
-    for (t,) in raw.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchall():
-        raw.execute(f'DROP TABLE "{t}"')
+    for (t,) in raw.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'cue_fts_%'").fetchall():
+        raw.execute(f'DROP TABLE "{t}"')  # dropping the FTS5 virtual table removes its shadow tables (cue_fts_*) too
     raw.commit(); raw.close()
     with db.connect() as c:                    # schema is recreated instead of crashing
         assert c.execute("SELECT COUNT(*) FROM jobs").fetchone()[0] == 0

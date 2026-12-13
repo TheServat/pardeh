@@ -73,7 +73,8 @@ Handler = Callable[[JobContext], None]
 
 
 class JobQueue:
-    LANE_OF = {"resolve": "net", "download": "net", "subtitles": "net", "transcribe": "gpu", "translate": "gpu"}
+    LANE_OF = {"resolve": "net", "download": "net", "subtitles": "net", "transcribe": "gpu", "translate": "gpu",
+               "summarize": "net", "chapters": "net", "subcheck": "net"}
 
     def __init__(self, db: Database, bus: EventBus, lane_limits: Callable[[], dict[str, int]]) -> None:
         self.db, self.bus, self._limits = db, bus, lane_limits

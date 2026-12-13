@@ -9,6 +9,7 @@ from typing import Any
 from ..adapters.db import Database
 from ..domain.errors import Conflict, Invalid, NotFound
 from ..domain.subtitles import Cue, parse_cues, to_srt, to_vtt
+from .search import delete_cues, replace_cues
 from .settings import SettingsStore
 
 VIDEO_EXTS = {".mp4", ".mkv", ".webm", ".mov", ".avi", ".m4v"}
@@ -243,6 +244,7 @@ class Library:
             conn.execute("INSERT INTO subtitles(video_id,lang,kind,path,provider) VALUES(?,?,?,?,?) "
                          "ON CONFLICT(video_id,lang) DO UPDATE SET kind=excluded.kind, path=excluded.path, provider=excluded.provider",
                          (video_id, lang, kind, self.rel(path), provider))
+            replace_cues(conn, video_id, lang, cues)  # search index follows the track in the same transaction
 
     def subtitle_info(self, video_id: int, lang: str) -> sqlite3.Row | None:
         with self.db.connect() as conn:
@@ -261,3 +263,4 @@ class Library:
         self.subtitle_file(video_id, lang).unlink(missing_ok=True)
         with self.db.tx() as conn:
             conn.execute("DELETE FROM subtitles WHERE video_id=? AND lang=?", (video_id, lang))
+            delete_cues(conn, video_id, lang)

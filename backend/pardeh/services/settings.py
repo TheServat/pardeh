@@ -7,11 +7,18 @@ import threading
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from ..config import AppConfig
 
 SECRET_KEYS = ("openrouter_api_key", "gemini_api_key")
+TASKS = ("translate", "polish", "summary", "chapters", "lookup")  # tasks that can use their own provider + model
+LLM_PROVIDERS = ("ollama", "openrouter", "gemini")
+
+
+class TaskModel(BaseModel):
+    provider: Literal["google", "ollama", "openrouter", "gemini"]
+    model: str = Field("", max_length=200)  # empty = the provider's default model from the legacy fields
 
 
 class Settings(BaseModel):
@@ -35,6 +42,43 @@ class Settings(BaseModel):
     openrouter_model: str = "google/gemma-3-27b-it:free"
     gemini_model: str = "gemini-2.5-flash"
     translate_batch_size: int = Field(10, ge=1, le=80)
+    summary_provider: Literal["ollama", "openrouter", "gemini"] = "gemini"
+    summary_lang: Literal["fa", "en"] = "fa"
+    summary_length: Literal["short", "detailed"] = "short"
+    summary_ollama_model: str = ""  # empty = ollama_model (a translation-only model summarises poorly)
+    subscription_check_hours: float = Field(6.0, ge=0.25, le=168)
+    lan_access: bool = False  # bind 0.0.0.0 on the next start; every remote request then needs the access token
+    # Per-task provider + model. Tasks without an entry derive theirs from the legacy fields above (see model_for).
+    task_models: dict[str, TaskModel] = {}
+
+    @field_validator("task_models")
+    @classmethod
+    def _known_tasks(cls, v: dict[str, TaskModel]) -> dict[str, TaskModel]:
+        for task, tm in v.items():
+            if task not in TASKS:
+                raise ValueError(f"Unknown task: {task}")
+            if task != "translate" and tm.provider not in LLM_PROVIDERS:
+                raise ValueError(f"{task} needs an LLM provider")
+        return v
+
+    def legacy_model(self, provider: str, summary: bool = False) -> str:
+        """The single model name the old settings kept per provider."""
+        if provider == "ollama":
+            return (self.summary_ollama_model if summary else "") or self.ollama_model
+        return {"openrouter": self.openrouter_model, "gemini": self.gemini_model}.get(provider, "")
+
+    def model_for(self, task: str) -> TaskModel:
+        """Provider and model for a task: its own entry, else the old single-model settings carried forward."""
+        if task not in TASKS:
+            raise KeyError(task)
+        own = self.task_models.get(task)
+        if own is not None:
+            return TaskModel(provider=own.provider, model=own.model or self.legacy_model(own.provider, task in ("summary", "chapters")))
+        if task == "translate":
+            return TaskModel(provider=self.translation_provider, model=self.legacy_model(self.translation_provider))
+        if task in ("summary", "chapters"):
+            return TaskModel(provider=self.summary_provider, model=self.legacy_model(self.summary_provider, True))
+        return TaskModel(provider=self.polish_provider, model=self.legacy_model(self.polish_provider))  # polish, lookup
 
 
 class SettingsStore:
@@ -54,6 +98,10 @@ class SettingsStore:
             new = Settings(**merged)  # validates
             self._write(self._cfg.settings_path, new.model_dump())
             return new
+
+    def model_for(self, task: str) -> TaskModel:
+        """Single entry point for "which provider and model does this task use" (other modules call this)."""
+        return self.get().model_for(task)
 
     def storage_root(self) -> Path:
         s = self.get().storage_root.strip()

@@ -131,8 +131,71 @@ def _m4_learning(c: sqlite3.Connection) -> None:
         c.execute("ALTER TABLE videos ADD COLUMN position_at INTEGER NOT NULL DEFAULT 0")
 
 
+DISCOVER_SCHEMA = """
+CREATE TABLE IF NOT EXISTS summaries (
+  video_id INTEGER NOT NULL REFERENCES videos(id) ON DELETE CASCADE,
+  lang TEXT NOT NULL,                  -- output language: fa | en
+  length TEXT NOT NULL,                -- short | detailed
+  provider TEXT NOT NULL,
+  model TEXT NOT NULL DEFAULT '',
+  transcript_hash TEXT NOT NULL,       -- sha256 of the transcript the summary was made from
+  markdown TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (video_id, lang, length));
+CREATE TABLE IF NOT EXISTS chapters (
+  video_id INTEGER NOT NULL REFERENCES videos(id) ON DELETE CASCADE,
+  idx INTEGER NOT NULL,
+  start REAL NOT NULL,
+  title TEXT NOT NULL,
+  source TEXT NOT NULL,                -- youtube | llm
+  PRIMARY KEY (video_id, idx));
+-- Search: one row per subtitle cue; `norm` is the length-preserving normalised text that FTS5 indexes.
+CREATE TABLE IF NOT EXISTS cues (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  video_id INTEGER NOT NULL REFERENCES videos(id) ON DELETE CASCADE,
+  lang TEXT NOT NULL,
+  start REAL NOT NULL,
+  text TEXT NOT NULL,
+  norm TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS cues_track ON cues(video_id, lang);
+CREATE VIRTUAL TABLE IF NOT EXISTS cue_fts USING fts5(norm, content='cues', content_rowid='id', tokenize='unicode61 remove_diacritics 2');
+CREATE TRIGGER IF NOT EXISTS cues_ai AFTER INSERT ON cues BEGIN
+  INSERT INTO cue_fts(rowid, norm) VALUES (new.id, new.norm);
+END;
+CREATE TRIGGER IF NOT EXISTS cues_ad AFTER DELETE ON cues BEGIN
+  INSERT INTO cue_fts(cue_fts, rowid, norm) VALUES ('delete', old.id, old.norm);
+END;
+CREATE TABLE IF NOT EXISTS subscriptions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  url TEXT NOT NULL UNIQUE,
+  title TEXT NOT NULL DEFAULT '',
+  kind TEXT NOT NULL DEFAULT 'channel',          -- channel | playlist
+  max_height INTEGER NOT NULL DEFAULT 720,
+  auto_subs INTEGER NOT NULL DEFAULT 1,
+  translate INTEGER NOT NULL DEFAULT 0,
+  paused INTEGER NOT NULL DEFAULT 0,
+  initial_backfill INTEGER NOT NULL DEFAULT 3,  -- newest videos fetched by the first check; older ones are only marked seen
+  last_checked_at REAL,
+  last_error TEXT NOT NULL DEFAULT '',
+  fail_count INTEGER NOT NULL DEFAULT 0,
+  next_check_at REAL NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')));
+-- Videos already handled per subscription: a video the user deleted is never fetched again.
+CREATE TABLE IF NOT EXISTS subscription_seen (
+  subscription_id INTEGER NOT NULL REFERENCES subscriptions(id) ON DELETE CASCADE,
+  yt_id TEXT NOT NULL,
+  PRIMARY KEY (subscription_id, yt_id));
+"""
+
+
+def _m3_discover(c: sqlite3.Connection) -> None:
+    """Summaries, chapters, subtitle full-text search and subscriptions."""
+    for st in _statements(DISCOVER_SCHEMA):
+        c.execute(st)
+
+
 # Forward-only, idempotent migrations. Never drop or recreate user tables.
-MIGRATIONS = [(1, _m1), (2, _m2_provider_column),
+MIGRATIONS = [(1, _m1), (2, _m2_provider_column), (3, _m3_discover),
               (4, _m4_learning)]
 LATEST = MIGRATIONS[-1][0]
 
@@ -158,7 +221,8 @@ class Database:
                     current = conn.execute("SELECT COALESCE(MAX(version),0) v FROM schema_version").fetchone()["v"]
                 elif "jobs" in have:
                     current = 1  # legacy database created before versioning
-                pending = [(v, fn) for v, fn in MIGRATIONS if v > current or "jobs" not in have]
+                applied = {r["version"] for r in conn.execute("SELECT version FROM schema_version")} if "schema_version" in have else set()
+                pending = [(v, fn) for v, fn in MIGRATIONS if v not in applied or "jobs" not in have]  # by version, not by max: parallel branches add gaps
                 if not pending and "schema_version" in have:
                     self._ready = True
                     return
