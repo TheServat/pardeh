@@ -21,6 +21,11 @@ jobs:
         working-directory: backend
     steps:
       - uses: actions/checkout@v4
+      - name: ffmpeg (the media tests make small sample videos with it)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          ffmpeg -version | head -1
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
