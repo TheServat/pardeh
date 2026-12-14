@@ -19,9 +19,10 @@ from ..config import AppConfig
 from .cookies import CookieStore
 from .jobs import JobContext, JobQueue
 from .library import Library
-from .settings import SettingsStore
-from .sentences import TranslationCache, translate_cues_by_sentence
-from .translation import translate_cues
+from .settings import SettingsStore, TaskModel
+from .sentences import TranslationCache
+from .glossary import GlossaryStore
+from .translate_modes import Env as TranslationEnv, InfoStore, run as run_translation
 
 log = logging.getLogger("pardeh.pipelines")
 DISK_MARGIN = 500 * 1024 * 1024
@@ -33,6 +34,7 @@ class Pipelines:
                  translator_factory: Callable[[], Translator] | None = None) -> None:
         self.cookies = cookies
         self.tcache = TranslationCache(lib.db)
+        self.glossaries, self.tinfo = GlossaryStore(lib.db), InfoStore(lib.db)
         self.cfg, self.lib, self.settings, self.queue, self.dl = cfg, lib, settings, queue, dl
         self._stt_factory = stt_factory
         self._translator_factory = translator_factory
@@ -203,19 +205,36 @@ class Pipelines:
             self.transcribe(ctx)  # no English yet: generate it first (same GPU lane slot)
         cues = self.lib.load_subtitle(vid, src)
         s = self.settings.get()
-        tr = self.translator()
-        provider = s.model_for("translate").provider
-        if provider == "google":
-            out = translate_cues_by_sentence(cues, tr, self.tcache, "google", src, dst, ctx.progress, ctx.cancel)
-            if s.polish_with_llm:
-                out = self._polish(ctx, cues, out)
-        else:
-            if hasattr(tr, "warm"):
-                ctx.progress(0.0, "loading model")
-                tr.warm()
-            checkpoint = self.lib.subtitle_file(vid, dst).with_suffix(".partial.json")
-            out = translate_cues(cues, tr, src, dst, s.translate_batch_size, checkpoint, ctx.progress, ctx.cancel)
-        self.lib.save_subtitle(vid, dst, "translated", out, provider + ("+polish" if provider == "google" and s.polish_with_llm else ""))
+        mode = s.effective_mode()
+        env = self._translation_env(s, mode, vid, ctx, src, dst)
+        if mode == "local" and hasattr(env.local, "warm"):
+            ctx.progress(0.0, "loading model")
+            env.local.warm()
+        result = run_translation(mode, cues, env)
+        out, info = result.cues, result.info
+        used = info["mode"]
+        if used == "google" and s.polish_with_llm:  # the old optional second pass keeps working in the plain Google mode
+            out = self._polish(ctx, cues, out)
+        llm_provider = s.model_for("translate").provider if s.model_for("translate").provider != "google" else s.model_for("polish").provider
+        provider = {"google": "google", "google+llm-fix": "google+llm-fix", "llm": llm_provider, "local": "ollama"}[used]
+        provider += "+polish" if used == "google" and s.polish_with_llm else ""
+        self.lib.save_subtitle(vid, dst, "translated", out, provider)
+        self.tinfo.save(vid, dst, info)
+        ctx.final_message = result.summary()
+
+    def _translation_env(self, s, mode: str, vid: int, ctx: JobContext, src: str, dst: str) -> TranslationEnv:
+        """The providers each mode needs. An injected translator factory (tests) serves every role."""
+        checkpoint = self.lib.subtitle_file(vid, dst).with_suffix(".partial.json")
+        if self._translator_factory:
+            tr = self._translator_factory()
+            llm = tr if hasattr(tr, "complete_json") else None
+            return TranslationEnv(s, self.tcache, self.glossaries, tr, llm, llm, tr, vid, ctx.progress, ctx.cancel, checkpoint, src=src, dst=dst)
+        tm, pm = s.model_for("translate"), s.model_for("polish")
+        llm = self._llm_translator(s, tm) or self._llm_translator(s, pm)  # "llm" without an LLM translate task uses the polish task's model
+        fixer = self._llm_translator(s, pm)
+        local = self._llm_translator(s, tm if tm.provider == "ollama" else TaskModel(provider="ollama", model=s.ollama_model))
+        return TranslationEnv(s, self.tcache, self.glossaries, GoogleTranslator(), llm, fixer, local, vid, ctx.progress, ctx.cancel, checkpoint,
+                              src=src, dst=dst)
 
     def _polish(self, ctx: JobContext, en: list[Cue], fa: list[Cue]) -> list[Cue]:
         """Optional second pass: an LLM fixes idioms using the English context (best effort, keeps timing)."""

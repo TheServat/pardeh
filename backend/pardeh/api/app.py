@@ -28,6 +28,7 @@ from ..config import AppConfig, load_config
 from ..domain.errors import Invalid, NeedsCookies, NotFound, PardehError
 from ..domain.subtitles import Cue
 from .learning import learning_router
+from .translate_api import translate_router
 from . import discover as discover_api, lan as lan_api, stats as stats_api
 from ..services.discover import DiscoverServices
 from ..services.lan import COOKIE as LAN_COOKIE
@@ -483,6 +484,7 @@ def create_app(cfg: AppConfig | None = None, downloader: Downloader | None = Non
     app.include_router(discover_api.build_router(svc.discover))  # summaries, chapters, search, subscriptions, models
     app.include_router(lan_api.build_router(svc.discover.lan))  # LAN access token and QR
     app.include_router(stats_api.build_router(Stats(svc.db)))  # statistics page
+    app.include_router(translate_router(svc))  # glossary and translation info (api/translate_api.py)
     app.include_router(learning_router(svc))  # language learning, bookmarks, sprites (api/learning.py)
     app.include_router(api)
 

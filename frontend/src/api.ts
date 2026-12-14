@@ -1,5 +1,5 @@
 import { t } from './i18n'
-import type { Chapters, ModelList, CookieStatus, Job, LanInfo, SearchResult, Subscription, SubscriptionInput, Summary, SummaryRequest, NameCount, Playlist, PlaylistDetail, SettingsResponse, SystemInfo, Video } from './types'
+import type { Glossary, GlossaryTerm, TranslationInfo, Chapters, ModelList, CookieStatus, Job, LanInfo, SearchResult, Subscription, SubscriptionInput, Summary, SummaryRequest, NameCount, Playlist, PlaylistDetail, SettingsResponse, SystemInfo, Video } from './types'
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message) }
@@ -48,6 +48,10 @@ export const api = {
   generate: (id: number) => req<Job>('POST', `/videos/${id}/subtitles/generate`),
   fetchSubs: (id: number) => req<Job>('POST', `/videos/${id}/subtitles/fetch`),
   translate: (id: number) => req<Job>('POST', `/videos/${id}/subtitles/translate`),
+  glossary: (id: number) => req<Glossary>('GET', `/videos/${id}/glossary`),
+  saveGlossary: (id: number, terms: GlossaryTerm[]) => req<Glossary>('PUT', `/videos/${id}/glossary`, { terms }),
+  resetGlossary: (id: number) => req<void>('DELETE', `/videos/${id}/glossary`),
+  translationInfo: (id: number, lang: string) => req<{ info: TranslationInfo | null }>('GET', `/videos/${id}/translation/${lang}`),
   categories: () => req<NameCount[]>('GET', '/categories'),
   tags: () => req<NameCount[]>('GET', '/tags'),
   playlists: () => req<Playlist[]>('GET', '/playlists'),

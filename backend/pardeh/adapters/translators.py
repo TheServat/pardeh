@@ -18,6 +18,32 @@ class TranslationError(RuntimeError):
     pass
 
 
+@dataclass
+class Usage:
+    """Token usage of one job (summed over its calls). `cost_usd` is what the provider reported, if it did."""
+    calls: int = 0
+    input_tokens: int = 0
+    output_tokens: int = 0
+    cached_tokens: int = 0
+    cost_usd: float | None = None
+
+    def add(self, input_tokens: int = 0, output_tokens: int = 0, cached_tokens: int = 0, cost: float | None = None) -> None:
+        self.calls += 1
+        self.input_tokens += int(input_tokens or 0)
+        self.output_tokens += int(output_tokens or 0)
+        self.cached_tokens += int(cached_tokens or 0)
+        if cost is not None:
+            self.cost_usd = (self.cost_usd or 0.0) + float(cost)
+
+    def merge(self, other: "Usage") -> None:
+        self.calls += other.calls
+        self.input_tokens += other.input_tokens
+        self.output_tokens += other.output_tokens
+        self.cached_tokens += other.cached_tokens
+        if other.cost_usd is not None:
+            self.cost_usd = (self.cost_usd or 0.0) + other.cost_usd
+
+
 class Translator(Protocol):
     def translate(self, lines: list[str], before: list[str], after: list[str], src: str, dst: str) -> list[str]:
         """Translate `lines` one-to-one. `before`/`after` are untranslated context only."""
@@ -106,6 +132,19 @@ def build_polish_prompt(en: list[str], fa: list[str]) -> tuple[str, str]:
 
 class _LlmTranslator:
     sub_progress = None  # optional callable(fraction) set by the pipeline for in-batch progress
+    usage: Usage  # set per instance in __post_init__; summed over every call of the job
+    model: str = ""
+
+    def __post_init__(self) -> None:
+        self.usage = Usage()
+
+    def complete_json(self, system: str, user: str, expected_tokens: int = 0) -> str:
+        """One structured-output call. `system` is the stable prefix (style guide + glossary), kept first so provider
+        prompt caching applies; the changing batch goes in `user`. Transport errors become TranslationError."""
+        try:
+            return self._complete(system, user, expected_tokens)
+        except httpx.HTTPError as e:
+            raise TranslationError(f"{type(self).__name__} request failed: {type(e).__name__}") from e
 
     def _complete(self, system: str, user: str, expected_tokens: int = 0) -> str: ...
 
@@ -162,8 +201,10 @@ class OllamaTranslator(_LlmTranslator):
                 count += 1
                 if self.sub_progress and expected_tokens:
                     self.sub_progress(min(count / expected_tokens, 0.95))  # real generated tokens vs expected
-                if d.get("done") and d.get("eval_duration"):
-                    self.last_tps = d["eval_count"] / (d["eval_duration"] / 1e9)
+                if d.get("done"):
+                    self.usage.add(d.get("prompt_eval_count", 0), d.get("eval_count", 0))
+                    if d.get("eval_duration"):
+                        self.last_tps = d["eval_count"] / (d["eval_duration"] / 1e9)
         return "".join(parts)
 
 
@@ -175,12 +216,22 @@ class OpenRouterTranslator(_LlmTranslator):
     def _complete(self, system: str, user: str, expected_tokens: int = 0) -> str:
         if not self.api_key:
             raise TranslationError("OpenRouter API key is not set")
-        r = httpx.post("https://openrouter.ai/api/v1/chat/completions", timeout=TIMEOUT,
-                       headers={"Authorization": f"Bearer {self.api_key}"},
-                       json={"model": self.model, "temperature": 0.2,
-                             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]})
+        # Anthropic models need an explicit cache breakpoint on the stable prefix; other providers cache automatically.
+        system_msg = ({"role": "system", "content": [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}]}
+                      if self.model.startswith("anthropic/") else {"role": "system", "content": system})
+        body = {"model": self.model, "temperature": 0.2, "usage": {"include": True},
+                "messages": [system_msg, {"role": "user", "content": user}]}
+        headers = {"Authorization": f"Bearer {self.api_key}"}
+        r = httpx.post("https://openrouter.ai/api/v1/chat/completions", timeout=TIMEOUT, headers=headers,
+                       json={**body, "response_format": {"type": "json_object"}})
+        if r.status_code == 400:  # the model does not support JSON mode: ask again in plain mode (the parser tolerates prose)
+            r = httpx.post("https://openrouter.ai/api/v1/chat/completions", timeout=TIMEOUT, headers=headers, json=body)
         r.raise_for_status()
-        return r.json()["choices"][0]["message"]["content"]
+        data = r.json()
+        u = data.get("usage") or {}
+        self.usage.add(u.get("prompt_tokens"), u.get("completion_tokens"), (u.get("prompt_tokens_details") or {}).get("cached_tokens"),
+                       u.get("cost"))
+        return data["choices"][0]["message"]["content"]
 
 
 @dataclass
@@ -197,4 +248,7 @@ class GeminiTranslator(_LlmTranslator):
                              "contents": [{"role": "user", "parts": [{"text": user}]}],
                              "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json"}})
         r.raise_for_status()
-        return r.json()["candidates"][0]["content"]["parts"][0]["text"]
+        data = r.json()
+        u = data.get("usageMetadata") or {}  # implicit caching reports the reused prefix in cachedContentTokenCount
+        self.usage.add(u.get("promptTokenCount"), u.get("candidatesTokenCount"), u.get("cachedContentTokenCount"))
+        return data["candidates"][0]["content"]["parts"][0]["text"]

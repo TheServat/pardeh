@@ -17,6 +17,7 @@ import { shiftCues } from '../lib/offset'
 import { loadBlur, saveBlur } from '../lib/blur'
 import { buildRows } from '../lib/transcript'
 import { openMini, shouldMini } from '../miniplayer'
+import TranslationPanel from '../components/TranslationPanel.vue'
 import VideoInsights from '../components/VideoInsights.vue'
 import { t } from '../i18n'
 import { formatTime, parseCues, type Cue } from '../lib/cues'
@@ -296,6 +297,7 @@ const delSub = (lang: string) => guard(async () => { if (confirm(t('deleteConfir
             <ProgressButton icon="video" :label="t('ln_exportMkv')" :progress="mkv.progress.value" :disabled="!video.playable || !video.subtitles.length" @start="mkv.start" />
             <ProgressButton v-if="video.source_url" icon="refresh" :label="t('fetchSubsAgain')" :progress="subP" @start="guard(() => api.fetchSubs(video!.id))" />
           </div>
+          <TranslationPanel :video-id="video.id" :has-fa="video.subtitles.some(x => x.lang === 'fa')" />
         </section>
 
         <section id="organize" class="card-s">

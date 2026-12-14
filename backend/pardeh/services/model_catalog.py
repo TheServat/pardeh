@@ -26,7 +26,7 @@ GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models"
 # Prices (USD per 1M tokens in/out) were taken from the live OpenRouter catalogue.
 RECOMMENDED: dict[str, list[tuple[str, str, str]]] = {
     "translate": [
-        ("anthropic/claude-haiku-5.5", "recommended", "ترجمهٔ روان و دقیق با قیمت پایین (۰٫۱۰ / ۰٫۵۰ دلار)"),
+        ("anthropic/claude-haiku-5.5", "recommended", "بهترین ارزش: حالت «مدل زبانی» با واژه‌نامه و بافت؛ ترجمهٔ روان و دقیق، کش پرامپت و حدود ۰٫۰۰۸ دلار برای ۳۰ دقیقه (۰٫۱۰ / ۰٫۵۰ دلار)"),
         ("google/gemini-3.5-flash-lite", "alternative", "جایگزین ارزان و سریع از گوگل (۰٫۳۰ / ۲٫۵۰ دلار)"),
         ("google/gemma-4-31b-it:free", "free", "رایگان؛ کیفیت مناسب ولی با محدودیت نرخ"),
     ],
@@ -44,11 +44,18 @@ RECOMMENDED: dict[str, list[tuple[str, str, str]]] = {
         ("z-ai/glm-5.3-flash", "budget", "ارزان‌ترین گزینه (۰٫۰۷۴ / ۰٫۲۴ دلار)"),
     ],
 }
-RECOMMENDED["polish"] = RECOMMENDED["translate"]
+# The "google+llm-fix" mode: Google drafts, the LLM rewrites only flagged sentences, so even the best model costs a fraction of a cent.
+RECOMMENDED["polish"] = [
+    ("anthropic/claude-haiku-5.5", "recommended", "ارزان‌ترین ارتقا: فقط جمله‌های مشکوکِ پیش‌نویس گوگل اصلاح می‌شوند (حدود ۰٫۰۰۱ دلار برای ۳۰ دقیقه)"),
+    ("google/gemini-3.5-flash-lite", "alternative", "جایگزین ارزان و سریع (۰٫۳۰ / ۲٫۵۰ دلار)"),
+    ("google/gemma-4-31b-it:free", "free", "رایگان؛ کیفیت مناسب ولی با محدودیت نرخ"),
+]
 
 # Tokens for a 30-minute video (a transcript is about 7k tokens). Output differs per task. lookup is per word: no estimate.
+# translate = "llm" mode: glossary pass (7k in, 1k out) + sentence batches (7k text + ~1k context + the cached prefix re-read; ~12k out
+# with the JSON ids). polish = "google+llm-fix": about 15% of the sentences are flagged and rewritten.
 TOKENS_30MIN: dict[str, tuple[int, int] | None] = {
-    "translate": (7000, 14000), "polish": (14000, 14000), "summary": (7000, 3000), "chapters": (7000, 1000), "lookup": None,
+    "translate": (15000, 13000), "polish": (2500, 2000), "summary": (7000, 3000), "chapters": (7000, 1000), "lookup": None,
 }
 
 # (id, name, ctx, price_in, price_out): used only when the live catalogue was never reachable.
@@ -63,6 +70,11 @@ FALLBACK = [
 ]
 GEMINI_STATIC = [("gemini-2.5-flash", "Gemini 2.5 Flash", 1048576), ("gemini-2.5-flash-lite", "Gemini 2.5 Flash Lite", 1048576),
                  ("gemini-2.5-pro", "Gemini 2.5 Pro", 1048576)]
+
+
+def static_price(model_id: str) -> tuple[float, float] | None:
+    """Built-in (input, output) USD per 1M tokens, for the cost shown after a job when the provider did not report one."""
+    return next(((pi, po) for i, _, _, pi, po in FALLBACK if i == model_id), None)
 
 
 def estimate_cost(task: str, price_in: float | None, price_out: float | None) -> float | None:

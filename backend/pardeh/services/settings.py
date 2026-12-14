@@ -38,6 +38,13 @@ class Settings(BaseModel):
     ollama_model: str = "translategemma"
     ollama_num_ctx: int = Field(4096, ge=1024, le=32768)
     polish_with_llm: bool = False  # optional second pass after the Google pass
+    # How a translation job works. "auto" keeps the old behaviour per provider (google -> google, ollama -> local, others -> llm).
+    translation_mode: Literal["auto", "google", "google+llm-fix", "llm", "local"] = "auto"
+    translate_sentence_batch: int = Field(40, ge=5, le=100)  # sentences per LLM request in the "llm" mode
+    translate_glossary: bool = True  # one cheap glossary pass over the transcript in the "llm" mode
+    shorten_long_cues: bool = True  # shorten cues above max_cps with a cheap pass (LLM modes only)
+    max_cps: float = Field(17.0, ge=8, le=30)
+    persian_digits: Literal["keep", "persian", "latin"] = "keep"  # digit script of the translated text
     polish_provider: Literal["ollama", "openrouter", "gemini"] = "gemini"
     openrouter_model: str = "google/gemma-3-27b-it:free"
     gemini_model: str = "gemini-2.5-flash"
@@ -60,6 +67,12 @@ class Settings(BaseModel):
             if task != "translate" and tm.provider not in LLM_PROVIDERS:
                 raise ValueError(f"{task} needs an LLM provider")
         return v
+
+    def effective_mode(self) -> str:
+        """The translation mode, resolving "auto" from the provider so existing settings behave as before."""
+        if self.translation_mode != "auto":
+            return self.translation_mode
+        return {"google": "google", "ollama": "local"}.get(self.model_for("translate").provider, "llm")
 
     def legacy_model(self, provider: str, summary: bool = False) -> str:
         """The single model name the old settings kept per provider."""

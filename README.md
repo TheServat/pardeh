@@ -90,6 +90,10 @@ API keys live in `data/secrets.json` (git-ignored) and are masked in the UI.
 Translation works in batches with surrounding context, validates the cue count (splits the batch on mismatch), retries
 with backoff and resumes from a checkpoint after a restart.
 
+### Translation modes and quality
+
+Settings > Subtitle translation: `google` (free, always normalised to Persian typography: half spaces, ، ؛ ؟ «», ی/ک), `google+llm-fix` (Google draft, an LLM rewrites only the flagged sentences, about 0.001 USD per 30 min), `llm` (glossary + context + structured output, about 0.008 USD per 30 min with `anthropic/claude-haiku-5.5` on OpenRouter, recommended) and `local` (Ollama). Each video has an editable glossary in the watch page, and the job message and track details show tokens and estimated cost. Compare modes with `python scripts/eval_translation.py` (dry run; `--live` for real calls). Details: [docs/translation.md](docs/translation.md).
+
 ## Learning and viewing aids
 
 Transcript panel, click-a-word meanings with a vocabulary deck and spaced-repetition review, sentence repeat, auto-pause, subtitle sync offsets, cue editing, bookmarks, seek-bar previews, cinema glow, mini player, continue watching and a Ctrl+K command palette. See [docs/learning.md](docs/learning.md).

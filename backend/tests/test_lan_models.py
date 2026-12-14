@@ -194,7 +194,7 @@ def test_recommendation_marks_missing_ids_and_suggests_next(app_cfg):
 
 def test_cost_estimate_per_thirty_minutes():
     # 7k in + 14k out for translation, 7k in + 3k out for a summary, 7k in + 1k out for chapters
-    assert estimate_cost("translate", 0.10, 0.50) == pytest.approx(0.0077)
+    assert estimate_cost("translate", 0.10, 0.50) == pytest.approx(0.008)
     assert estimate_cost("summary", 0.825, 4.125) == pytest.approx(0.018150)
     assert estimate_cost("chapters", 0.10, 0.50) == pytest.approx(0.0012)
     assert estimate_cost("lookup", 0.1, 0.5) is None and estimate_cost("summary", None, None) is None

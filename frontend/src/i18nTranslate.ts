@@ -1,0 +1,31 @@
+/** Strings of the translation settings and the per-video glossary panel. */
+export const translateFa: Record<string, string> = {
+  trTitle: 'ترجمهٔ زیرنویس', trMode: 'حالت ترجمه', trBatch: 'جمله در هر درخواست', trGlossary: 'واژه‌نامهٔ خودکار', trShorten: 'کوتاه‌کردن زیرنویس‌های پرسرعت',
+  trMaxCps: 'بیشینهٔ نویسه در ثانیه', trDigits: 'ارقام', digits_keep: 'بدون تغییر', digits_persian: 'فارسی ۱۲۳', digits_latin: 'لاتین 123',
+  mode_auto: 'خودکار (مطابق ارائه‌دهندهٔ ترجمه)', mode_google: 'گوگل (رایگان)', 'mode_google+llm-fix': 'گوگل + اصلاح با مدل زبانی', mode_llm: 'مدل زبانی (بهترین کیفیت)', mode_local: 'محلی (Ollama)',
+  hint_auto: 'رفتار قبلی: گوگل، Ollama یا مدل زبانی بر پایهٔ ارائه‌دهنده.',
+  hint_google: 'رایگان. خروجی همیشه با نرمال‌سازی فارسی (نیم‌فاصله، نشانه‌گذاری، ی و ک) اصلاح می‌شود.',
+  'hint_google+llm-fix': 'ارزان‌ترین ارتقا: فقط جمله‌های مشکوک پیش‌نویس گوگل با مدل «پرداخت ترجمه» اصلاح می‌شوند؛ حدود ۰٫۰۰۱ دلار برای ۳۰ دقیقه با Claude Haiku 5.5.',
+  hint_llm: 'پیشنهادی: Claude Haiku 5.5 در OpenRouter. واژه‌نامه، بافت جمله‌های قبلی و خروجی ساختاریافته؛ حدود ۰٫۰۰۸ دلار برای ۳۰ دقیقه.',
+  hint_local: 'کاملاً محلی با Ollama؛ کندتر و بدون واژه‌نامه.',
+  glossary: 'واژه‌نامهٔ ترجمه', glossaryHint: 'اصطلاح‌ها و نام‌هایی که باید در کل ویدیو یکسان ترجمه شوند. ویرایش شما در ترجمهٔ بعدی اعمال می‌شود.',
+  glossaryEmpty: 'هنوز واژه‌ای نیست؛ در حالت «مدل زبانی» هنگام ترجمه خودکار ساخته می‌شود یا خودتان اضافه کنید.', glossaryEdited: 'ویرایش‌شده',
+  glossaryEn: 'انگلیسی', glossaryFa: 'فارسی', glossaryKeep: 'بدون ترجمه', glossaryAdd: 'افزودن واژه', glossarySave: 'ذخیره', glossaryReset: 'بازنشانی', glossaryDelete: 'حذف واژه',
+  glossarySaved: 'واژه‌نامه ذخیره شد', glossaryLoadFail: 'بارگذاری واژه‌نامه ممکن نشد',
+  trInfoTitle: 'جزئیات ترجمه', trInfoMode: 'حالت', trInfoModel: 'مدل', trInfoTokens: 'توکن', trInfoCost: 'هزینهٔ تقریبی', trInfoFallback: 'جمله از گوگل (پس از شکست مدل)', trInfoShortened: 'زیرنویس کوتاه‌شده', trInfoUnknown: 'برای این زیرنویس جزئیاتی ثبت نشده است.',
+}
+export const translateEn: Record<string, string> = {
+  trTitle: 'Subtitle translation', trMode: 'Translation mode', trBatch: 'Sentences per request', trGlossary: 'Automatic glossary', trShorten: 'Shorten fast subtitles',
+  trMaxCps: 'Max characters per second', trDigits: 'Digits', digits_keep: 'Unchanged', digits_persian: 'Persian ۱۲۳', digits_latin: 'Latin 123',
+  mode_auto: 'Automatic (follows the translation provider)', mode_google: 'Google (free)', 'mode_google+llm-fix': 'Google + LLM fix', mode_llm: 'LLM (best quality)', mode_local: 'Local (Ollama)',
+  hint_auto: 'Previous behaviour: Google, Ollama or an LLM depending on the provider.',
+  hint_google: 'Free. The output always goes through the Persian normaliser (half spaces, punctuation, ی and ک).',
+  'hint_google+llm-fix': 'Cheapest upgrade: only flagged sentences of the Google draft are fixed by the "polish" model; about $0.001 per 30 minutes with Claude Haiku 5.5.',
+  hint_llm: 'Recommended: Claude Haiku 5.5 on OpenRouter. Glossary, previous-sentence context and structured output; about $0.008 per 30 minutes.',
+  hint_local: 'Fully local with Ollama; slower and no glossary.',
+  glossary: 'Translation glossary', glossaryHint: 'Terms and names that must be translated the same way throughout the video. Your edits apply to the next translation.',
+  glossaryEmpty: 'No terms yet; the "LLM" mode builds one when translating, or add your own.', glossaryEdited: 'edited',
+  glossaryEn: 'English', glossaryFa: 'Persian', glossaryKeep: 'Keep English', glossaryAdd: 'Add term', glossarySave: 'Save', glossaryReset: 'Reset', glossaryDelete: 'Remove term',
+  glossarySaved: 'Glossary saved', glossaryLoadFail: 'Could not load the glossary',
+  trInfoTitle: 'Translation details', trInfoMode: 'Mode', trInfoModel: 'Model', trInfoTokens: 'Tokens', trInfoCost: 'Estimated cost', trInfoFallback: 'Sentences from Google (after model failure)', trInfoShortened: 'Shortened cues', trInfoUnknown: 'No details were recorded for this track.',
+}

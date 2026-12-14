@@ -221,10 +221,28 @@ def _m6_channel(c: sqlite3.Connection) -> None:
         c.execute("ALTER TABLE videos ADD COLUMN channel TEXT")
 
 
+_TRANSLATION = """
+CREATE TABLE IF NOT EXISTS glossaries (            -- per-video translation glossary (terms JSON), cached per transcript hash
+  video_id INTEGER PRIMARY KEY REFERENCES videos(id) ON DELETE CASCADE,
+  transcript_hash TEXT NOT NULL, terms TEXT NOT NULL, edited INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS glossaries_hash ON glossaries(transcript_hash);
+CREATE TABLE IF NOT EXISTS translation_info (      -- how a translated track was made: mode, model, tokens, cost, fallback sentences
+  video_id INTEGER NOT NULL REFERENCES videos(id) ON DELETE CASCADE, lang TEXT NOT NULL, info TEXT NOT NULL,
+  PRIMARY KEY (video_id, lang));
+"""
+
+
+def _m7_translation(c: sqlite3.Connection) -> None:
+    """Glossaries and translation track info (migration 6 belongs to a parallel branch)."""
+    for st in _statements(_TRANSLATION):
+        c.execute(st)
+
+
 # Forward-only, idempotent migrations. Never drop or recreate user tables.
 MIGRATIONS = [(1, _m1), (2, _m2_provider_column), (3, _m3_discover),
               (4, _m4_learning),
-              (5, _m5_progress), (6, _m6_channel)]
+              (5, _m5_progress), (6, _m6_channel),
+              (7, _m7_translation)]
 LATEST = MIGRATIONS[-1][0]
 
 

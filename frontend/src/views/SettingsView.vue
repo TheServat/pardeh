@@ -5,6 +5,7 @@ import { toastError } from '../toasts'
 import CookiesCard from '../components/CookiesCard.vue'
 import LanCard from '../components/LanCard.vue'
 import ModelCombobox from '../components/ModelCombobox.vue'
+import TranslationSettings from '../components/TranslationSettings.vue'
 import { effectiveTaskModel, setTaskModel, TASKS, type TaskName, type TaskProvider } from '../lib/modelList'
 import { formatBytes } from '../lib/cues'
 import { setLocale, t } from '../i18n'
@@ -103,6 +104,7 @@ const toggleLang = (l: 'fa' | 'en') => { const a = s.value!.default_sub_langs; s
       <label>{{ t('polish') }}</label><span><input v-model="s.polish_with_llm" type="checkbox" /></span>
       <label>{{ t('batch') }}</label><input v-model.number="s.translate_batch_size" type="number" min="1" max="80" />
     </div>
+    <TranslationSettings :s="s" />
     <div class="panel form">
       <h2 style="grid-column:1/-1">{{ t('summarySettings') }}</h2>
       <label>{{ t('sumLang') }}</label>

@@ -59,6 +59,7 @@ class JobContext:
     _queue: "JobQueue"
     _last: float = 0.0
     _max: float = 0.0
+    final_message: str = ""  # a handler may leave a short result summary (e.g. translation cost) shown on the finished job
 
     def progress(self, fraction: float, message: str = "") -> None:
         fraction = self._max = max(self._max, min(max(fraction, 0.0), 1.0))  # real, monotonic per attempt
@@ -212,7 +213,7 @@ class JobQueue:
             if cancel.is_set():
                 raise Cancelled()
             self.handlers[job["kind"]](ctx)
-            self._update(job_id, status="done", progress=1.0, message="")
+            self._update(job_id, status="done", progress=1.0, message=ctx.final_message)
         except Cancelled:
             self._update(job_id, status="cancelled", message="Cancelled")
         except Exception as e:

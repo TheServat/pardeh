@@ -129,10 +129,15 @@ def _translate_pack(tr: TextTranslator, items: list[tuple[int, str]], src: str, 
     return {**_translate_pack(tr, items[:mid], src, dst), **_translate_pack(tr, items[mid:], src, dst)}
 
 
-def translate_cues_by_sentence(cues: list[Cue], tr: TextTranslator, cache: TranslationCache, provider: str, src: str, dst: str,
-                               progress: Callable[[float, str], None], cancel: threading.Event) -> list[Cue]:
+def sentence_texts(cues: list[Cue]) -> tuple[list[list[int]], list[str]]:
+    """Sentence groups (cue indexes) and each sentence's text on one line."""
     groups = group_sentences(cues)
-    texts = [" ".join(cues[i].text.replace("\n", " ") for i in g) for g in groups]
+    return groups, [" ".join(cues[i].text.replace("\n", " ") for i in g) for g in groups]
+
+
+def translate_texts(texts: list[str], tr: TextTranslator, cache: TranslationCache, provider: str, src: str, dst: str,
+                    progress: Callable[[float, str], None], cancel: threading.Event) -> dict[int, str]:
+    """Cached, resumable sentence translation (Google style numbered packs). Returns {sentence index: translation}."""
     keys = [cache.key(t, src, dst, provider) for t in texts]
     cached = cache.get_many(keys)
     result: dict[int, str] = {i: cached[k] for i, k in enumerate(keys) if k in cached}
@@ -146,8 +151,19 @@ def translate_cues_by_sentence(cues: list[Cue], tr: TextTranslator, cache: Trans
         cache.put_many({keys[i]: (provider, v) for i, v in out.items()})  # persisted per request: restarts resume instantly
         result.update(out)
         progress(len(result) / total, f"sentence {len(result)}/{total}")
+    return result
+
+
+def apply_sentences(cues: list[Cue], groups: list[list[int]], result: dict[int, str]) -> list[Cue]:
+    """Spread each translated sentence over its cues; the cue timing is untouched."""
     new = [Cue(c.start, c.end, c.text) for c in cues]
     for i, g in enumerate(groups):
         for idx, txt in zip(g, distribute(result[i], [cues[x] for x in g])):
             new[idx] = Cue(cues[idx].start, cues[idx].end, txt)
     return new
+
+
+def translate_cues_by_sentence(cues: list[Cue], tr: TextTranslator, cache: TranslationCache, provider: str, src: str, dst: str,
+                               progress: Callable[[float, str], None], cancel: threading.Event) -> list[Cue]:
+    groups, texts = sentence_texts(cues)
+    return apply_sentences(cues, groups, translate_texts(texts, tr, cache, provider, src, dst, progress, cancel))

@@ -26,7 +26,15 @@ export interface Settings {
   openrouter_model: string; gemini_model: string; translate_batch_size: number
   summary_provider: LlmProvider; summary_lang: 'fa' | 'en'; summary_length: SummaryLength; summary_ollama_model: string
   subscription_check_hours: number; lan_access: boolean
+  translation_mode: TranslationMode; translate_sentence_batch: number; translate_glossary: boolean; shorten_long_cues: boolean; max_cps: number; persian_digits: 'keep' | 'persian' | 'latin'
   task_models: Partial<Record<'translate' | 'polish' | 'summary' | 'chapters' | 'lookup', TaskModel>>
+}
+export type TranslationMode = 'auto' | 'google' | 'google+llm-fix' | 'llm' | 'local'
+export interface GlossaryTerm { en: string; fa: string; keep: boolean }
+export interface Glossary { transcript_hash: string; terms: GlossaryTerm[]; edited: boolean }
+export interface TranslationInfo {
+  mode: string; model?: string; sentences?: number; glossary_terms?: number; fallback_sentences?: number[]; shortened_cues?: number
+  input_tokens?: number; output_tokens?: number; cached_tokens?: number; cost_usd?: number | null
 }
 export interface TaskModel { provider: 'google' | 'ollama' | 'openrouter' | 'gemini'; model: string }
 export interface ModelInfo {
