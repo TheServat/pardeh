@@ -139,19 +139,23 @@ def test_summary_provider_failure_becomes_coded_job_failure(denv):
     assert j["status"] == "failed" and j["message"].startswith("llm_unreachable") and j["attempts"] == 1  # no blind retries
 
 
-def test_concurrent_summary_submits_share_one_job(denv):
+def test_concurrent_summary_submits_do_the_work_once(denv):
     vid = make_video(denv)
-    ids: list[int] = []
+    results: list[dict] = []
 
     def go():
-        ids.append(denv.post(f"/api/videos/{vid}/summary", json={}).json()["job"]["id"])
+        results.append(denv.post(f"/api/videos/{vid}/summary", json={}).json())
 
     ts = [threading.Thread(target=go) for _ in range(4)]
     [t.start() for t in ts]
     [t.join() for t in ts]
     wait_jobs(denv)
-    assert len(set(ids)) <= 2  # dedupe key: racing submits join the active job (a late one may find it finished)
-    assert sum(1 for j in denv.get("/api/jobs").json() if j["kind"] == "summarize") <= 2
+    # How many jobs exist depends on timing (a submit that arrives after the job finished may enqueue a job that
+    # finds the cached summary and returns at once). The guarantee is that the work runs once: the unique active
+    # dedupe key joins racing submits, and the handler re-checks the cache before calling the LLM.
+    assert len(results) == 4 and all(r["cached"] or r["job"] for r in results)
+    final_calls = [c for c in denv.llm.calls if c[0].startswith("You write a clear")]
+    assert len(final_calls) == 1 and len(denv.llm.calls) == 2  # one map (one chunk) and one final article
 
 
 # ---- chapters --------------------------------------------------------------------
