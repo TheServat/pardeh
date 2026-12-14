@@ -40,8 +40,10 @@ def make_sprite(video: Path, out: Path, interval: int, rows: int) -> bool:
     """One JPEG with a SPRITE_COLS x rows grid of frames, one every `interval` seconds (keyframes only: fast)."""
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_suffix(".tmp.jpg")
+    # tpad appends up to one row of black frames: ffmpeg 6.x `tile` emits nothing when the stream ends before the
+    # grid is full (7.x pads on its own), so a short or sparse video would never get a sprite there.
     vf = (f"fps=1/{interval},scale={SPRITE_W}:{SPRITE_H}:force_original_aspect_ratio=decrease,"
-          f"pad={SPRITE_W}:{SPRITE_H}:(ow-iw)/2:(oh-ih)/2,tile={SPRITE_COLS}x{rows}")
+          f"pad={SPRITE_W}:{SPRITE_H}:(ow-iw)/2:(oh-ih)/2,tpad=stop={SPRITE_COLS},tile={SPRITE_COLS}x{rows}")
     try:
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-skip_frame", "nokey", "-i", str(video), "-an", "-vf", vf,
                         "-frames:v", "1", "-q:v", "6", str(tmp)], capture_output=True, timeout=900, check=True)

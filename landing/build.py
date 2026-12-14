@@ -33,6 +33,10 @@ ICONS = {
     "github": '<path d="M9 19c-4 1.5-4-2-6-2.5m12 5v-3.5a3 3 0 0 0-.9-2.3c3-.3 6-1.5 6-6.5a5 5 0 0 0-1.4-3.6 4.7 4.7 0 0 0-.1-3.6s-1.1-.3-3.6 1.4a12.3 12.3 0 0 0-6.4 0C6.1 1.7 5 2 5 2a4.7 4.7 0 0 0-.1 3.6A5 5 0 0 0 3.5 9.2c0 5 3 6.2 6 6.5a3 3 0 0 0-.9 2.3V21.5"/>',
     "download": '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
     "globe": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>',
+    "windows": '<path d="M3 5.5l7.5-1v7H3zM12 4.3L21 3v8.5h-9zM3 13h7.5v7L3 18.6zM12 13h9v8.2l-9-1.3z"/>',
+    "laptop": '<rect x="4.5" y="5" width="15" height="10.5" rx="1.8"/><path d="M2.5 19h19"/>',
+    "term": '<rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M7.5 10l3 2.5-3 2.5M13 15h4"/>',
+    "check": '<path d="M5 12.5l4.2 4.2L19 7"/>',
     "chev": '<path d="M6 9l6 6 6-6"/>',
 }
 
@@ -58,24 +62,52 @@ def page(s: dict, a: dict) -> str:
     url = SITE + s["path"]
     nav_ids = ["features", "how", "screens", "download", "faq"]
     nav = "".join(f'<a href="#{i}">{e(t)}</a>' for i, t in zip(nav_ids, s["nav"]))
+    waves = "".join("<i></i>" for _ in range(28))
+    # Original feature illustrations: small inline SVGs, coloured through CSS classes so they follow the palette.
+    svg = lambda body: f'<svg class="vis art" viewBox="0 0 240 96" role="presentation" aria-hidden="true" focusable="false">{body}</svg>'
+    art_translate = svg(
+        '<rect class="a-fill" x="6" y="10" width="92" height="52" rx="14"/><path class="a-fill" d="M24 60l-4 20 22-16z"/>'
+        '<rect class="a-line" x="20" y="26" width="62" height="6" rx="3"/><rect class="a-line" x="20" y="40" width="40" height="6" rx="3"/>'
+        '<path class="a-arrow" d="M108 38h24m-8-8l8 8-8 8"/>'
+        '<rect class="b-fill" x="142" y="26" width="92" height="52" rx="14"/><path class="b-fill" d="M216 76l4 16-22-14z"/>'
+        '<rect class="b-line" x="156" y="42" width="62" height="6" rx="3"/><rect class="b-line" x="178" y="56" width="40" height="6" rx="3"/>')
+    art_chapters = svg(
+        '<rect class="a-soft" x="4" y="38" width="232" height="10" rx="5"/><rect class="a-fill" x="4" y="38" width="118" height="10" rx="5"/>'
+        '<g class="b-fill"><circle cx="40" cy="43" r="7"/><circle cx="92" cy="43" r="7"/><circle cx="150" cy="43" r="7"/><circle cx="206" cy="43" r="7"/></g>'
+        '<g class="a-line"><rect x="28" y="62" width="24" height="5" rx="2.5"/><rect x="80" y="62" width="24" height="5" rx="2.5"/><rect x="138" y="62" width="24" height="5" rx="2.5"/>'
+        '<rect x="194" y="62" width="24" height="5" rx="2.5"/><rect x="28" y="12" width="64" height="5" rx="2.5"/><rect x="28" y="22" width="40" height="5" rx="2.5"/></g>')
+    art_private = svg(
+        '<rect class="a-soft" x="62" y="8" width="116" height="66" rx="10"/><rect class="a-fill" x="70" y="16" width="100" height="50" rx="6"/>'
+        '<path class="a-soft" d="M44 82h152l-6 8H50z"/>'
+        '<rect class="b-fill" x="108" y="36" width="24" height="20" rx="4"/><path class="b-stroke" d="M113 36v-5a7 7 0 0 1 14 0v5"/>'
+        '<path class="a-dash" d="M10 30h40M190 30h40M10 52h40M190 52h40"/>')
+    visuals = {
+        2: art_translate, 4: art_chapters, 5: art_private,
+        0: f'<div class="vis caps" aria-hidden="true"><span dir="rtl" lang="fa">{e(s["subFa"])}</span><span dir="ltr" lang="en">{e(s["subEn"])}</span></div>',
+        1: f'<div class="vis wave" aria-hidden="true">{waves}</div>',
+        3: f'<div class="vis deck" aria-hidden="true"><span class="fc back"></span><span class="fc"><b dir="ltr">{e(s["cardWord"])}</b>'
+           f'<i dir="{s["dir"]}">{e(s["cardMean"])}</i></span></div>',
+    }
     features = "".join(
-        f'<article class="card reveal" data-d="{k * 70}"><span class="ic">{icon(ic)}</span><h3>{e(t)}</h3><p>{e(d)}</p></article>'
+        f'<article class="card c{k}"><div class="card-text"><span class="ic">{icon(ic)}</span><h3>{e(t)}</h3><p>{e(d)}</p></div>{visuals.get(k, "")}</article>'
         for k, (ic, t, d) in enumerate(s["features"]))
     how = "".join(
-        f'<li class="step reveal" data-d="{k * 90}"><span class="num">{k + 1}</span><h3>{e(t)}</h3><p>{e(d)}</p></li>'
+        f'<li class="step"><span class="num">{k + 1}</span><h3>{e(t)}</h3><p>{e(d)}</p></li>'
         for k, (t, d) in enumerate(s["how"]))
     tabs = "".join(
         f'<button type="button" role="tab" id="tab-{n}" aria-controls="shot-{n}" aria-selected="{"true" if k == 1 else "false"}" '
         f'tabindex="{0 if k == 1 else -1}" data-shot="{n}">{e(label)}</button>' for k, (n, label) in enumerate(zip(SHOTS, s["shots"])))
     panes = "".join(
         f'<figure class="pane" role="tabpanel" id="shot-{n}" aria-labelledby="tab-{n}" {"" if k == 1 else "hidden"}>'
-        f'<img src="{a["shot_" + n]}" width="1440" height="900" loading="lazy" decoding="async" alt="{e(label)} · Oly"></figure>'
+        f'<img src="{a["shot_" + n]}" width="1440" height="900" loading="{"eager" if k == 1 else "lazy"}" decoding="async" alt="{e(label)} · Oly"></figure>'
         for k, (n, label) in enumerate(zip(SHOTS, s["shots"])))
-    faq = "".join(f'<details class="qa reveal"><summary>{e(q)}{icon("chev", 18)}</summary><p>{e(ans)}</p></details>' for q, ans in s["faq"])
+    faq = "".join(f'<details class="qa"><summary>{e(q)}{icon("chev", 18)}</summary><p>{e(ans)}</p></details>' for q, ans in s["faq"])
     dl = [("windows", s["dlWindows"]), ("mac-arm", s["dlMacArm"]), ("mac-intel", s["dlMacIntel"]), ("linux", s["dlLinux"])]
+    os_icon = {"windows": "windows", "mac-arm": "laptop", "mac-intel": "laptop", "linux": "term"}
     dl_cards = "".join(
-        f'<a class="os reveal" data-os="{k}" href="{GITHUB}/releases"><span class="os-name">{e(label)}</span>'
-        f'<span class="os-file" data-file>—</span>{icon("download", 20)}</a>' for k, label in dl)
+        f'<a class="os" data-os="{k}" href="{GITHUB}/releases"><span class="os-ic">{icon(os_icon[k], 26)}</span>'
+        f'<span class="os-name">{e(label)}</span><span class="os-file" data-file>&nbsp;</span>'
+        f'<span class="os-go">{icon("download", 18)}</span></a>' for k, label in dl)
     ld = [
         {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Oly", "url": SITE + "/",
          "applicationCategory": "MultimediaApplication", "operatingSystem": "Windows, macOS, Linux",
@@ -88,6 +120,7 @@ def page(s: dict, a: dict) -> str:
     ]
     ld_json = json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")
     other_lang = "en" if fa else "fa"
+    trust = "".join(f"<li>{icon('check', 16)}{e(t)}</li>" for t in s["trust"])
     return f'''<!doctype html>
 <html lang="{s["lang"]}" dir="{s["dir"]}">
 <head>
@@ -99,8 +132,8 @@ def page(s: dict, a: dict) -> str:
 <link rel="alternate" hreflang="fa" href="{SITE}/">
 <link rel="alternate" hreflang="en" href="{SITE}/en/">
 <link rel="alternate" hreflang="x-default" href="{SITE}/">
-<meta name="theme-color" content="#0b0a0f">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#f4f3fa">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -124,69 +157,74 @@ def page(s: dict, a: dict) -> str:
 <a class="skip" href="#main">{e(s["skip"])}</a>
 <header class="top" id="top">
   <a class="brand" href="{s["path"]}" aria-label="Oly"><img src="/favicon.svg" alt="" width="34" height="34"><span dir="ltr">Oly</span></a>
-  <nav class="links" aria-label="Oly">{nav}</nav>
+  <nav class="links" id="nav" aria-label="Oly">{nav}<a class="btn nav-cta" href="#download">{e(s["ctaDownload"])}</a></nav>
   <div class="tools">
-    <a class="ghost-btn" href="{GITHUB}" rel="noopener" aria-label="GitHub">{icon("github", 20)}</a>
-    <a class="ghost-btn lang" href="{s["other"]}" hreflang="{other_lang}" lang="{other_lang}">{icon("globe", 18)}<span>{e(s["otherLabel"])}</span></a>
-    <a class="btn small" href="#download">{e(s["ctaDownload"])}</a>
+    <a class="ghost-btn gh" href="{GITHUB}" rel="noopener" aria-label="GitHub">{icon("github", 20)}</a>
+    <a class="ghost-btn lang" href="{s["other"]}" hreflang="{other_lang}" lang="{other_lang}" aria-label="{e(s["otherLabel"])}">{icon("globe", 18)}<span>{e(s["otherLabel"])}</span></a>
+    <a class="btn small top-cta" href="#download">{e(s["ctaDownload"])}</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="{e(s["menu"])}"><span class="bars" aria-hidden="true"></span></button>
   </div>
 </header>
 
 <main id="main">
   <section class="hero" aria-labelledby="hero-title">
-    <div class="aura" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
+    <canvas class="bg" aria-hidden="true"></canvas>
     <div class="hero-copy">
-      <p class="eyebrow reveal">{e(s["eyebrow"])}</p>
-      <h1 id="hero-title" class="reveal" data-d="80"><span>{e(s["h1a"])}</span> <span class="grad">{e(s["h1b"])}</span></h1>
-      <p class="lead reveal" data-d="160">{e(s["lead"])}</p>
-      <div class="cta reveal" data-d="240">
-        <a class="btn magnetic" href="#download" data-primary-dl>{icon("download", 20)}<span>{e(s["ctaDownload"])}</span><span class="os-hint" data-os-hint></span></a>
+      <h1 id="hero-title"><span>{e(s["h1a"])}</span> <span>{e(s["h1b"])}</span></h1>
+      <p class="lead">{e(s["lead"])}</p>
+      <div class="cta">
+        <a class="btn" href="#download" data-primary-dl>{icon("download", 20)}<span>{e(s["ctaDownload"])}</span><span class="os-hint" data-os-hint></span></a>
         <a class="btn ghost" href="{GITHUB}" rel="noopener">{icon("github", 20)}<span>{e(s["ctaSource"])}</span></a>
       </div>
+      <ul class="trust">{trust}</ul>
     </div>
-    <div class="stage reveal" data-d="200" data-tilt>
-      <div class="device">
+    <div class="stage" data-tilt>
+      <div class="win">
         <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span dir="ltr">oly — watch</span></div>
-        <img src="{a["shot_watch"]}" width="1440" height="900" alt="Oly: {e(s["shots"][1])}" fetchpriority="high" decoding="async">
+        <img src="{a["shot_watch"]}" width="1440" height="900" alt="Oly: {e(s["shots"][1])}" fetchpriority="high">
       </div>
-      <div class="float f1" aria-hidden="true" dir="rtl">{e(s["subFa"])}</div>
-      <div class="float f2" aria-hidden="true" dir="ltr">{e(s["subEn"])}</div>
+      <div class="float f1" aria-hidden="true" dir="rtl" lang="fa">{e(s["subFa"])}</div>
+      <div class="float f2" aria-hidden="true" dir="ltr" lang="en">{e(s["subEn"])}</div>
     </div>
   </section>
 
   <section id="features" class="sec">
-    <header class="sec-head reveal"><h2>{e(s["featuresTitle"])}</h2><p>{e(s["featuresLead"])}</p></header>
-    <div class="grid">{features}</div>
+    <header class="sec-head"><h2>{e(s["featuresTitle"])}</h2><p>{e(s["featuresLead"])}</p></header>
+    <div class="bento reveal">{features}</div>
   </section>
 
-  <section id="how" class="sec">
-    <header class="sec-head reveal"><h2>{e(s["howTitle"])}</h2></header>
-    <ol class="steps">{how}</ol>
+  <section id="how" class="band how">
+    <div class="band-in">
+      <header class="sec-head"><h2>{e(s["howTitle"])}</h2></header>
+      <ol class="steps reveal">{how}</ol>
+    </div>
   </section>
 
   <section id="screens" class="sec">
-    <header class="sec-head reveal"><h2>{e(s["shotsTitle"])}</h2></header>
-    <div class="tabs reveal" role="tablist" aria-label="{e(s["shotsTitle"])}">{tabs}</div>
-    <div class="gallery reveal">{panes}</div>
+    <header class="sec-head"><h2>{e(s["shotsTitle"])}</h2></header>
+    <div class="tabs" role="tablist" aria-label="{e(s["shotsTitle"])}">{tabs}</div>
+    <div class="gallery">{panes}</div>
   </section>
 
   <section id="download" class="sec download">
-    <header class="sec-head reveal"><h2>{e(s["downloadTitle"])}</h2><p>{e(s["downloadLead"])}</p></header>
-    <div class="oses">{dl_cards}</div>
+    <header class="sec-head"><h2>{e(s["downloadTitle"])}</h2><p>{e(s["downloadLead"])}</p></header>
+    <div class="oses reveal">{dl_cards}</div>
     <p class="dl-note" data-dl-note>{e(s["dlSoon"])}</p>
     <p class="dl-all"><a href="{GITHUB}/releases" rel="noopener">{icon("github", 18)} {e(s["dlAll"])}</a></p>
   </section>
 
   <section id="faq" class="sec narrow">
-    <header class="sec-head reveal"><h2>{e(s["faqTitle"])}</h2></header>
+    <header class="sec-head"><h2>{e(s["faqTitle"])}</h2></header>
     {faq}
   </section>
 
   <section class="closing">
-    <img class="reveal" src="/favicon.svg" alt="" width="88" height="88" loading="lazy">
-    <h2 class="reveal">{e(s["closingTitle"])}</h2>
-    <p class="reveal">{e(s["closingLead"])}</p>
-    <a class="btn magnetic reveal" href="#download">{icon("download", 20)}<span>{e(s["ctaDownload"])}</span></a>
+    <div class="closing-in">
+      <img src="/favicon.svg" alt="" width="72" height="72" loading="lazy">
+      <h2>{e(s["closingTitle"])}</h2>
+      <p>{e(s["closingLead"])}</p>
+      <a class="btn" href="#download">{icon("download", 20)}<span>{e(s["ctaDownload"])}</span></a>
+    </div>
   </section>
 </main>
 
@@ -206,10 +244,12 @@ def page(s: dict, a: dict) -> str:
 
 def main() -> None:
     strings = json.loads((ROOT / "src" / "strings.json").read_text("utf-8"))
-    if DIST.exists():
-        shutil.rmtree(DIST)
+    # Empty dist instead of deleting it: a dev server whose working directory is dist keeps the folder locked on Windows.
+    DIST.mkdir(exist_ok=True)
+    for child in DIST.iterdir():
+        shutil.rmtree(child) if child.is_dir() else child.unlink()
     assets = DIST / "assets"
-    assets.mkdir(parents=True)
+    assets.mkdir()
     a: dict[str, str] = {}
     for key, fname in {"font_ar_400": "arabic-400", "font_ar_700": "arabic-700", "font_ar_800": "arabic-800",
                        "font_la_400": "latin-400", "font_la_700": "latin-700", "font_la_800": "latin-800"}.items():

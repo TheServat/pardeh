@@ -4,7 +4,9 @@ A static, bilingual landing page (Persian at `/`, English at `/en/`) that runs u
 No external requests: fonts, images and scripts are served from the site, under a strict Content-Security-Policy.
 
 * `src/strings.json` holds every text (fa and en); `src/site.css` and `src/site.js` the look and the small enhancements
-  (scroll reveal, 3D tilt, screenshot tabs, OS-aware download cards that read the latest GitHub release).
+  (hero canvas background, mobile menu, scroll reveal, light 3D tilt, screenshot tabs, OS-aware download cards that read the latest GitHub release).
+  Design: light paper page with deep-indigo stages for the dark product shots, amber for calls to action. The hero window is a
+  single element with one transform (no preserve-3d, no clipping of a rotated layer, no opacity reveal) so the screenshot cannot vanish.
 * `python landing/build.py` builds `landing/dist` (hashed assets, robots.txt, sitemap.xml with hreflang, llms.txt, 404).
 * Screenshots come from `brand/screenshots/`, the icon and cover from `brand/`.
 

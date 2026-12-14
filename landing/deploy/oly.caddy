@@ -1,6 +1,15 @@
 
 # Oly (oly.ir): its own container `oly-web` (compose project oly-landing in /opt/oly/landing). Nothing above is changed.
 oly.ir, http://oly.ir {
+	# HTTPS only. Plain-http visitors get a permanent redirect. The visitor's scheme is read from Cloudflare's
+	# Cf-Visitor header, so a Cloudflare "Flexible" origin connection (http to this server for an https visitor)
+	# never loops; a direct http request without the header is redirected too.
+	@insecure {
+		protocol http
+		not header_regexp Cf-Visitor "https"
+	}
+	redir @insecure https://oly.ir{uri} 308
+
 	header {
 		Strict-Transport-Security "max-age=31536000"
 		-Server

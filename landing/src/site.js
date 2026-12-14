@@ -4,63 +4,107 @@ root.classList.add('js')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches
 
-// Staggered reveal on scroll (delays come from data-d, set through the CSSOM so the CSP needs no inline styles).
+// Scroll reveal for blocks below the fold only. The hero is never hidden, so the product shot is visible whatever happens here.
 const io = 'IntersectionObserver' in window
   ? new IntersectionObserver((entries) => {
     for (const en of entries) if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target) }
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 })
+  }, { rootMargin: '0px 0px -6% 0px', threshold: 0.05 })
   : null
-for (const el of document.querySelectorAll('.reveal')) {
-  if (el.dataset.d) el.style.setProperty('--d', `${Number(el.dataset.d) || 0}ms`)
-  if (io && !reduced) io.observe(el); else el.classList.add('in')
-}
+for (const el of document.querySelectorAll('.reveal')) if (io && !reduced) io.observe(el); else el.classList.add('in')
+// Failsafe: whatever the observer did, nothing stays hidden after a few seconds.
+setTimeout(() => { for (const el of document.querySelectorAll('.reveal:not(.in)')) el.classList.add('in') }, 4000)
 
-// Header: solid once the page scrolls, hidden while scrolling down, back on the way up.
+// Header turns solid once the page scrolls.
 const top = document.getElementById('top')
-let lastY = scrollY
 let ticking = false
 addEventListener('scroll', () => {
   if (ticking) return
   ticking = true
-  requestAnimationFrame(() => {
-    const y = scrollY
-    top.classList.toggle('solid', y > 10)
-    top.classList.toggle('hide', y > 400 && y > lastY + 4)
-    if (y < lastY - 4 || y < 400) top.classList.remove('hide')
-    lastY = y
-    ticking = false
-  })
+  requestAnimationFrame(() => { top.classList.toggle('solid', scrollY > 10); ticking = false })
 }, { passive: true })
 
-// 3D tilt of the hero device and magnetic buttons, for a mouse only.
-if (finePointer && !reduced) {
-  const stage = document.querySelector('[data-tilt]')
-  const device = stage?.querySelector('.device')
+// Hero background: drifting soft light and waveform lines on a canvas. Capped at 1.5x pixel ratio and 30 fps, paused while the hero is off
+// screen or the tab is hidden, drawn once (static) with reduced motion. The CSS gradient underneath is the no-JS fallback.
+const cvs = document.querySelector('canvas.bg')
+const g = cvs?.getContext('2d')
+if (cvs && g) {
+  const hero = cvs.parentElement
+  let w = 0, h = 0, dpr = 1, raf = 0, last = 0, visible = true
+  const blobs = [[0.12, 0.15, 0.5, '122,109,240', 0.2, 0.00011, 0], [0.9, 0.85, 0.42, '245,154,78', 0.2, 0.00009, 2], [0.55, 0.05, 0.36, '170,160,245', 0.26, 0.00013, 4]]
+  const size = () => {
+    dpr = Math.min(devicePixelRatio || 1, 1.5)
+    w = hero.clientWidth; h = hero.clientHeight
+    cvs.width = Math.round(w * dpr); cvs.height = Math.round(h * dpr)
+    g.setTransform(dpr, 0, 0, dpr, 0, 0)
+  }
+  const draw = (t) => {
+    g.clearRect(0, 0, w, h)
+    for (const [bx, by, br, rgb, a, sp, ph] of blobs) {
+      const x = (bx + Math.sin(t * sp + ph) * 0.08) * w, y = (by + Math.cos(t * sp * 1.3 + ph) * 0.1) * h, r = br * Math.max(w, h) * 0.6
+      const grad = g.createRadialGradient(x, y, 0, x, y, r)
+      grad.addColorStop(0, `rgba(${rgb},${a})`); grad.addColorStop(1, `rgba(${rgb},0)`)
+      g.fillStyle = grad; g.fillRect(0, 0, w, h)
+    }
+    g.lineWidth = 1.5
+    for (let k = 0; k < 5; k++) {
+      g.beginPath()
+      g.strokeStyle = `rgba(79,70,216,${0.1 - k * 0.012})`
+      const base = h * (0.62 + k * 0.07), amp = 14 + k * 5
+      for (let x = 0; x <= w; x += 12) {
+        const y = base + Math.sin(x * 0.006 + t * 0.0006 * (1 + k * 0.25) + k) * amp + Math.sin(x * 0.017 - t * 0.0009 + k * 2) * amp * 0.35
+        x ? g.lineTo(x, y) : g.moveTo(x, y)
+      }
+      g.stroke()
+    }
+  }
+  const loop = (t) => {
+    raf = 0
+    if (!visible || document.hidden) return
+    if (t - last > 33) { last = t; draw(t) }
+    raf = requestAnimationFrame(loop)
+  }
+  const start = () => { if (!raf && visible && !document.hidden && !reduced) raf = requestAnimationFrame(loop) }
+  size(); draw(2000)
+  new ResizeObserver(() => { size(); draw(performance.now()) }).observe(hero)
+  if (!reduced) {
+    new IntersectionObserver((en) => { visible = en[0].isIntersecting; start() }).observe(hero)
+    document.addEventListener('visibilitychange', start)
+    start()
+  }
+}
+
+// Mobile menu: accessible disclosure (button state, Escape returns focus, closes on link, outside click or desktop width).
+const menuBtn = document.querySelector('.menu-btn')
+const nav = document.getElementById('nav')
+function setMenu(open, focus) {
+  menuBtn.setAttribute('aria-expanded', String(open))
+  nav.classList.toggle('open', open)
+  top.classList.toggle('menu-open', open)
+  if (!open && focus) menuBtn.focus()
+}
+if (menuBtn && nav) {
+  menuBtn.addEventListener('click', () => setMenu(menuBtn.getAttribute('aria-expanded') !== 'true', false))
+  nav.addEventListener('click', (ev) => { if (ev.target.closest('a')) setMenu(false, false) })
+  addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && nav.classList.contains('open')) setMenu(false, true) })
+  document.addEventListener('click', (ev) => { if (nav.classList.contains('open') && !ev.target.closest('#top')) setMenu(false, false) })
+  matchMedia('(min-width: 1041px)').addEventListener('change', (m) => { if (m.matches) setMenu(false, false) })
+}
+
+// Hero window: drop the 3D tilt (plain flat frame) if the screenshot cannot be decoded, and follow the mouse otherwise.
+const stage = document.querySelector('[data-tilt]')
+const win = stage?.querySelector('.win')
+const shot = win?.querySelector('img')
+if (stage && shot) shot.decode().catch(() => stage.classList.add('flat'))
+if (stage && win && finePointer && !reduced) {
   const rtl = root.dir === 'rtl'
-  if (stage && device) {
-    stage.addEventListener('pointermove', (ev) => {
-      const r = stage.getBoundingClientRect()
-      const x = (ev.clientX - r.left) / r.width - 0.5
-      const y = (ev.clientY - r.top) / r.height - 0.5
-      device.style.setProperty('--ry', `${(rtl ? 10 : -10) + x * 14}deg`)
-      device.style.setProperty('--rx', `${6 - y * 10}deg`)
-    })
-    stage.addEventListener('pointerleave', () => { device.style.removeProperty('--ry'); device.style.removeProperty('--rx') })
-  }
-  for (const b of document.querySelectorAll('.magnetic')) {
-    b.addEventListener('pointermove', (ev) => {
-      const r = b.getBoundingClientRect()
-      b.style.transform = `translate(${(ev.clientX - r.left - r.width / 2) * 0.18}px, ${(ev.clientY - r.top - r.height / 2) * 0.28}px)`
-    })
-    b.addEventListener('pointerleave', () => { b.style.transform = '' })
-  }
-  for (const c of document.querySelectorAll('.card')) {
-    c.addEventListener('pointermove', (ev) => {
-      const r = c.getBoundingClientRect()
-      c.style.setProperty('--mx', `${ev.clientX - r.left}px`)
-      c.style.setProperty('--my', `${ev.clientY - r.top}px`)
-    })
-  }
+  stage.addEventListener('pointermove', (ev) => {
+    const r = stage.getBoundingClientRect()
+    const x = (ev.clientX - r.left) / r.width - 0.5
+    const y = (ev.clientY - r.top) / r.height - 0.5
+    win.style.setProperty('--ry', `${(rtl ? 9 : -9) + x * 10}deg`)
+    win.style.setProperty('--rx', `${5 - y * 8}deg`)
+  })
+  stage.addEventListener('pointerleave', () => { win.style.removeProperty('--ry'); win.style.removeProperty('--rx') })
 }
 
 // Screenshot tabs (WAI-ARIA tabs: click, arrows, Home/End).
