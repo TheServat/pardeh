@@ -50,6 +50,7 @@ class Probe:
     auto_subs: list[str] = field(default_factory=list)
     est_bytes: int = 0
     chapters: list[tuple[float, str]] = field(default_factory=list)  # (start seconds, title) when YouTube has them
+    channel: str = ""  # channel (else uploader) name from the yt-dlp info, used for the statistics page
 
 
 @dataclass
@@ -140,6 +141,7 @@ class YtDlpDownloader(Downloader):
                      manual_subs=sorted((info.get("subtitles") or {}).keys()),
                      auto_subs=sorted((info.get("automatic_captions") or {}).keys()),
                      est_bytes=int(sum(sizes)) or int(dur * 400_000),
+                     channel=str(info.get("channel") or info.get("uploader") or "").strip()[:120],
                      chapters=[(float(c["start_time"]), str(c.get("title") or "").strip()) for c in info.get("chapters") or []
                                if c.get("start_time") is not None and str(c.get("title") or "").strip()])
 

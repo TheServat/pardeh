@@ -25,6 +25,9 @@ export const learningFa: Record<string, string> = {
   ln_upNextIn: 'ویدیوی بعدی تا', ln_seconds: 'ثانیه دیگر', ln_playNow: 'پخش همین حالا', ln_cancelAutoplay: 'لغو پخش خودکار (Esc)',
   ln_filterAll: 'همه', ln_filterUnwatched: 'دیده‌نشده', ln_filterProgress: 'نیمه‌تمام', ln_filterWatched: 'دیده‌شده', ln_filterShort: 'کمتر از ۲۰ دقیقه',
   ln_filterFa: 'دارای زیرنویس فارسی', ln_filterComp: 'درک حداقل', ln_filterAny: 'هر مقدار', ln_filterStatus: 'وضعیت تماشا', ln_clearFilters: 'پاک‌کردن فیلترها',
+  st_title: 'آمار', st_watch30: 'زمان تماشا در ۳۰ روز', st_saved: 'واژهٔ ذخیره‌شده', st_reviewed: 'مرور', st_last30: 'در ۳۰ روز', st_streak: 'روز پیاپی مرور',
+  st_known: 'واژهٔ بلد', st_perDay: 'زمان تماشا در هر روز (۳۰ روز اخیر)', st_sources: 'منبع‌های پرتماشا', st_noSources: 'هنوز ویدیویی نیست.', st_source: 'منبع', st_videos: 'ویدیو',
+  st_time: 'زمان تماشا', st_min: 'دقیقه', st_h: 'ساعت', st_minutes: 'دقیقه', st_day: 'روز',
 }
 export const learningEn: Record<string, string> = {
  menu_more: 'More options', menu_confirm: 'Sure? Press again', menu_open: 'Open', menu_addToPlaylist: 'Add to playlist',
@@ -52,4 +55,7 @@ export const learningEn: Record<string, string> = {
   ln_upNextIn: 'Next video in', ln_seconds: 's', ln_playNow: 'Play now', ln_cancelAutoplay: 'Cancel autoplay (Esc)',
   ln_filterAll: 'All', ln_filterUnwatched: 'Unwatched', ln_filterProgress: 'In progress', ln_filterWatched: 'Watched', ln_filterShort: 'Under 20 min',
   ln_filterFa: 'Has Persian subtitles', ln_filterComp: 'Comprehension at least', ln_filterAny: 'Any', ln_filterStatus: 'Watch status', ln_clearFilters: 'Clear filters',
+  st_title: 'Stats', st_watch30: 'Watch time, last 30 days', st_saved: 'words saved', st_reviewed: 'reviews', st_last30: 'in 30 days', st_streak: 'day review streak',
+  st_known: 'known words', st_perDay: 'Watch time per day (last 30 days)', st_sources: 'Top sources', st_noSources: 'No videos yet.', st_source: 'Source', st_videos: 'Videos',
+  st_time: 'Watch time', st_min: 'min', st_h: 'h', st_minutes: 'Minutes', st_day: 'Day',
 }

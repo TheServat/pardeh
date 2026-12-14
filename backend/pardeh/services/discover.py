@@ -28,7 +28,10 @@ class DiscoverServices:
         self.subs = SubscriptionService(db, settings, queue, pipes, dl, cookies)
         self.lan = LanAccess(cfg, settings)
         self.models = ModelCatalog(cfg, settings)
-        pipes.on_probe = lambda vid, probe: self.chapters.save_youtube(vid, probe.chapters)
+        def on_probe(vid: int, probe) -> None:  # channel first: chapters are optional and may raise
+            lib.set_channel(vid, getattr(probe, "channel", ""))
+            self.chapters.save_youtube(vid, probe.chapters)
+        pipes.on_probe = on_probe
 
     def use_llm_factory(self, factory) -> None:
         """Swap the LLM factory (tests inject fakes)."""

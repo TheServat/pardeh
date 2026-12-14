@@ -13,6 +13,7 @@ from .search import delete_cues, replace_cues
 from .settings import SettingsStore
 
 VIDEO_EXTS = {".mp4", ".mkv", ".webm", ".mov", ".avi", ".m4v"}
+MAX_WATCH_STEP = 30.0  # larger forward jumps are seeks, not watching
 WATCHED_FRACTION = 0.9  # a video counts as watched from 90% of its duration
 LANGS = {"fa", "en", "fa-yt"}  # fa-yt: YouTube machine translation, kept apart from our own `fa`
 
@@ -152,11 +153,30 @@ class Library:
         """Save the resume position. Crossing 90% of the duration marks the video watched once; a manual
         "unwatched" therefore stays until playback crosses the line again (one atomic UPDATE, no read first)."""
         with self.db.tx() as conn:
+            self._count_watch_time(conn, video_id, position)
             conn.execute(
                 "UPDATE videos SET watched_at=CASE WHEN watched_at IS NULL AND duration>0 AND ?1>=duration*?2 AND position<duration*?2 "
                 "THEN CAST(strftime('%s','now') AS INTEGER) ELSE watched_at END, "
                 "position=?1, position_at=CAST(strftime('%s','now') AS INTEGER) WHERE id=?3",
                 (max(0.0, position), WATCHED_FRACTION, video_id))
+
+    def set_channel(self, video_id: int, channel: str) -> None:
+        if channel.strip():
+            with self.db.tx() as conn:
+                conn.execute("UPDATE videos SET channel=? WHERE id=?", (channel.strip()[:120], video_id))
+
+    @staticmethod
+    def _count_watch_time(conn: sqlite3.Connection, video_id: int, position: float) -> None:
+        """Add the forward progress since the last saved position to today's total. Seeks (more than
+        MAX_WATCH_STEP seconds), backwards moves and repeated or reordered saves add nothing, so a retried
+        request cannot inflate the numbers. Runs in the position transaction: one write per save."""
+        row = conn.execute("SELECT position FROM videos WHERE id=?", (video_id,)).fetchone()
+        if row is None:
+            return
+        delta = position - row["position"]
+        if 0 < delta <= MAX_WATCH_STEP:
+            conn.execute("INSERT INTO watch_days(day,video_id,seconds) VALUES(date('now','localtime'),?,?) "
+                         "ON CONFLICT(day,video_id) DO UPDATE SET seconds=seconds+excluded.seconds", (video_id, delta))
 
     def set_watched(self, video_id: int, watched: bool) -> None:
         """Manual mark. An absolute value, so a retried or doubled request changes nothing more."""

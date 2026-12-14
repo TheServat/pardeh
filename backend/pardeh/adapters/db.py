@@ -215,10 +215,16 @@ def _m5_progress(c: sqlite3.Connection) -> None:
         c.execute("ALTER TABLE videos ADD COLUMN watched_at INTEGER")  # epoch seconds, NULL = not watched
 
 
+def _m6_channel(c: sqlite3.Connection) -> None:
+    """Channel (else uploader) name per video, filled from the yt-dlp info at download time."""
+    if "channel" not in {r["name"] for r in c.execute("PRAGMA table_info(videos)")}:
+        c.execute("ALTER TABLE videos ADD COLUMN channel TEXT")
+
+
 # Forward-only, idempotent migrations. Never drop or recreate user tables.
 MIGRATIONS = [(1, _m1), (2, _m2_provider_column), (3, _m3_discover),
               (4, _m4_learning),
-              (5, _m5_progress)]
+              (5, _m5_progress), (6, _m6_channel)]
 LATEST = MIGRATIONS[-1][0]
 
 

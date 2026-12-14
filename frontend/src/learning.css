@@ -100,3 +100,16 @@
 .filters .seg button { background: none; border: 0; color: inherit; padding: .3rem .7rem; cursor: pointer; font: inherit; }
 .filters .seg button[aria-pressed='true'] { background: var(--accent, #6d5efc); color: #fff; }
 .filters label.opt { display: inline-flex; gap: .3rem; align-items: center; font-size: .9rem; }
+
+/* ---- statistics page ------------------------------------------------------------------- */
+.stats { display: grid; gap: 1rem; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .7rem; }
+.tile { background: var(--stage); border: 1px solid var(--line); border-radius: 14px; padding: .8rem 1rem; display: grid; gap: .2rem; }
+.tile strong { font-size: 1.5rem; }
+.chart { margin: 0; display: grid; gap: .3rem; }
+.chart svg { width: 100%; height: 180px; display: block; }
+.chart .bar { fill: var(--amber); } .chart .bar:hover { fill: var(--amber-d); }
+.chart .axis { stroke: var(--line); stroke-width: 1; }
+.chart figcaption { display: flex; justify-content: space-between; }
+.sources { width: 100%; border-collapse: collapse; } .sources th, .sources td { text-align: start; padding: .35rem .5rem; border-block-end: 1px solid var(--line); font-weight: 400; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

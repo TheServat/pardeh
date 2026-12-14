@@ -46,7 +46,7 @@ class FakeDownloader(Downloader):
                          entries=[Entry(f"vid{i:08d}", f"Video {i}", f"https://www.youtube.com/watch?v=vid{i:08d}") for i in (1, 2, 3)])
         vid = url.split("v=")[-1][:11]
         return Probe("video", vid, f"Title {vid}", url, 2.0, manual_subs=[l for l, (k, _) in self.subs.items() if k == "manual"],
-                     auto_subs=[l for l, (k, _) in self.subs.items() if k == "auto"], est_bytes=1000)
+                     auto_subs=[l for l, (k, _) in self.subs.items() if k == "auto"], est_bytes=1000, channel="Test Channel")
 
     def download(self, url, dest, max_height, progress, cancel):
         if self.fail_download:

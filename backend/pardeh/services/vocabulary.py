@@ -128,6 +128,7 @@ class Vocabulary:
                 nxt = review(CardState(row["ease"], row["interval_days"], row["reps"], row["due_at"]), quality, int(self._clock()))
                 c.execute("UPDATE vocabulary SET ease=?, interval_days=?, reps=?, due_at=? WHERE id=?",
                           (nxt.ease, nxt.interval_days, nxt.reps, nxt.due_at, word_id))
+                c.execute("INSERT INTO review_log(at,word_id,quality) VALUES(?,?,?)", (int(self._clock()), word_id, quality))  # same transaction, only applied answers
             row = c.execute(self._SELECT + " WHERE w.id=?", (word_id,)).fetchone()
         return {"applied": applied, "card": dict(row)}
 

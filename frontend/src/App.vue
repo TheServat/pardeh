@@ -37,6 +37,7 @@ const toggleLang = () => setLocale(locale.value === 'fa' ? 'en' : 'fa')
         <router-link to="/search"><Icon name="search" :size="17" />{{ t('searchPage') }}</router-link>
         <router-link to="/subscriptions"><Icon name="subscriptions" :size="17" />{{ t('subscriptions') }}</router-link>
         <router-link to="/vocabulary"><Icon name="vocabulary" :size="17" />{{ t('ln_vocabulary') }}</router-link>
+        <router-link to="/stats"><Icon name="stats" :size="17" />{{ t('st_title') }}</router-link>
         <router-link to="/settings"><Icon name="settings" :size="17" />{{ t('settings') }}</router-link>
       </nav>
       <Button variant="ghost" size="sm" icon="command" :title="t('ln_palette')" data-testid="palette-btn" @click="showPalette = true">Ctrl K</Button>

@@ -5,6 +5,12 @@ export interface Video {
   subtitles: SubInfo[]; has_thumb: boolean; playable: boolean
   watched_at?: number | null; position_at?: number
 }
+export interface Stats {
+  watch_days: { day: string; seconds: number }[]; watch_total_seconds: number
+  words: { saved_total: number; saved_recent: number; known: number }
+  reviews: { total: number; recent: number; streak_days: number }
+  top_sources: { name: string; kind: 'channel' | 'host' | 'local'; videos: number; seconds: number }[]
+}
 export interface Playlist { id: number; name: string; source_url: string | null; count: number }
 export interface PlaylistDetail extends Omit<Playlist, 'count'> { videos: Video[] }
 export interface Job {

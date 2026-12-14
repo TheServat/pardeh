@@ -63,6 +63,7 @@ export const ICONS = {
   video: '<rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/>',
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   headphones: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3.5" y="14" width="4" height="6" rx="1.5"/><rect x="16.5" y="14" width="4" height="6" rx="1.5"/>',
+  stats: '<path d="M5 20V11M10 20V5M15 20v-7M20 20V9"/>',
   flag: '<path d="M6 20V5M6 5h11l-2 3.5 2 3.5H6"/>',
 } as const
 

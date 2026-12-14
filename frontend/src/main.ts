@@ -14,6 +14,7 @@ import './learning.css'
 import './buttons.css'
 import PlaylistsView from './views/PlaylistsView.vue'
 import SearchView from './views/SearchView.vue'
+import StatsView from './views/StatsView.vue'
 import SubscriptionsView from './views/SubscriptionsView.vue'
 import { consumeLanToken } from './lib/lan'
 import { registerServiceWorker } from './lib/pwa'
@@ -29,6 +30,7 @@ const router = createRouter({
     { path: '/search', component: SearchView },
     { path: '/subscriptions', component: SubscriptionsView },
     { path: '/vocabulary', component: VocabularyView },
+    { path: '/stats', component: StatsView },
     { path: '/settings', component: SettingsView },
   ],
 })

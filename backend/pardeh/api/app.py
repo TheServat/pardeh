@@ -28,7 +28,7 @@ from ..config import AppConfig, load_config
 from ..domain.errors import Invalid, NeedsCookies, NotFound, PardehError
 from ..domain.subtitles import Cue
 from .learning import learning_router
-from . import discover as discover_api, lan as lan_api
+from . import discover as discover_api, lan as lan_api, stats as stats_api
 from ..services.discover import DiscoverServices
 from ..services.lan import COOKIE as LAN_COOKIE
 from ..services.cookies import MAX_BYTES, CookieStore, TooManyAttempts
@@ -36,6 +36,7 @@ from ..services.jobs import EventBus, JobQueue
 from ..services.library import LANGS, VIDEO_EXTS, Library
 from ..services.pipelines import Pipelines
 from ..services.rescan import rescan
+from ..services.stats import Stats
 from ..services.settings import SECRET_KEYS, SettingsStore
 
 ALLOWED_HOSTS = {"localhost", "127.0.0.1", "::1", "testserver"}
@@ -481,6 +482,7 @@ def create_app(cfg: AppConfig | None = None, downloader: Downloader | None = Non
 
     app.include_router(discover_api.build_router(svc.discover))  # summaries, chapters, search, subscriptions, models
     app.include_router(lan_api.build_router(svc.discover.lan))  # LAN access token and QR
+    app.include_router(stats_api.build_router(Stats(svc.db)))  # statistics page
     app.include_router(learning_router(svc))  # language learning, bookmarks, sprites (api/learning.py)
     app.include_router(api)
 
