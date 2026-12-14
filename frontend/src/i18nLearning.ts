@@ -28,6 +28,7 @@ export const learningFa: Record<string, string> = {
   st_title: 'آمار', st_watch30: 'زمان تماشا در ۳۰ روز', st_saved: 'واژهٔ ذخیره‌شده', st_reviewed: 'مرور', st_last30: 'در ۳۰ روز', st_streak: 'روز پیاپی مرور',
   st_known: 'واژهٔ بلد', st_perDay: 'زمان تماشا در هر روز (۳۰ روز اخیر)', st_sources: 'منبع‌های پرتماشا', st_noSources: 'هنوز ویدیویی نیست.', st_source: 'منبع', st_videos: 'ویدیو',
   st_time: 'زمان تماشا', st_min: 'دقیقه', st_h: 'ساعت', st_minutes: 'دقیقه', st_day: 'روز',
+ ln_exportSubs: 'دانلود زیرنویس', ln_exportMkv: 'خروجی MKV با زیرنویس', ln_applyOffset: 'اعمال هم‌زمانی زیرنویس در فایل دانلودی',
 }
 export const learningEn: Record<string, string> = {
  menu_more: 'More options', menu_confirm: 'Sure? Press again', menu_open: 'Open', menu_addToPlaylist: 'Add to playlist',
@@ -58,4 +59,5 @@ export const learningEn: Record<string, string> = {
   st_title: 'Stats', st_watch30: 'Watch time, last 30 days', st_saved: 'words saved', st_reviewed: 'reviews', st_last30: 'in 30 days', st_streak: 'day review streak',
   st_known: 'known words', st_perDay: 'Watch time per day (last 30 days)', st_sources: 'Top sources', st_noSources: 'No videos yet.', st_source: 'Source', st_videos: 'Videos',
   st_time: 'Watch time', st_min: 'min', st_h: 'h', st_minutes: 'Minutes', st_day: 'Day',
+ ln_exportSubs: 'Download subtitles', ln_exportMkv: 'Export MKV with subtitles', ln_applyOffset: 'Apply the sync offset to downloaded files',
 }

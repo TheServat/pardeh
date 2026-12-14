@@ -8,7 +8,7 @@ import type { Playlist, Video } from '../types'
 import Menu from './Menu.vue'
 
 const props = defineProps<{ video: Video; onWatchPage?: boolean }>()
-const emit = defineEmits<{ deleted: [] }>()
+const emit = defineEmits<{ deleted: []; export: [id: string] }>()
 const router = useRouter()
 const playlists = ref<Playlist[]>([])
 let seq = 0
@@ -19,6 +19,7 @@ async function refreshLists(): Promise<void> {  // fresh on every open; an older
 }
 const items = computed(() => videoMenuItems(props.video, playlists.value, { onWatchPage: props.onWatchPage }))
 async function select(id: string): Promise<void> {
+  if (id === 'mkv' || id.startsWith('sub:')) { emit('export', id); return }  // handled by the watch page (progress lives there)
   if (await runVideoAction(id, props.video, router) === 'deleted') emit('deleted')
 }
 onBeforeUnmount(() => { seq++ })

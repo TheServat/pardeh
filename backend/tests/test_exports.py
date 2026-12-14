@@ -37,7 +37,7 @@ def test_ffmpeg_runner_times_out_cancels_and_reports_errors(sample_mp4, tmp_path
     with pytest.raises(Cancelled):
         run_ffmpeg(["-f", "lavfi", "-i", "sine=duration=60", str(tmp_path / "long.wav")], 60, ev)
     with pytest.raises(MediaError, match="timed out"):
-        run_ffmpeg(["-f", "lavfi", "-i", "sine=duration=600", str(tmp_path / "long2.wav")], 0.0)
+        run_ffmpeg(["-re", "-f", "lavfi", "-i", "sine=duration=600", str(tmp_path / "long2.wav")], 0.0)  # -re: real time, never finishes first
 
 
 def _words(env, vid):  # noqa: F811
@@ -112,3 +112,90 @@ def test_mp3_export_is_cached_and_downloadable_repeatedly(env, vid):  # noqa: F8
         assert r.status_code == 200 and "Local.mp3" in r.headers["content-disposition"]
     assert not list(mp3.parent.glob("*.part.mp3"))
     assert env.post("/api/videos/999/export/mp3").status_code == 404
+
+
+# ---- subtitle download and MKV export -------------------------------------------------
+import io  # noqa: E402
+import json  # noqa: E402
+import subprocess  # noqa: E402
+
+from pardeh.domain.subtitles import shift_cues  # noqa: E402
+
+
+def test_shift_cues_clamps_and_drops_cues_before_the_start():
+    cues = [Cue(0, 1, "a"), Cue(2, 3, "b")]
+    assert shift_cues(cues, 0) == cues
+    assert shift_cues(cues, -1.5) == [Cue(0.5, 1.5, "b")]                       # "a" ended before the start: dropped
+    assert shift_cues([Cue(0.5, 2, "c")], -1) == [Cue(0, 1, "c")]               # clamped at zero
+    assert shift_cues(cues, 0.5) == [Cue(0.5, 1.5, "a"), Cue(2.5, 3.5, "b")]
+
+
+def test_subtitle_link_downloads_srt_and_vtt_once_with_optional_offset(env, vid):  # noqa: F811
+    env.put(f"/api/videos/{vid}/offsets/en", json={"offset": 1.5})
+    url = env.get("/api/exports/link", params={"kind": "srt", "video_id": vid, "lang": "en"}).json()["url"]
+    r = env.get(url)
+    assert r.status_code == 200 and "attachment" in r.headers["content-disposition"] and ".en.srt" in r.headers["content-disposition"]
+    assert "00:00:00,000 --> 00:00:01,000" in r.content.decode("utf-8-sig")        # offset not applied by default
+    assert env.get(url).status_code == 404                                           # one-time
+    url = env.get("/api/exports/link", params={"kind": "vtt", "video_id": vid, "lang": "en", "offset": "true"}).json()["url"]
+    text = env.get(url).content.decode("utf-8")
+    assert text.startswith("WEBVTT") and "00:00:01.500 --> 00:00:02.500" in text      # synced
+    assert not list((env.svc.settings.storage_root() / "exports").iterdir())           # files removed after download
+    for bad in ({"kind": "srt", "video_id": vid, "lang": "xx"}, {"kind": "srt", "lang": "en"}):
+        assert env.get("/api/exports/link", params=bad).status_code == 422
+    assert env.get("/api/exports/link", params={"kind": "srt", "video_id": vid, "lang": "fa"}).status_code == 404  # no such track
+    assert env.get("/api/exports/link", params={"kind": "srt", "video_id": 999, "lang": "en"}).status_code == 404
+
+
+def _streams(path):
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-of", "json", str(path)], capture_output=True, check=True).stdout
+    return json.loads(out)["streams"]
+
+
+def test_mkv_export_copies_streams_and_embeds_tagged_subtitles(env, vid, tmp_path):  # noqa: F811
+    env.svc.lib.save_subtitle(vid, "fa", "translated", [Cue(0, 1, "سلام")])
+    assert env.post(f"/api/videos/{vid}/export/mkv").status_code == 202
+    env.post(f"/api/videos/{vid}/export/mkv")  # double click: same dedupe key
+    jobs = wait_jobs(env)
+    assert [j["status"] for j in jobs] == ["done"] and jobs[0]["lane"] == "media"
+    root = env.svc.settings.storage_root() / "exports"
+    assert [p.name for p in root.iterdir()] == [f"mkv-{vid}.mkv"]   # no .part file or work folder left
+    url = env.get("/api/exports/link", params={"kind": "mkv", "video_id": vid}).json()["url"]
+    out = tmp_path / "out.mkv"
+    out.write_bytes(env.get(url).content)
+    st = _streams(out)
+    assert [s["codec_type"] for s in st].count("video") == 1 and [s["codec_type"] for s in st].count("subtitle") == 2
+    assert st[0]["codec_name"] == "mpeg4" or st[0]["codec_name"] == "h264"
+    subs = [s for s in st if s["codec_type"] == "subtitle"]
+    assert [(s["tags"]["language"], s["tags"]["title"]) for s in subs] == [("fas", "فارسی"), ("eng", "English")]
+    assert env.get(url).status_code == 404 and not list(root.iterdir())
+
+
+def test_mkv_export_needs_subtitles_and_a_ready_video(env, sample_mp4):
+    v = env.post("/api/videos/import", json={"path": str(sample_mp4), "title": "No subs"}).json()["id"]
+    assert env.post(f"/api/videos/{v}/export/mkv").status_code == 422
+    assert env.post("/api/videos/9999/export/mkv").status_code == 404
+
+
+def test_mkv_cancel_leaves_no_files(env, vid, monkeypatch):  # noqa: F811
+    from pardeh.services import mkv_export
+
+    def slow(args, timeout, cancel=None, duration=0.0, progress=None):
+        for _ in range(100):
+            if cancel.is_set():
+                raise Cancelled()
+            time.sleep(0.05)
+    monkeypatch.setattr(mkv_export, "run_ffmpeg", slow)
+    job = env.post(f"/api/videos/{vid}/export/mkv").json()
+    time.sleep(0.4)
+    env.post(f"/api/jobs/{job['id']}/cancel")
+    assert wait_jobs(env)[0]["status"] == "cancelled"
+    assert not list((env.svc.settings.storage_root() / "exports").iterdir())
+
+
+def test_path_guard_rejects_targets_outside_the_storage_root(env, tmp_path):
+    from pardeh.domain.errors import Invalid
+    with pytest.raises(Invalid):
+        env.svc.settings.storage_root()  # exists
+        from pardeh.services.export_files import ExportFiles
+        ExportFiles(env.svc.settings.storage_root).inside(tmp_path / "elsewhere.mkv")

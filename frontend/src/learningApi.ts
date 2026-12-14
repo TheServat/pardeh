@@ -40,6 +40,8 @@ export const learningApi = {
   exportAnki: () => req<unknown>('POST', '/exports/anki'),
   exportMp3: (id: number) => req<unknown>('POST', `/videos/${id}/export/mp3`),
   exportMkv: (id: number) => req<unknown>('POST', `/videos/${id}/export/mkv`),
+  subtitleLink: async (id: number, lang: string, fmt: 'srt' | 'vtt', offset: boolean) =>
+    (await req<{ url: string }>('GET', `/exports/link?kind=${fmt}&video_id=${id}&lang=${enc(lang)}&offset=${offset}`)).url,
   exportLink: async (kind: string, videoId?: number) => (await req<{ url: string }>('GET', `/exports/link?kind=${kind}${videoId !== undefined ? '&video_id=' + videoId : ''}`)).url,
   continueWatching: (signal?: AbortSignal) => req<Video[]>('GET', '/continue', undefined, signal),
 }

@@ -46,6 +46,14 @@ class ExportFiles:
         d.mkdir(parents=True, exist_ok=True)
         return d
 
+    def inside(self, path: Path) -> Path:
+        """The resolved path, only when it lies strictly under the storage root (write targets are checked with this)."""
+        root = self._root().resolve()
+        real = path.resolve()
+        if root not in real.parents:
+            raise Invalid("Path is outside the storage folder")
+        return real
+
     def sweep(self) -> None:
         """Remove old export leftovers (temporary folders and files nobody downloaded)."""
         cutoff = time.time() - STALE_AFTER
@@ -82,6 +90,6 @@ class ExportFiles:
 
 
 def require_kind(kind: str) -> str:
-    if kind not in ("anki", "mp3", "mkv"):
+    if kind not in ("anki", "mp3", "mkv", "srt", "vtt"):
         raise Invalid("Unknown export kind")
     return kind

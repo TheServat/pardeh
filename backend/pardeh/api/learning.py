@@ -14,6 +14,8 @@ from ..services.cue_editor import CueEditor
 from ..services.export_files import ExportFiles, require_kind, safe_name
 from ..services.known_words import KnownWords
 from ..services.library import LANGS
+from ..services.mkv_export import MkvExport
+from ..services.subtitle_export import SubtitleExport
 from ..services.sprites import Sprites
 from ..services.vocabulary import Vocabulary
 from ..services.watching import MAX_NOTE, Watching
@@ -77,6 +79,8 @@ def learning_router(svc) -> APIRouter:
     files = ExportFiles(svc.settings.storage_root)
     anki = AnkiExport(svc.db, svc.lib, files, svc.queue)
     mp3 = Mp3Export(svc.lib, files, svc.queue)
+    mkv = MkvExport(svc.lib, watching, files, svc.queue)
+    subs = SubtitleExport(svc.lib, watching, files)
     r = APIRouter(prefix="/api")
 
     def lang(value: str) -> str:
@@ -180,9 +184,13 @@ def learning_router(svc) -> APIRouter:
     def export_mp3(video_id: int):
         return mp3.submit(video_id)
 
+    @r.post("/videos/{video_id}/export/mkv", status_code=202)
+    def export_mkv(video_id: int):
+        return mkv.submit(video_id)
+
     @r.get("/exports/link")
-    def export_link(kind: str, video_id: int | None = None):
-        path, name, delete_after = export_target(kind, video_id)
+    def export_link(kind: str, video_id: int | None = None, lang: str = "en", offset: bool = False):
+        path, name, delete_after = export_target(kind, video_id, lang, offset)
         return {"url": f"/api/files/{files.issue(path, name, delete_after)}"}
 
     @r.get("/files/{token}")
@@ -191,7 +199,7 @@ def learning_router(svc) -> APIRouter:
         task = BackgroundTask(link.path.unlink, missing_ok=True) if link.delete_after else None
         return FileResponse(link.path, filename=link.filename, background=task)
 
-    def export_target(kind: str, video_id: int | None):
+    def export_target(kind: str, video_id: int | None, lang: str = "en", offset: bool = False):
         require_kind(kind)
         if kind == "anki":
             path = anki.ready_path()
@@ -205,7 +213,13 @@ def learning_router(svc) -> APIRouter:
             if not path.is_file():
                 raise NotFound("Export not ready")
             return path, safe_name(svc.lib.raw_video(video_id)["title"]) + ".mp3", False  # the cached file stays
-        raise NotFound("Export not ready")
+        if kind == "mkv":
+            path = mkv.path(video_id)
+            if not path.is_file():
+                raise NotFound("Export not ready")
+            return path, safe_name(svc.lib.raw_video(video_id)["title"]) + ".mkv", True  # large: removed after the download
+        path, name = subs.build(video_id, lang, kind, offset)  # srt | vtt, written fresh for this one link
+        return path, name, True
 
     # ---- seek-bar sprites ---------------------------------------------
     @r.get("/videos/{video_id}/sprite")

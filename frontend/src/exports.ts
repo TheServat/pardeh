@@ -1,9 +1,18 @@
-import { computed, onBeforeUnmount, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { learningApi } from './learningApi'
 import { describe } from './lib/progress'
 import { jobs } from './stores'
 import { toastError } from './toasts'
 import type { Job } from './types'
+
+/** "Apply the sync offset to downloaded subtitles", remembered; shared by the card and the menu. */
+export const applyOffsetPref = ref(localStorage.getItem('pardeh.exportOffset') === '1')
+watch(applyOffsetPref, (v) => localStorage.setItem('pardeh.exportOffset', v ? '1' : '0'))
+
+/** Download one track as SRT or VTT through a fresh one-time link. */
+export async function downloadSubtitle(videoId: number, lang: string, fmt: 'srt' | 'vtt'): Promise<void> {
+  try { download(await learningApi.subtitleLink(videoId, lang, fmt, applyOffsetPref.value)) } catch (e) { toastError(e) }
+}
 
 export type ExportKind = 'anki' | 'mp3' | 'mkv'
 

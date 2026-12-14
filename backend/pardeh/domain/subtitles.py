@@ -260,3 +260,16 @@ def _wrap(text: str, max_chars: int, max_lines: int) -> str:
     right = text.find(" ", mid)
     cut = min((c for c in (left, right) if c > 0), key=lambda c: abs(c - mid), default=-1)
     return text if cut < 0 else text[:cut] + "\n" + text[cut + 1 :]
+
+
+def shift_cues(cues: list[Cue], seconds: float) -> list[Cue]:
+    """Move every cue by `seconds` (the per-video sync offset). Times are clamped at 0 and cues that end
+    up entirely before the start are dropped, so exported files stay valid."""
+    if not seconds:
+        return list(cues)
+    out = []
+    for c in cues:
+        end = c.end + seconds
+        if end > 0:
+            out.append(Cue(max(0.0, c.start + seconds), end, c.text))
+    return out

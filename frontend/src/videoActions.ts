@@ -23,6 +23,15 @@ export function videoMenuItems(v: Video, playlists: Playlist[], opts: { onWatchP
   if (v.source_url) items.push({ id: 'refetch', label: t('menu_refetch'), icon: 'refresh', separatorBefore: true })
   items.push({ id: 'generate', label: t('menu_generate'), icon: 'subtitles', disabled: !v.playable, separatorBefore: !v.source_url })
   items.push({ id: 'translate', label: t('menu_translate'), icon: 'translate', disabled: !v.playable })
+  if (opts.onWatchPage) {  // downloads and the MKV job live on the watch page, where progress is shown
+    const trackName: Record<string, string> = { en: t('english'), fa: t('persian'), 'fa-yt': t('persian') + ' (YouTube)' }
+    const tracks = v.subtitles.map((s) => s.lang)
+    items.push({
+      id: 'subs', label: t('ln_exportSubs'), icon: 'download', separatorBefore: true, disabled: !tracks.length,
+      children: tracks.flatMap((l) => (['srt', 'vtt'] as const).map((f) => ({ id: `sub:${f}:${l}`, label: `${f.toUpperCase()} - ${trackName[l] ?? l}` }))),
+    })
+    items.push({ id: 'mkv', label: t('ln_exportMkv'), icon: 'video', disabled: !v.playable || !tracks.length })
+  }
   items.push({ id: 'summary', label: t('menu_summary'), icon: 'summary' })
   if (v.source_url) items.push({ id: 'source', label: t('menu_openSource'), icon: 'external', separatorBefore: true })
   if (v.playable) items.push({ id: 'reveal', label: t('menu_reveal'), icon: 'folder', separatorBefore: !v.source_url })

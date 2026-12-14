@@ -9,7 +9,7 @@ import VideoMenu from '../components/VideoMenu.vue'
 import TranscriptPanel from '../components/TranscriptPanel.vue'
 import VideoPlayer from '../components/VideoPlayer.vue'
 import WordPopover from '../components/WordPopover.vue'
-import { useExport } from '../exports'
+import { applyOffsetPref, downloadSubtitle, useExport } from '../exports'
 import { learningApi } from '../learningApi'
 import type { Bookmark, Offsets, SpriteInfo, WordPick } from '../learningTypes'
 import { comprehension as scores } from '../learningStore'
@@ -41,6 +41,12 @@ const cats = ref<string[]>([]); const tagList = ref<string[]>([])
 const catSuggest = ref<string[]>([]); const tagSuggest = ref<string[]>([])
 const startAt = ref(0)
 const mp3 = useExport('mp3', () => Number(props.id))
+const mkv = useExport('mkv', () => Number(props.id))
+function onExport(id: string): void {
+  if (id === 'mkv') { void mkv.start(); return }
+  const [, fmt, lang] = id.split(':')
+  void downloadSubtitle(Number(props.id), lang, fmt as 'srt' | 'vtt')
+}
 const blurFa = ref(loadBlur(Number(props.id)))
 const setBlur = (on: boolean) => { blurFa.value = on; saveBlur(Number(props.id), on) }  // per video
 const player = ref<InstanceType<typeof VideoPlayer>>()
@@ -258,7 +264,7 @@ const delSub = (lang: string) => guard(async () => { if (confirm(t('deleteConfir
       <AutoplayCountdown v-if="countdown.left.value !== null && next" :title="next.title" :left="countdown.left.value" @cancel="countdown.cancel" @now="countdown.cancel(); go(next)" />
 
       <div class="info">
-        <div class="watch-head"><h1 class="watch-title">{{ video.title }}</h1><VideoMenu :video="video" on-watch-page @deleted="router.push('/')" /></div>
+        <div class="watch-head"><h1 class="watch-title">{{ video.title }}</h1><VideoMenu :video="video" on-watch-page @deleted="router.push('/')" @export="onExport" /></div>
         <p class="meta-line muted">
           <span v-if="video.duration">{{ formatTime(video.duration) }}</span>
           <a v-if="video.source_url" :href="video.source_url" target="_blank" rel="noopener noreferrer" dir="ltr">{{ sourceHost }} ↗</a>
@@ -276,15 +282,18 @@ const delSub = (lang: string) => guard(async () => { if (confirm(t('deleteConfir
             <li v-for="s in video.subtitles" :key="s.lang">
               <span class="chip" :class="s.kind">{{ s.lang === 'fa-yt' ? 'FA' : s.lang.toUpperCase() }}</span>
               <span class="grow">{{ srcLabel(s) }}</span>
-              <a class="quiet" :href="`/api/videos/${video.id}/subtitles/${s.lang}?format=srt`" download>SRT</a>
+              <Button variant="ghost" size="sm" data-testid="dl-srt" @click="downloadSubtitle(video.id, s.lang, 'srt')">SRT</Button>
+              <Button variant="ghost" size="sm" data-testid="dl-vtt" @click="downloadSubtitle(video.id, s.lang, 'vtt')">VTT</Button>
               <Button variant="ghost" size="sm" round icon="delete" :label="t('delete')" @click="delSub(s.lang)" />
             </li>
             <li v-if="!video.subtitles.length" class="muted">{{ t('noSub') }}</li>
           </ul>
+          <label v-if="video.subtitles.length" class="small muted"><input v-model="applyOffsetPref" type="checkbox" data-testid="apply-offset" /> {{ t('ln_applyOffset') }}</label>
           <div class="actions">
             <ProgressButton icon="subtitles" :label="hasEn ? t('regenWhisper') : t('generateEn')" :progress="genP" :disabled="!video.playable" @start="regenerate" />
             <ProgressButton icon="translate" :label="t('translateFa')" :progress="trP" :disabled="!video.playable" primary @start="guard(() => api.translate(video!.id))" />
             <ProgressButton icon="headphones" :label="t('ln_exportMp3')" :progress="mp3.progress.value" :disabled="!video.playable" @start="mp3.start" />
+            <ProgressButton icon="video" :label="t('ln_exportMkv')" :progress="mkv.progress.value" :disabled="!video.playable || !video.subtitles.length" @start="mkv.start" />
             <ProgressButton v-if="video.source_url" icon="refresh" :label="t('fetchSubsAgain')" :progress="subP" @start="guard(() => api.fetchSubs(video!.id))" />
           </div>
         </section>
