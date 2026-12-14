@@ -1,7 +1,7 @@
-/* Pardeh service worker: caches ONLY the app shell so the UI opens instantly and installs as a PWA.
+/* Oly service worker: caches ONLY the app shell so the UI opens instantly and installs as a PWA.
  * It never touches /api/* (library data, SSE, media streams, subtitles), range requests or non-GET requests,
  * so video and live data always come straight from the server. Service workers need localhost or HTTPS. */
-const CACHE = 'pardeh-shell-v2'  // bump whenever a SHELL file changes (brand icons in v2)
+const CACHE = 'oly-shell-v4'  // bump whenever a SHELL file changes (v4: new Oly icon)
 const SHELL = ['/', '/manifest.json', '/icon-192.png', '/icon-512.png', '/favicon.svg']
 
 self.addEventListener('install', (event) => {

@@ -26,7 +26,9 @@ describe('Icon', () => {
       expect(iconNames).toContain(n)
     expect(Object.values(ICONS).every((p) => p.length > 5)).toBe(true)
     expect(MIRRORED.has('chevron-right')).toBe(true); expect(MIRRORED.has('delete')).toBe(false)
-    expect(mount(Icon, { props: { name: 'skip-next' } }).find('svg').classes()).toContain('mirror')
+    expect(MIRRORED.has('play')).toBe(false); expect(MIRRORED.has('skip-next')).toBe(false)  // transport icons never mirror
+    expect(mount(Icon, { props: { name: 'chevron-right' } }).find('svg').classes()).toContain('mirror')
+    expect(mount(Icon, { props: { name: 'play' } }).find('svg').classes()).not.toContain('mirror')
   })
 })
 

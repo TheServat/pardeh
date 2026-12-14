@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
+from .. import runtime
 from ..domain.errors import Cancelled, Invalid, NeedsCookies
 
 ProgressCb = Callable[[float, str], None]
@@ -24,7 +25,10 @@ log = logging.getLogger("pardeh.ytdlp")
 
 
 def ensure_tools_on_path() -> None:
-    """Make the venv's Scripts/bin dir (holding `deno`) visible to yt-dlp."""
+    """Make the venv's Scripts/bin dir (holding `deno`) and any bundled tools visible to yt-dlp."""
+    runtime.prepend_tool_dirs()
+    if runtime.is_frozen():
+        return  # the frozen app has no venv; deno is bundled under tools/
     scripts = str(Path(sys.executable).parent)
     if scripts not in os.environ.get("PATH", "").split(os.pathsep):
         os.environ["PATH"] = scripts + os.pathsep + os.environ.get("PATH", "")
@@ -230,6 +234,8 @@ class YtDlpDownloader(Downloader):
         return found
 
     def update(self) -> dict[str, str]:
+        if runtime.is_frozen():
+            raise RuntimeError("The downloader is bundled with this app version; install the newest Oly release to update it")
         before = self.version()
         pkgs = ["yt-dlp[default]", "bgutil-ytdlp-pot-provider"]
         uv = shutil.which("uv")

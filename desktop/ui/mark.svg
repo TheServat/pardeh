@@ -1,0 +1,31 @@
+<!-- Pardeh mark: a stage curtain drawn open on a play symbol, two subtitle lines (fa/en) below. Original artwork. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="46%" r="52%">
+      <stop offset="0" stop-color="#3a2a1a"/><stop offset=".55" stop-color="#1a1720"/><stop offset="1" stop-color="#0b0a0f"/>
+    </radialGradient>
+    <linearGradient id="drape" x1="0" x2="1">
+      <stop offset="0" stop-color="#ef6a5b"/><stop offset=".5" stop-color="#d4473c"/><stop offset="1" stop-color="#a8322b"/>
+    </linearGradient>
+    <linearGradient id="drapeR" x1="1" x2="0">
+      <stop offset="0" stop-color="#ef6a5b"/><stop offset=".5" stop-color="#d4473c"/><stop offset="1" stop-color="#a8322b"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffc46e"/><stop offset="1" stop-color="#f0a24a"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#glow)"/>
+  <!-- left drape, tied back -->
+  <path d="M60 78 H214 C206 170 176 262 118 330 C104 346 96 380 104 434 H60 Z" fill="url(#drape)"/>
+  <path d="M104 78 C100 190 92 300 80 434 M150 78 C142 170 128 250 106 330" stroke="#8e2a24" stroke-width="7" fill="none" stroke-linecap="round" opacity=".55"/>
+  <!-- right drape -->
+  <path d="M452 78 H298 C306 170 336 262 394 330 C408 346 416 380 408 434 H452 Z" fill="url(#drapeR)"/>
+  <path d="M408 78 C412 190 420 300 432 434 M362 78 C370 170 384 250 406 330" stroke="#8e2a24" stroke-width="7" fill="none" stroke-linecap="round" opacity=".55"/>
+  <!-- valance -->
+  <path d="M60 64 H452 V104 C420 124 388 124 356 104 C324 124 288 124 256 104 C224 124 188 124 156 104 C124 124 92 124 60 104 Z" fill="url(#amber)"/>
+  <!-- play -->
+  <path d="M228 196 L310 246 L228 296 Z" fill="#f2ede4" stroke="#f2ede4" stroke-width="14" stroke-linejoin="round"/>
+  <!-- dual subtitles -->
+  <rect x="166" y="344" width="180" height="22" rx="11" fill="url(#amber)"/>
+  <rect x="196" y="382" width="120" height="16" rx="8" fill="#f2ede4" opacity=".72"/>
+</svg>

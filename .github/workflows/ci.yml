@@ -49,3 +49,36 @@ jobs:
       - run: npm test
       - run: npm run typecheck
       - run: npx vite build
+
+  desktop:
+    # Rust lint and the version/manifest checks. The full installer build (PyInstaller, ffmpeg, Tauri) runs in
+    # release.yml; it takes too long for every pull request.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/bump_version.py --check
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev libxdo-dev
+      - name: Placeholder for the bundled engine (tauri-build needs the resource folder to exist)
+        run: |
+          mkdir -p desktop/src-tauri/binaries/pardeh-backend
+          touch desktop/src-tauri/binaries/pardeh-backend/.placeholder
+      - run: cargo fmt --check
+        working-directory: desktop/src-tauri
+      - run: cargo clippy --all-targets -- -D warnings
+        working-directory: desktop/src-tauri
+      - run: cargo clippy --all-targets --features updater -- -D warnings
+        working-directory: desktop/src-tauri

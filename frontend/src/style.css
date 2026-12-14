@@ -1,4 +1,4 @@
-/* Pardeh: cinematic dark theme. One warm accent (projector amber) on deep ink surfaces. */
+/* Oly: cinematic dark theme. One warm accent (projector amber) on deep ink surfaces. */
 :root {
   --ink: #0b0a0f; --stage: #14131a; --raise: #1e1c26; --line: #2b2833; --bone: #f2ede4; --mute: #9d97aa;
   --amber: #f0a24a; --amber-d: #c97f2a; --ember: #ef6a5b; --ok: #6cc788; --r: 12px;
@@ -29,13 +29,6 @@ kbd { background: var(--raise); border: 1px solid var(--line); border-radius: 6p
 
 /* shell */
 .shell { min-height: 100vh; }
-.topbar { display: flex; gap: 1rem; align-items: center; padding: .55rem 1.6rem; position: sticky; top: 0; z-index: 40;
-  background: linear-gradient(var(--ink) 40%, transparent); backdrop-filter: blur(10px); }
-.brand { font-weight: 800; font-size: 1.5rem; color: var(--amber); letter-spacing: -.01em; }
-.topbar nav { display: flex; gap: .2rem; flex: 1; margin-inline-start: 1rem; }
-.topbar nav a { padding: .25rem .9rem; border-radius: 99px; color: var(--mute); transition: color .15s, background .15s; }
-.topbar nav a:hover { color: var(--bone); }
-.topbar nav a.router-link-exact-active { background: var(--raise); color: var(--bone); }
 .badge { background: var(--amber); color: #1b1206; border-radius: 99px; padding: 0 .5rem; font-size: .75rem; margin-inline-start: .4rem; font-weight: 700; }
 main { padding: 0 1.6rem 4rem; max-width: 1600px; margin: 0 auto; }
 
@@ -171,7 +164,7 @@ textarea { font-family: monospace; }
 .ring-text { fill: var(--bone); font-size: 10px; transform: rotate(90deg); transform-origin: 18px 18px; }
 
 @media (max-width: 720px) {
-  main { padding-inline: .8rem; } .topbar { padding-inline: .8rem; gap: .5rem; } .form { grid-template-columns: 1fr; }
+  main { padding-inline: .8rem; } .form { grid-template-columns: 1fr; }
   .track { grid-template-columns: 1.6rem 80px 1fr 3rem; } .track .chips { display: none; }
   .hero { min-height: 42vh; } .hero-body { padding: 1.4rem 1.1rem; }
 }

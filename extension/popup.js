@@ -21,5 +21,5 @@ $('send').addEventListener('click', async () => {
     })
     if (res.ok) say(`Sent ${(await res.json()).count} cookies.`, 'ok')
     else say(res.status === 403 ? 'Wrong token' : res.status === 429 ? 'Too many attempts, wait a minute' : `Error ${res.status}`, 'err')
-  } catch { say('Cannot reach Pardeh on 127.0.0.1', 'err') } finally { $('send').disabled = false }
+  } catch { say('Cannot reach Oly on 127.0.0.1', 'err') } finally { $('send').disabled = false }
 })

@@ -18,6 +18,7 @@ from pardeh.domain.subtitles import Cue
 @pytest.fixture(autouse=True)
 def _never_real_data(monkeypatch):
     monkeypatch.delenv("PARDEH_DATA", raising=False)
+    monkeypatch.delenv("OLY_DATA", raising=False)
 
 
 @pytest.fixture(scope="session")

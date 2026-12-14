@@ -2,12 +2,14 @@
 from __future__ import annotations
 
 import asyncio
+import hmac
 import json
 import logging
 import shutil
 import sys
 import tempfile
 import time
+import webbrowser
 from urllib.parse import urlparse
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -16,7 +18,7 @@ from typing import Annotated, Any, AsyncIterator, Callable
 import httpx
 from fastapi import APIRouter, FastAPI, File, Query, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, PlainTextResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -24,6 +26,7 @@ from ..adapters.db import Database
 from ..adapters.stt import SttEngine
 from ..adapters.translators import Translator
 from ..adapters.ytdlp import Downloader, YtDlpDownloader
+from .. import brand
 from ..config import AppConfig, load_config
 from ..domain.errors import Invalid, NeedsCookies, NotFound, PardehError
 from ..domain.subtitles import Cue
@@ -31,7 +34,8 @@ from .learning import learning_router
 from .translate_api import translate_router
 from . import discover as discover_api, lan as lan_api, stats as stats_api
 from ..services.discover import DiscoverServices
-from ..services.lan import COOKIE as LAN_COOKIE
+from ..services.lan import COOKIE as LAN_COOKIE, is_loopback
+from ..version import __version__
 from ..services.cookies import MAX_BYTES, CookieStore, TooManyAttempts
 from ..services.jobs import EventBus, JobQueue
 from ..services.library import LANGS, VIDEO_EXTS, Library
@@ -40,6 +44,7 @@ from ..services.rescan import rescan
 from ..services.stats import Stats
 from ..services.settings import SECRET_KEYS, SettingsStore
 
+LAUNCH_COOKIE = "pardeh_launch"
 ALLOWED_HOSTS = {"localhost", "127.0.0.1", "::1", "testserver"}
 
 
@@ -135,14 +140,30 @@ def create_app(cfg: AppConfig | None = None, downloader: Downloader | None = Non
         svc.discover.stop()
         svc.queue.stop()
 
-    app = FastAPI(title="Pardeh", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title=brand.NAME, version=__version__, lifespan=lifespan)
     app.state.svc = svc
+
+    launch_token = cfg.launch_token
+
+    def _token_ok(candidate: str | None) -> bool:
+        return bool(candidate) and hmac.compare_digest(candidate.encode(), launch_token.encode())
 
     @app.middleware("http")
     async def guard(request: Request, call_next):
         host = request.url.hostname
         lan = svc.discover.lan
         client = request.client.host if request.client else None
+        if launch_token and is_loopback(client):
+            # Desktop shell: another program on this PC must not use the API just because it is loopback. The shell opens
+            # /__launch?t=<token> once, which sets an HttpOnly cookie; everything else needs that cookie (or the header).
+            path = request.url.path
+            if path == "/__launch" and _token_ok(request.query_params.get("t")):
+                resp = RedirectResponse("/", status_code=303)
+                resp.set_cookie(LAUNCH_COOKIE, launch_token, httponly=True, samesite="strict", path="/")
+                return resp
+            exempt = path == "/api/health" or (path == "/api/cookies" and request.method == "POST")  # extension checks its own token
+            if not exempt and not (_token_ok(request.cookies.get(LAUNCH_COOKIE)) or _token_ok(request.headers.get("x-pardeh-token"))):
+                return JSONResponse({"detail": "launch_token_required"}, status_code=401)
         if (denied := lan.deny(request.method, request.url.path, client, request.cookies.get(LAN_COOKIE))):
             return JSONResponse({"detail": denied[1]}, status_code=denied[0])  # non-loopback needs the LAN setting and token cookie
         if not lan.host_allowed(host, client):  # DNS-rebinding protection (LAN clients may use an IP or this machine's name)
@@ -165,7 +186,15 @@ def create_app(cfg: AppConfig | None = None, downloader: Downloader | None = Non
 
     @api.get("/health")
     def health() -> dict[str, str]:
-        return {"status": "ok"}
+        return {"status": "ok", "version": __version__}
+
+    if launch_token:
+        @api.post("/desktop/shutdown", status_code=202)
+        def desktop_shutdown() -> dict[str, str]:
+            """Graceful stop requested by the desktop shell (only exists in desktop mode; the guard already demands the token)."""
+            if (stop := getattr(app.state, "request_exit", None)):
+                stop()
+            return {"status": "stopping"}
 
     # ---- videos ----------------------------------------------------------
     @api.get("/videos")
@@ -443,7 +472,19 @@ def create_app(cfg: AppConfig | None = None, downloader: Downloader | None = Non
         root = settings.storage_root()
         usage = shutil.disk_usage(root)
         return {"disk_free": usage.free, "disk_total": usage.total, "storage_root": str(root),
-                "ytdlp_version": svc.dl.version(), "deno": bool(shutil.which("deno")), "deno_path": shutil.which("deno") or "", "ffmpeg": bool(shutil.which("ffmpeg"))}
+                "ytdlp_version": svc.dl.version(), "deno": bool(shutil.which("deno")), "deno_path": shutil.which("deno") or "", "ffmpeg": bool(shutil.which("ffmpeg")), "ffmpeg_path": shutil.which("ffmpeg") or "",
+                "version": __version__, "desktop": bool(launch_token), "links": brand.LINKS}
+
+    @api.post("/system/open-link/{key}", status_code=204)
+    def open_link(key: str, request: Request) -> None:
+        """Open one of the fixed product links in the system browser. The desktop webview does not open new windows itself.
+        Desktop mode and the local user only: a LAN device must never make this PC open anything."""
+        url = brand.LINKS.get(key)
+        if url is None:
+            raise NotFound("link")
+        if not launch_token or not is_loopback(request.client.host if request.client else None):
+            raise Invalid("open_link_desktop_only")
+        webbrowser.open(url, new=2)
 
     @api.post("/library/rescan")
     def library_rescan():

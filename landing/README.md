@@ -1,0 +1,26 @@
+# Oly landing (oly.ir)
+
+A static, bilingual landing page (Persian at `/`, English at `/en/`) that runs until the Hub's own site replaces it.
+No external requests: fonts, images and scripts are served from the site, under a strict Content-Security-Policy.
+
+* `src/strings.json` holds every text (fa and en); `src/site.css` and `src/site.js` the look and the small enhancements
+  (scroll reveal, 3D tilt, screenshot tabs, OS-aware download cards that read the latest GitHub release).
+* `python landing/build.py` builds `landing/dist` (hashed assets, robots.txt, sitemap.xml with hreflang, llms.txt, 404).
+* Screenshots come from `brand/screenshots/`, the icon and cover from `brand/`.
+
+## Deploy a change
+
+```bash
+bash landing/deploy/deploy.sh          # asks for the server password once (or uses your own ssh key)
+```
+
+It builds, uploads a new release to `/opt/oly/landing/www/releases/<time>`, switches the `current` link atomically,
+checks the site and switches back if the check fails. The last five releases are kept.
+
+## How it runs on the server (one-time setup, already done)
+
+* `/opt/oly/landing/compose.yml`: container `oly-web` (caddy:2-alpine, read-only, 64 MB, no host ports) on the
+  `pisheyar_default` network.
+* `/opt/pisheyar/Caddyfile` ends with the `oly.ir` block from `deploy/oly.caddy`; Pisheyar's Caddy owns ports 80/443,
+  gets the certificate and proxies to `oly-web`. A backup of the file before the change is next to it
+  (`Caddyfile.bak-oly-*`). Change it only with `caddy validate` followed by `caddy reload` (never a restart).

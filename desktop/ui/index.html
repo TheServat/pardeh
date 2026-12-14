@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Oly</title>
+  <style>
+    :root { color-scheme: dark; --ink: #0b0a0f; --paper: #f2ede4; --amber: #f0a24a; --coral: #ef6a5b; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      display: grid; place-items: center; text-align: center; color: var(--paper);
+      font-family: "Segoe UI", "Vazirmatn", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(ellipse at 50% 42%, #3a2a1a 0%, #1a1720 55%, var(--ink) 100%);
+    }
+    main { display: grid; gap: 1.1rem; justify-items: center; padding: 2rem; max-width: 34rem; }
+    img { width: 112px; height: 112px; filter: drop-shadow(0 12px 28px rgba(0, 0, 0, .55)); }
+    h1 { margin: 0; font-size: 1.6rem; font-weight: 600; letter-spacing: .01em; }
+    p { margin: 0; opacity: .82; line-height: 1.6; }
+    .fa { direction: rtl; font-family: "Vazirmatn", "Segoe UI", Tahoma, sans-serif; }
+    .bar { width: 168px; height: 4px; border-radius: 4px; background: rgba(242, 237, 228, .14); overflow: hidden; }
+    .bar::after { content: ""; display: block; width: 40%; height: 100%; border-radius: 4px; background: var(--amber);
+                  animation: slide 1.3s ease-in-out infinite; }
+    @keyframes slide { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
+    @media (prefers-reduced-motion: reduce) { .bar::after { animation: none; width: 100%; opacity: .6; } }
+    .error { display: none; gap: 1rem; justify-items: center; }
+    body[data-state="failed"] .loading { display: none; }
+    body[data-state="failed"] .error { display: grid; }
+    #detail { font-size: .9rem; padding: .6rem .9rem; border-radius: 8px; background: rgba(0, 0, 0, .35);
+              border: 1px solid rgba(239, 106, 91, .45); user-select: text; word-break: break-word; }
+    .actions { display: flex; gap: .7rem; flex-wrap: wrap; justify-content: center; }
+    button { font: inherit; padding: .55rem 1.1rem; border-radius: 8px; cursor: pointer; color: var(--paper);
+             background: rgba(242, 237, 228, .08); border: 1px solid rgba(242, 237, 228, .25); }
+    button.primary { background: var(--amber); border-color: var(--amber); color: #2a1a08; font-weight: 600; }
+    button:hover { filter: brightness(1.12); }
+    button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+    button:disabled { opacity: .5; cursor: default; }
+  </style>
+</head>
+<body data-state="starting">
+  <main aria-live="polite">
+    <img src="mark.svg" alt="">
+    <section class="loading">
+      <h1>Oly</h1>
+      <p>Starting Oly…</p>
+      <p class="fa">در حال راه‌اندازی…</p>
+      <div class="bar" role="progressbar" aria-label="Starting"></div>
+    </section>
+    <section class="error" role="alert">
+      <h1>Oly could not start</h1>
+      <p class="fa">راه‌اندازی انجام نشد</p>
+      <p id="detail"></p>
+      <div class="actions">
+        <button id="retry" class="primary" type="button">Try again · تلاش دوباره</button>
+        <button id="logs" type="button">Open logs · باز کردن گزارش‌ها</button>
+      </div>
+    </section>
+  </main>
+  <script>
+    // Runs only inside the Oly window (withGlobalTauri). Status comes from the Rust side; asking once on load covers
+    // an event that was sent before this page existed.
+    const { invoke } = window.__TAURI__.core;
+    const { listen } = window.__TAURI__.event;
+    const detail = document.getElementById("detail");
+    const retry = document.getElementById("retry");
+
+    function render(status) {
+      document.body.dataset.state = status.state;
+      detail.textContent = status.message || "";
+      retry.disabled = status.state !== "failed";
+    }
+
+    retry.addEventListener("click", () => { retry.disabled = true; invoke("retry_backend"); });
+    document.getElementById("logs").addEventListener("click", () => invoke("open_logs"));
+    listen("backend-status", (event) => render(event.payload));
+    invoke("backend_status").then(render);
+  </script>
+</body>
+</html>

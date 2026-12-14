@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="oly-mono-title">
+  <title id="oly-mono-title">Oly</title>
+  <!-- Single-colour Oly mark (inherits currentColor): the bubble with the play symbol cut out. -->
+  <path fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="2" stroke-linejoin="round"
+        d="M52 18 A30 30 0 1 1 38 75 L22 82 L26 60 A30 30 0 0 1 52 18 Z M52 28 A20 20 0 1 0 52 68 A20 20 0 1 0 52 28 Z"/>
+  <path fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round" d="M47 38 L61 47 L47 56 Z"/>
+</svg>

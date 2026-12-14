@@ -10,7 +10,7 @@ export function bindMediaSession(info: SessionInfo, h: SessionHandlers, nav: { m
   const ms = nav.mediaSession as MediaSessionLike | undefined
   if (!ms) return () => undefined
   if (typeof Meta === 'function') {
-    ms.metadata = new (Meta as new (i: unknown) => unknown)({ title: info.title, artist: info.artist ?? 'Pardeh', artwork: info.artwork ? [{ src: info.artwork, sizes: '480x270' }] : [] })
+    ms.metadata = new (Meta as new (i: unknown) => unknown)({ title: info.title, artist: info.artist ?? 'Oly', artwork: info.artwork ? [{ src: info.artwork, sizes: '480x270' }] : [] })
   }
   const set = (a: string, fn: ((d: { seekTime?: number; seekOffset?: number }) => void) | null) => { try { ms.setActionHandler(a, fn) } catch { /* action not supported by this browser */ } }
   set('play', h.play); set('pause', h.pause)

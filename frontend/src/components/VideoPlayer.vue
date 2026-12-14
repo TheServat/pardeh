@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { t } from '../i18n'
+import { locale, t } from '../i18n'
 import { formatTime, type Cue } from '../lib/cues'
 import { clampTime, controlsVisible, hoverTime, percent } from '../lib/playerLogic'
 import { clampPrefs, visibleLines, type SubtitlePrefs } from '../lib/subtitleView'
@@ -36,6 +36,7 @@ const audioOnly = ref(localStorage.getItem('pardeh.audioOnly') === '1')   // lis
 watch(audioOnly, (v) => localStorage.setItem('pardeh.audioOnly', v ? '1' : '0'))
 const sleep = ref<SleepTimer | null>(null)
 const setSleep = (c: SleepChoice | null) => { sleep.value = c === null ? null : startSleep(c, performance.now()); menu.value = null }
+const pageDir = computed(() => (locale.value === 'fa' ? 'rtl' : 'ltr'))
 const sleepLabel = computed(() => { const m = sleepMinutesLeft(sleep.value, now.value); return sleep.value ? (m === null ? t('ln_sleepEnd') : `${m}m`) : '' })
 let unbindSession: () => void = () => undefined
 const loop = ref<Loop | null>(null)                       // sentence repeat (A-B on the current cue)
@@ -203,7 +204,8 @@ const shortcuts = [['Space / K', 'playPause'], ['← →', 'seek5'], ['J / L', '
       </div>
     </div>
 
-    <div class="controls" @click.stop>
+    <!-- Transport controls and the timeline keep the universal left-to-right order in RTL too; menus follow the page language. -->
+    <div class="controls" dir="ltr" @click.stop>
       <div ref="track" class="scrub" role="slider" aria-label="seek" :aria-valuemin="0" :aria-valuemax="Math.round(duration)" :aria-valuenow="Math.round(time)"
         @pointerdown="onDown" @pointermove="onMove" @pointerup="onUp" @pointercancel="onUp" @pointerleave="hover = null">
         <i class="buf" :style="{ width: percent(buffered, duration) + '%' }" />
@@ -225,7 +227,7 @@ const shortcuts = [['Space / K', 'playPause'], ['← →', 'seek5'], ['J / L', '
         <span class="grow" />
         <div class="pop-wrap">
           <button :class="{ on: prefs.showFa || prefs.showEn }" :aria-expanded="menu === 'subs'" @click="menu = menu === 'subs' ? null : 'subs'"><Icon name="subtitles" :size="20" /></button>
-          <div v-if="menu === 'subs'" class="pop" data-testid="subs-menu">
+          <div v-if="menu === 'subs'" class="pop" :dir="pageDir" data-testid="subs-menu">
             <label class="switch"><input v-model="prefs.showFa" type="checkbox" /> {{ t('persian') }} <kbd>C</kbd></label>
             <label class="switch"><input v-model="prefs.showEn" type="checkbox" /> {{ t('english') }} <kbd>E</kbd></label>
             <div v-if="(faTracks?.length ?? 0) > 1" class="switch" data-testid="fa-tracks">
@@ -256,14 +258,14 @@ const shortcuts = [['Space / K', 'playPause'], ['← →', 'seek5'], ['J / L', '
         <button :class="{ on: audioOnly }" :aria-pressed="audioOnly" :title="t('ln_audioOnly')" data-testid="audio-btn" @click="audioOnly = !audioOnly"><Icon name="headphones" :size="19" /></button>
         <div class="pop-wrap">
           <button :class="{ on: !!sleep }" :aria-expanded="menu === 'sleep'" :title="t('ln_sleepTimer')" data-testid="sleep-btn" @click="menu = menu === 'sleep' ? null : 'sleep'"><Icon name="clock" :size="19" /><small v-if="sleep" class="sleep-left">{{ sleepLabel }}</small></button>
-          <div v-if="menu === 'sleep'" class="pop speed" data-testid="sleep-menu">
+          <div v-if="menu === 'sleep'" class="pop speed" :dir="pageDir" data-testid="sleep-menu">
             <button v-for="c in SLEEP_CHOICES" :key="c" :class="{ on: sleep?.choice === c }" @click="setSleep(c)">{{ c === 'end' ? t('ln_sleepEnd') : c + 'm' }}</button>
             <button v-if="sleep" @click="setSleep(null)">{{ t('ln_sleepOff') }}</button>
           </div>
         </div>
         <div class="pop-wrap">
           <button :aria-expanded="menu === 'speed'" @click="menu = menu === 'speed' ? null : 'speed'">{{ rate }}x</button>
-          <div v-if="menu === 'speed'" class="pop speed">
+          <div v-if="menu === 'speed'" class="pop speed" :dir="pageDir">
             <button v-for="r in [0.5, 0.75, 1, 1.25, 1.5, 2]" :key="r" :class="{ on: r === rate }" @click="setRate(r)">{{ r }}x</button>
           </div>
         </div>

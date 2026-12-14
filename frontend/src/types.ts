@@ -46,7 +46,11 @@ export interface ModelList {
   recommendation: { id: string | null; reason: string; unavailable: string[]; top_available: boolean } | null
 }
 export interface SettingsResponse { settings: Settings; secrets: Record<string, string>; storage_root: string }
-export interface SystemInfo { disk_free: number; disk_total: number; storage_root: string; ytdlp_version: string; deno: boolean; ffmpeg: boolean }
+export type LinkKey = 'site' | 'repo' | 'releases'
+export interface SystemInfo {
+  disk_free: number; disk_total: number; storage_root: string; ytdlp_version: string; deno: boolean; ffmpeg: boolean
+  version: string; desktop: boolean; links: Record<LinkKey, string>
+}
 export interface CookieStatus { present: boolean; count: number; updated_at: number | null }
 
 export type LlmProvider = 'ollama' | 'openrouter' | 'gemini'

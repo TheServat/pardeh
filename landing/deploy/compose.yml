@@ -1,0 +1,30 @@
+# Oly landing on the shared server: one small static container on Pisheyar's Docker network, no host ports.
+# Pisheyar's Caddy (ports 80/443) proxies oly.ir to it by the name `oly-web`. Installed in /opt/oly/landing.
+name: oly-landing
+services:
+  web:
+    image: caddy:2-alpine
+    container_name: oly-web
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/data, /config, /tmp]
+    mem_limit: 64m
+    cpus: 0.25
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./www:/srv:ro            # releases/<timestamp> plus the `current` symlink, switched atomically by deploy.sh
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      default:
+        aliases: [oly-web]
+networks:
+  default:
+    name: pisheyar_default
+    external: true

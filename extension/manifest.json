@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "Pardeh cookies",
+  "name": "Oly cookies",
   "version": "0.1.0",
-  "description": "Sends your YouTube cookies to your local Pardeh app (127.0.0.1 only).",
+  "description": "Sends your YouTube cookies to your local Oly app (127.0.0.1 only).",
   "permissions": ["cookies", "storage"],
   "host_permissions": ["*://*.youtube.com/*", "*://*.google.com/*", "http://127.0.0.1/*"],
-  "action": { "default_popup": "popup.html", "default_title": "Pardeh cookies" },
+  "action": { "default_popup": "popup.html", "default_title": "Oly cookies" },
   "browser_specific_settings": { "gecko": { "id": "pardeh-cookies@localhost", "strict_min_version": "115.0" } }
 }

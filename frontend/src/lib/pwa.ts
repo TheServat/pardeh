@@ -1,7 +1,7 @@
 /**
  * Registers the app-shell service worker (production builds only).
  * Service workers need a secure context (localhost or HTTPS); on a plain-HTTP LAN address the browser skips this
- * silently and Pardeh simply works as a normal web page.
+ * silently and Oly simply works as a normal web page.
  */
 export function registerServiceWorker(): void {
   if (!import.meta.env.PROD || typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return

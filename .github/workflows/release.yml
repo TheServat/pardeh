@@ -1,0 +1,245 @@
+name: Release
+
+# Push a tag like v0.2.0 to build installers for every platform and create a DRAFT GitHub Release.
+# Run it by hand (workflow_dispatch) to build the installers without releasing anything.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  version:
+    name: Check version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Every file mirrors VERSION
+        run: python scripts/bump_version.py --check
+      - name: Tag matches VERSION
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          [ "${GITHUB_REF_NAME}" = "v$(cat VERSION)" ] || { echo "tag ${GITHUB_REF_NAME} does not match VERSION $(cat VERSION)"; exit 1; }
+
+  build:
+    name: Build ${{ matrix.target }}
+    needs: version
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, target: windows-x64, bundles: "nsis,msi" }
+          - { os: macos-14, target: macos-arm64, bundles: "dmg,app", rust_target: aarch64-apple-darwin }
+          # macos-13 was retired by GitHub; macos-15-intel is its Intel replacement.
+          - { os: macos-15-intel, target: macos-x64, bundles: "dmg,app", rust_target: x86_64-apple-darwin }
+          - { os: ubuntu-22.04, target: linux-x64, bundles: "appimage,deb" }
+    defaults:
+      run:
+        shell: bash
+    env:
+      # Optional secrets. Everything below is skipped when they are absent, and the build then produces unsigned installers.
+      HAS_UPDATER_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' && secrets.TAURI_UPDATER_PUBKEY != '' }}
+      HAS_WINDOWS_CERT: ${{ secrets.WINDOWS_CERTIFICATE != '' }}
+      HAS_APPLE_CERT: ${{ secrets.APPLE_CERTIFICATE != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            desktop/package-lock.json
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_target }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+
+      - name: Linux system packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev libxdo-dev patchelf
+
+      - name: macOS build tools for ffmpeg
+        if: runner.os == 'macOS'
+        run: brew install nasm
+
+      - name: Frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Backend environment
+        working-directory: backend
+        run: uv sync --frozen
+
+      - name: Cache ffmpeg
+        uses: actions/cache@v4
+        with:
+          path: .cache/ffmpeg
+          key: ffmpeg-${{ matrix.target }}-${{ hashFiles('packaging/ffmpeg-manifest.json', 'scripts/fetch_ffmpeg.py') }}
+
+      - name: Fetch ffmpeg (pinned, SHA256 verified)
+        id: ffmpeg
+        run: echo "dir=$(python scripts/fetch_ffmpeg.py --target '${{ matrix.target }}' | tail -n 1)" >> "$GITHUB_OUTPUT"
+
+      - name: Import Apple certificate
+        if: env.HAS_APPLE_CERT == 'true'
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          # Tauri signs and notarizes when these variables are set, so they are exported only here.
+          {
+            echo "APPLE_CERTIFICATE=$APPLE_CERTIFICATE"
+            echo "APPLE_CERTIFICATE_PASSWORD=$APPLE_CERTIFICATE_PASSWORD"
+            echo "APPLE_SIGNING_IDENTITY=$APPLE_SIGNING_IDENTITY"
+            echo "APPLE_ID=$APPLE_ID"
+            echo "APPLE_PASSWORD=$APPLE_PASSWORD"
+            echo "APPLE_TEAM_ID=$APPLE_TEAM_ID"
+          } >> "$GITHUB_ENV"
+          keychain="$RUNNER_TEMP/build.keychain"
+          echo "$APPLE_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p ci "$keychain"
+          security default-keychain -s "$keychain"
+          security unlock-keychain -p ci "$keychain"
+          security import "$RUNNER_TEMP/cert.p12" -k "$keychain" -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k ci "$keychain"
+          rm "$RUNNER_TEMP/cert.p12"
+
+      - name: Build the engine (PyInstaller)
+        run: python scripts/build_sidecar.py --skip-frontend --ffmpeg-dir "${{ steps.ffmpeg.outputs.dir }}"
+
+      - name: Sign the engine for notarization
+        if: env.HAS_APPLE_CERT == 'true'
+        run: scripts/sign_sidecar_macos.sh
+
+      - name: Smoke test the engine
+        run: python scripts/smoke_sidecar.py
+
+      - name: Desktop dependencies
+        working-directory: desktop
+        run: npm ci
+
+      - name: Tauri configuration overlays
+        env:
+          UPDATER_PUBKEY: ${{ secrets.TAURI_UPDATER_PUBKEY }}
+          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          flags=()
+          if [ "$HAS_UPDATER_KEY" = "true" ]; then
+            python - <<'PY'
+          import json, os, pathlib
+          conf = {"bundle": {"createUpdaterArtifacts": True},
+                  "plugins": {"updater": {"pubkey": os.environ["UPDATER_PUBKEY"],
+                                          "endpoints": ["https://github.com/${{ github.repository }}/releases/latest/download/latest.json"]}}}
+          pathlib.Path("desktop/src-tauri/tauri.updater.conf.json").write_text(json.dumps(conf))
+          PY
+            flags+=(--features updater --config tauri.updater.conf.json)
+            { echo "TAURI_SIGNING_PRIVATE_KEY=$TAURI_SIGNING_PRIVATE_KEY"
+              echo "TAURI_SIGNING_PRIVATE_KEY_PASSWORD=$TAURI_SIGNING_PRIVATE_KEY_PASSWORD"; } >> "$GITHUB_ENV"
+          fi
+          if [ "$RUNNER_OS" = "Windows" ] && [ "$HAS_WINDOWS_CERT" = "true" ]; then
+            echo "$WINDOWS_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/cert.pfx"
+            thumbprint=$(powershell -NoProfile -Command "(Import-PfxCertificate -FilePath '$(cygpath -w "$RUNNER_TEMP/cert.pfx")' -CertStoreLocation Cert:\CurrentUser\My -Password (ConvertTo-SecureString -String \$env:WINDOWS_CERTIFICATE_PASSWORD -AsPlainText -Force)).Thumbprint")
+            echo "{\"bundle\":{\"windows\":{\"certificateThumbprint\":\"$thumbprint\",\"digestAlgorithm\":\"sha256\",\"timestampUrl\":\"http://timestamp.digicert.com\"}}}" > desktop/src-tauri/tauri.windows-sign.conf.json
+            flags+=(--config tauri.windows-sign.conf.json)
+          fi
+          echo "TAURI_FLAGS=${flags[*]}" >> "$GITHUB_ENV"
+
+      - name: Build the installers (tauri build)
+        working-directory: desktop
+        run: |
+          # shellcheck disable=SC2086
+          npx tauri build --bundles "${{ matrix.bundles }}" ${{ matrix.rust_target && format('--target {0}', matrix.rust_target) || '' }} $TAURI_FLAGS
+
+      - name: Collect installers
+        run: |
+          bundle_dir=desktop/src-tauri/target/release/bundle
+          [ -d "desktop/src-tauri/target/${{ matrix.rust_target }}/release/bundle" ] && bundle_dir="desktop/src-tauri/target/${{ matrix.rust_target }}/release/bundle"
+          python scripts/collect_artifacts.py --target '${{ matrix.target }}' --out release-assets --bundle-dir "$bundle_dir"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installers-${{ matrix.target }}
+          path: release-assets/*
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Draft release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # the only job that may create a release
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: installers-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Checksums and update manifest
+        run: |
+          cd release-assets
+          python ../scripts/make_latest_json.py --assets . --repo "$GITHUB_REPOSITORY" --tag "$GITHUB_REF_NAME" > latest.json || rm -f latest.json
+          sha256sum -- * > ../SHA256SUMS
+          mv ../SHA256SUMS .
+          ls -l
+
+      - name: Create or update the draft release
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" release-assets/* --clobber   # a re-run replaces files in the same release
+          else
+            gh release create "$GITHUB_REF_NAME" release-assets/* --draft --verify-tag \
+              --title "Oly $GITHUB_REF_NAME" --generate-notes
+          fi

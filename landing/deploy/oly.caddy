@@ -1,0 +1,9 @@
+
+# Oly (oly.ir): its own container `oly-web` (compose project oly-landing in /opt/oly/landing). Nothing above is changed.
+oly.ir, http://oly.ir {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	reverse_proxy oly-web:80
+}

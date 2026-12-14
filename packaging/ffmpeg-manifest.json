@@ -1,0 +1,41 @@
+{
+  "version": "8.1.4",
+  "license": "LGPL-2.1-or-later or LGPL-3.0-or-later (never built with --enable-gpl or --enable-nonfree)",
+  "source_offer": "https://ffmpeg.org/releases/ffmpeg-8.1.4.tar.xz",
+  "targets": {
+    "windows-x64": {
+      "kind": "archive",
+      "url": "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-12-11-12-45/ffmpeg-n8.1.4-18-g22b33bc196-win64-lgpl-8.1.zip",
+      "sha256": "5f7b5e9be1082a7bc39934397be915cdacbf6a218e19dbed370aed33c056277f",
+      "build_recipe": "https://github.com/BtbN/FFmpeg-Builds"
+    },
+    "linux-x64": {
+      "kind": "archive",
+      "url": "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-12-11-12-45/ffmpeg-n8.1.4-18-g22b33bc196-linux64-lgpl-8.1.tar.xz",
+      "sha256": "aba27ede3d2d39b153e55073c6f23b646a10c5e5c2196518973befadfc509f73",
+      "build_recipe": "https://github.com/BtbN/FFmpeg-Builds"
+    },
+    "macos-arm64": {
+      "kind": "source",
+      "ffmpeg": {
+        "url": "https://ffmpeg.org/releases/ffmpeg-8.1.4.tar.xz",
+        "sha256": "8155bdaf6640bfcec206d543a152832d1737a225eb64edf7d9e4f912f0f04bac"
+      },
+      "lame": {
+        "url": "https://downloads.sourceforge.net/project/lame/lame/3.100/lame-3.100.tar.gz",
+        "sha256": "ddfe36cab873794038ae2c1210557ad34857a4b6bdc515785d1da9e175b1da1e"
+      }
+    },
+    "macos-x64": {
+      "kind": "source",
+      "ffmpeg": {
+        "url": "https://ffmpeg.org/releases/ffmpeg-8.1.4.tar.xz",
+        "sha256": "8155bdaf6640bfcec206d543a152832d1737a225eb64edf7d9e4f912f0f04bac"
+      },
+      "lame": {
+        "url": "https://downloads.sourceforge.net/project/lame/lame/3.100/lame-3.100.tar.gz",
+        "sha256": "ddfe36cab873794038ae2c1210557ad34857a4b6bdc515785d1da9e175b1da1e"
+      }
+    }
+  }
+}

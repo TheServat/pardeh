@@ -70,5 +70,7 @@ export const ICONS = {
 export type IconName = keyof typeof ICONS
 
 /** Direction-bearing glyphs are mirrored in right-to-left layouts. */
-export const MIRRORED: ReadonlySet<IconName> = new Set<IconName>(['play', 'skip-next', 'skip-prev', 'chevron-left', 'chevron-right', 'arrow-left', 'arrow-right', 'playlist', 'external'])
+// Media transport icons (play, skip) are never mirrored: they describe playback direction, which is the same in
+// every language (Material bidirectionality guidelines; YouTube and other players do the same).
+export const MIRRORED: ReadonlySet<IconName> = new Set<IconName>(['chevron-left', 'chevron-right', 'arrow-left', 'arrow-right', 'playlist', 'external'])
 export const iconNames = Object.keys(ICONS) as IconName[]
