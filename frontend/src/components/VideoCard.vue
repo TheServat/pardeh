@@ -4,6 +4,7 @@ import { t } from '../i18n'
 import { formatTime } from '../lib/cues'
 import { resumePercent } from '../lib/playerLogic'
 import { useJob } from '../stores'
+import Icon from './Icon.vue'
 import ProgressRing from './ProgressRing.vue'
 import { comprehension } from '../learningStore'
 import VideoMenu from './VideoMenu.vue'
@@ -23,6 +24,7 @@ const resume = computed(() => resumePercent(props.video.position, props.video.du
       <span v-if="dl.state === 'running' || dl.state === 'queued'" class="ring-over"><ProgressRing :progress="dl" :size="52" /></span>
       <span v-else-if="!video.playable" class="badge-pending">{{ t('pending') }}</span>
       <span v-if="comprehension[video.id] != null" class="comp-badge" :title="t('ln_comprehension')" data-testid="comp-badge">{{ comprehension[video.id] }}%</span>
+      <span v-if="video.watched_at" class="watched-badge" :title="t('ln_watched')" data-testid="watched-badge"><Icon name="check" :size="14" /></span>
       <span v-if="resume" class="resume"><i :style="{ width: resume + '%' }" /></span>
     </span>
     <span class="meta">

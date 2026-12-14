@@ -3,6 +3,7 @@ export interface Video {
   id: number; title: string; duration: number; source_url: string | null; youtube_id: string | null
   status: string; position: number; created_at: string; categories: string[]; tags: string[]
   subtitles: SubInfo[]; has_thumb: boolean; playable: boolean
+  watched_at?: number | null; position_at?: number
 }
 export interface Playlist { id: number; name: string; source_url: string | null; count: number }
 export interface PlaylistDetail extends Omit<Playlist, 'count'> { videos: Video[] }

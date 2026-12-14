@@ -87,3 +87,16 @@
 .audio-cover::before { content: ''; position: absolute; inset: 0; background: rgba(8,7,12,.72); }
 .audio-cover > * { position: relative; }
 .sleep-left { font-size: .7rem; margin-inline-start: .2rem; }
+
+/* ---- autoplay countdown, watched badge, library filters -------------------------------- */
+.stage { position: relative; }
+.autoplay-overlay { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; background: #000c; cursor: pointer; }
+.autoplay-box { cursor: default; text-align: center; display: grid; gap: .6rem; padding: 1.2rem 1.6rem; max-width: 90%; }
+.autoplay-box .row { justify-content: center; }
+.autoplay-title { font-weight: 700; font-size: 1.1rem; margin: 0; }
+.watched-badge { position: absolute; inset-block-start: 8px; inset-inline-start: 8px; background: #000b; color: var(--ok); width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; }
+.filters { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-block: .5rem; }
+.filters .seg { display: inline-flex; border: 1px solid var(--border, #444); border-radius: 8px; overflow: hidden; }
+.filters .seg button { background: none; border: 0; color: inherit; padding: .3rem .7rem; cursor: pointer; font: inherit; }
+.filters .seg button[aria-pressed='true'] { background: var(--accent, #6d5efc); color: #fff; }
+.filters label.opt { display: inline-flex; gap: .3rem; align-items: center; font-size: .9rem; }

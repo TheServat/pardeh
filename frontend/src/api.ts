@@ -33,6 +33,7 @@ export const api = {
   patchVideo: (id: number, body: { title?: string; categories?: string[]; tags?: string[] }) => req<Video>('PATCH', `/videos/${id}`, body),
   deleteVideo: (id: number) => req<void>('DELETE', `/videos/${id}`),
   savePosition: (id: number, position: number) => req<void>('POST', `/videos/${id}/position`, { position }),
+  setWatched: (id: number, watched: boolean) => req<void>('PUT', `/videos/${id}/watched`, { watched }),
   importPath: (path: string, copy_file = false) => req<{ id: number }>('POST', '/videos/import', { path, copy_file }),
   upload: async (file: File) => {
     const fd = new FormData(); fd.append('file', file)

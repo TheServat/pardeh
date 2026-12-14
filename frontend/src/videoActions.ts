@@ -18,6 +18,7 @@ export function videoMenuItems(v: Video, playlists: Playlist[], opts: { onWatchP
     id: 'playlist', label: t('menu_addToPlaylist'), icon: 'playlist-add',
     children: playlists.length ? playlists.map((p) => ({ id: 'pl:' + p.id, label: p.name, icon: 'playlist' as const })) : [{ id: 'none', label: t('menu_noPlaylists'), disabled: true }],
   })
+  if (v.playable) items.push({ id: 'watched', label: v.watched_at ? t('ln_markUnwatched') : t('ln_markWatched'), icon: 'check' })
   items.push({ id: 'tags', label: t('menu_editTags'), icon: 'tag' })
   if (v.source_url) items.push({ id: 'refetch', label: t('menu_refetch'), icon: 'refresh', separatorBefore: true })
   items.push({ id: 'generate', label: t('menu_generate'), icon: 'subtitles', disabled: !v.playable, separatorBefore: !v.source_url })
@@ -34,6 +35,7 @@ export async function runVideoAction(id: string, v: Video, router: Router): Prom
   try {
     if (id === 'open') await router.push(`/watch/${v.id}`)
     else if (id.startsWith('pl:')) { await api.addToPlaylist(Number(id.slice(3)), v.id); notify('success', t('menu_added')) }
+    else if (id === 'watched') { await api.setWatched(v.id, !v.watched_at); videosChanged.value++ }  // absolute value: a repeat is harmless
     else if (id === 'tags') await router.push({ path: `/watch/${v.id}`, hash: '#organize' })
     else if (id === 'summary') await router.push({ path: `/watch/${v.id}`, hash: '#insights' })
     else if (id === 'refetch') { await api.fetchSubs(v.id); notify('success', t('menu_queued')) }

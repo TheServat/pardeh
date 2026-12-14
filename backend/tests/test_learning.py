@@ -231,3 +231,39 @@ def test_reveal_opens_the_stored_path_only(env, vid, monkeypatch):
     monkeypatch.setattr(shell, "reveal_in_file_manager", lambda p: False)
     assert env.post(f"/api/videos/{vid}/reveal").status_code == 422
     assert env.post("/api/videos/999/reveal").status_code == 404
+
+
+# ---- watched state --------------------------------------------------------
+def _watched_at(env, vid):
+    return env.get(f"/api/videos/{vid}").json()["watched_at"]
+
+
+def test_crossing_ninety_percent_marks_watched_once(env, vid):
+    with env.svc.db.tx() as c:
+        c.execute("UPDATE videos SET duration=100 WHERE id=?", (vid,))
+    for pos in (10, 89.9):
+        env.post(f"/api/videos/{vid}/position", json={"position": pos})
+        assert _watched_at(env, vid) is None
+    env.post(f"/api/videos/{vid}/position", json={"position": 90})
+    first = _watched_at(env, vid)
+    assert first is not None
+    env.post(f"/api/videos/{vid}/position", json={"position": 95})  # later saves keep the first stamp
+    assert _watched_at(env, vid) == first
+
+
+def test_manual_mark_is_idempotent_and_unwatched_sticks_while_the_position_stays_past_the_line(env, vid):
+    with env.svc.db.tx() as c:
+        c.execute("UPDATE videos SET duration=100, position=95 WHERE id=?", (vid,))
+    assert env.put(f"/api/videos/{vid}/watched", json={"watched": True}).status_code == 204
+    first = _watched_at(env, vid)
+    env.put(f"/api/videos/{vid}/watched", json={"watched": True})
+    assert _watched_at(env, vid) == first
+    env.put(f"/api/videos/{vid}/watched", json={"watched": False})
+    assert _watched_at(env, vid) is None
+    env.post(f"/api/videos/{vid}/position", json={"position": 96})  # the player flushing its place must not undo the choice
+    assert _watched_at(env, vid) is None
+    env.post(f"/api/videos/{vid}/position", json={"position": 5})   # watching again from the start ...
+    env.post(f"/api/videos/{vid}/position", json={"position": 91})  # ... and finishing marks it again
+    assert _watched_at(env, vid) is not None
+    assert env.put("/api/videos/9999/watched", json={"watched": True}).status_code == 404
+    assert env.put(f"/api/videos/{vid}/watched", json={"watched": "x"}).status_code == 422

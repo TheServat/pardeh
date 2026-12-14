@@ -20,6 +20,9 @@ import { openMini, shouldMini } from '../miniplayer'
 import VideoInsights from '../components/VideoInsights.vue'
 import { t } from '../i18n'
 import { formatTime, parseCues, type Cue } from '../lib/cues'
+import AutoplayCountdown from '../components/AutoplayCountdown.vue'
+import { useCountdown } from '../lib/countdown'
+import { videosChanged } from '../videoActions'
 import { onJobFinished, useJob } from '../stores'
 import { guard, notify, toastError } from '../toasts'
 import type { PlaylistDetail, Video } from '../types'
@@ -204,7 +207,17 @@ const neighbour = (d: number) => { const l = playlist.value?.videos ?? []; for (
 const prev = computed(() => neighbour(-1)); const next = computed(() => neighbour(1))
 const upNext = computed(() => (playlist.value?.videos ?? []).slice(Math.max(index.value, 0)))
 const go = (v?: Video) => { if (v) void router.push({ path: `/watch/${v.id}`, query: route.query }) }
-const onEnded = () => { if (autoplay.value) go(next.value) }
+const countdown = useCountdown(5, () => go(next.value))
+async function onEnded(): Promise<void> {
+  if (video.value?.duration) await api.savePosition(video.value.id, video.value.duration).catch(() => undefined)  // the end counts as watched
+  void refreshVideo()
+  if (autoplay.value && next.value) countdown.start()
+}
+async function refreshVideo(): Promise<void> {
+  try { const v = await api.video(idNum()); if (v.id === idNum()) video.value = v } catch { /* the badge is optional */ }
+}
+watch(videosChanged, () => { void refreshVideo() })  // "mark watched" from the menu
+watch(() => props.id, () => countdown.cancel())  // a manual jump to another video drops a pending autoplay
 
 let saving = false
 async function savePos(sec: number): Promise<void> {
@@ -242,6 +255,7 @@ const delSub = (lang: string) => guard(async () => { if (confirm(t('deleteConfir
         @fa-track="setFaTrack" @ended="onEnded" @next="go(next)" @prev="go(prev)" @position="savePos" @theater="toggleTheater"
         @word="openWord" @bookmark="addBookmark" @offset="setOffset" :blur-fa="blurFa" :statuses="statuses" :title="video.title" @blur-fa="setBlur" />
       <p v-else class="muted pending-note">{{ t('pending') }}</p>
+      <AutoplayCountdown v-if="countdown.left.value !== null && next" :title="next.title" :left="countdown.left.value" @cancel="countdown.cancel" @now="countdown.cancel(); go(next)" />
 
       <div class="info">
         <div class="watch-head"><h1 class="watch-title">{{ video.title }}</h1><VideoMenu :video="video" on-watch-page @deleted="router.push('/')" /></div>

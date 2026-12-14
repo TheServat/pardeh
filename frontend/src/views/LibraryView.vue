@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { api } from '../api'
 import Button from '../components/Button.vue'
 import ContinueShelf from '../components/ContinueShelf.vue'
@@ -9,9 +10,10 @@ import VideoCard from '../components/VideoCard.vue'
 import { t } from '../i18n'
 import { formatTime } from '../lib/cues'
 import { comprehension, loadComprehension } from '../learningStore'
-import { sortByComprehension, type SortKey } from '../lib/wordStatus'
+import { sortByComprehension } from '../lib/wordStatus'
 import { resumePercent } from '../lib/playerLogic'
 import { categoryShelves, continueWatching } from '../lib/shelves'
+import { COMP_STEPS, EMPTY_FILTERS, filtersToQuery, hasLocalFilters, matchesFilters, parseFilters, sameFilters, type LibraryFilters, type WatchFilter } from '../lib/libraryFilter'
 import { onJobFinished } from '../stores'
 import { videosChanged } from '../videoActions'
 import { notify, toastError } from '../toasts'
@@ -21,15 +23,26 @@ const videos = ref<Video[]>([])
 const cats = ref<NameCount[]>([])
 const tags = ref<NameCount[]>([])
 const lists = ref<Playlist[]>([])
-const q = ref(''); const category = ref(''); const tag = ref('')
-const sort = ref<SortKey>('newest')
-const sorted = computed(() => sortByComprehension(videos.value, sort.value, comprehension))
+const route = useRoute(); const router = useRouter()
+const filters = ref<LibraryFilters>(parseFilters(route.query))  // the URL query is the source of truth (shareable, back button works)
+const q = computed({ get: () => filters.value.q, set: (v: string) => { filters.value = { ...filters.value, q: v } } })
+const category = computed({ get: () => filters.value.category, set: (v: string) => { filters.value = { ...filters.value, category: v } } })
+const tag = computed({ get: () => filters.value.tag, set: (v: string) => { filters.value = { ...filters.value, tag: v } } })
+const sort = computed({ get: () => filters.value.sort, set: (v: LibraryFilters['sort']) => { filters.value = { ...filters.value, sort: v } } })
+const setFilter = <K extends keyof LibraryFilters>(k: K, v: LibraryFilters[K]) => { filters.value = { ...filters.value, [k]: v } }
+watch(filters, (f) => { if (route.path === '/' && !sameFilters(f, parseFilters(route.query))) void router.replace({ query: filtersToQuery(f) }) })
+watch(() => route.query, (qy) => { if (route.path !== '/') return  // leaving the page must not rewrite the next URL
+  const f = parseFilters(qy); if (!sameFilters(f, filters.value)) filters.value = f })
+const statusOptions: { id: WatchFilter; label: string }[] = [
+  { id: '', label: 'ln_filterAll' }, { id: 'unwatched', label: 'ln_filterUnwatched' }, { id: 'progress', label: 'ln_filterProgress' }, { id: 'watched', label: 'ln_filterWatched' }]
+const visible = computed(() => videos.value.filter((v) => matchesFilters(v, filters.value, comprehension)))
+const sorted = computed(() => sortByComprehension(visible.value, sort.value, comprehension))
 const url = ref(''); const path = ref(''); const showAdd = ref(false)
 const loading = ref(true)
 let ctl: AbortController | null = null
 let seq = 0
 
-const filtering = computed(() => !!(q.value || category.value || tag.value))
+const filtering = computed(() => !!(q.value || category.value || tag.value) || hasLocalFilters(filters.value))
 const resumeList = computed(() => (filtering.value ? [] : continueWatching(videos.value)))
 const hero = computed(() => (filtering.value ? undefined : resumeList.value[0] ?? videos.value.find((v) => v.playable)))
 const shelves = computed(() => (filtering.value ? [] : categoryShelves(videos.value)))
@@ -91,6 +104,15 @@ async function upload(e: Event): Promise<void> {
       <Button variant="primary" icon="plus" :pressed="showAdd" @click="showAdd = !showAdd">{{ t('addVideo') }}</Button>
     </div>
 
+    <div class="filters" role="group" :aria-label="t('ln_filterStatus')" data-testid="filters">
+      <span class="seg"><button v-for="o in statusOptions" :key="o.id" type="button" :aria-pressed="filters.status === o.id" :data-testid="'status-' + (o.id || 'all')" @click="setFilter('status', o.id)">{{ t(o.label) }}</button></span>
+      <label class="opt"><input type="checkbox" :checked="filters.short" data-testid="f-short" @change="setFilter('short', ($event.target as HTMLInputElement).checked)" /> {{ t('ln_filterShort') }}</label>
+      <label class="opt"><input type="checkbox" :checked="filters.fa" data-testid="f-fa" @change="setFilter('fa', ($event.target as HTMLInputElement).checked)" /> {{ t('ln_filterFa') }}</label>
+      <label class="opt">{{ t('ln_filterComp') }}
+        <select :value="filters.comp" data-testid="f-comp" @change="setFilter('comp', Number(($event.target as HTMLSelectElement).value))"><option :value="0">{{ t('ln_filterAny') }}</option><option v-for="c in COMP_STEPS" :key="c" :value="c">{{ c }}%</option></select></label>
+      <Button v-if="hasLocalFilters(filters)" size="sm" icon="close" @click="filters = { ...EMPTY_FILTERS, q, category, tag, sort }">{{ t('ln_clearFilters') }}</Button>
+    </div>
+
     <div v-if="showAdd || !videos.length && !loading" class="add-box">
       <form class="row" @submit.prevent="submit">
         <input v-model="url" class="grow" dir="ltr" :placeholder="t('pasteUrl')" data-testid="url-input" required />
@@ -105,7 +127,7 @@ async function upload(e: Event): Promise<void> {
 
     <div v-if="loading" class="rail" aria-busy="true"><div v-for="i in 6" :key="i" class="skel-card"><div class="skel" /><div class="skel line" /></div></div>
     <EmptyState v-else-if="!videos.length && !filtering" :title="t('emptyTitle')" :hint="t('empty')" />
-    <EmptyState v-else-if="!videos.length" :title="t('noResults')" />
+    <EmptyState v-else-if="!videos.length || !visible.length" :title="t('noResults')" />
 
     <template v-else>
       <ContinueShelf v-if="!filtering" />

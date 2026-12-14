@@ -21,6 +21,10 @@ export const learningFa: Record<string, string> = {
   ln_expand: 'بازکردن پخش‌کننده', ln_palette: 'جستجوی سریع', ln_palettePlaceholder: 'ویدیو، فهرست یا فرمان…',
   ln_kind_video: 'ویدیو', ln_kind_playlist: 'فهرست', ln_kind_command: 'فرمان',
   sc_loopLine: 'تکرار خط جاری', sc_autoPause: 'توقف پس از هر خط', sc_bookmark: 'نشانک', sc_syncOffset: 'جلو/عقب بردن زیرنویس ۰٫۱ ثانیه', sc_palette: 'جستجوی سریع',
+ ln_markWatched: 'علامت‌گذاری به‌عنوان دیده‌شده', ln_markUnwatched: 'علامت‌گذاری به‌عنوان دیده‌نشده', ln_watched: 'دیده‌شده',
+  ln_upNextIn: 'ویدیوی بعدی تا', ln_seconds: 'ثانیه دیگر', ln_playNow: 'پخش همین حالا', ln_cancelAutoplay: 'لغو پخش خودکار (Esc)',
+  ln_filterAll: 'همه', ln_filterUnwatched: 'دیده‌نشده', ln_filterProgress: 'نیمه‌تمام', ln_filterWatched: 'دیده‌شده', ln_filterShort: 'کمتر از ۲۰ دقیقه',
+  ln_filterFa: 'دارای زیرنویس فارسی', ln_filterComp: 'درک حداقل', ln_filterAny: 'هر مقدار', ln_filterStatus: 'وضعیت تماشا', ln_clearFilters: 'پاک‌کردن فیلترها',
 }
 export const learningEn: Record<string, string> = {
  menu_more: 'More options', menu_confirm: 'Sure? Press again', menu_open: 'Open', menu_addToPlaylist: 'Add to playlist',
@@ -44,4 +48,8 @@ export const learningEn: Record<string, string> = {
   ln_expand: 'Expand player', ln_palette: 'Quick search', ln_palettePlaceholder: 'Video, playlist or command…',
   ln_kind_video: 'Video', ln_kind_playlist: 'Playlist', ln_kind_command: 'Command',
   sc_loopLine: 'Repeat current line', sc_autoPause: 'Pause after each line', sc_bookmark: 'Bookmark', sc_syncOffset: 'Shift subtitles by 0.1 s', sc_palette: 'Quick search',
+ ln_markWatched: 'Mark as watched', ln_markUnwatched: 'Mark as unwatched', ln_watched: 'Watched',
+  ln_upNextIn: 'Next video in', ln_seconds: 's', ln_playNow: 'Play now', ln_cancelAutoplay: 'Cancel autoplay (Esc)',
+  ln_filterAll: 'All', ln_filterUnwatched: 'Unwatched', ln_filterProgress: 'In progress', ln_filterWatched: 'Watched', ln_filterShort: 'Under 20 min',
+  ln_filterFa: 'Has Persian subtitles', ln_filterComp: 'Comprehension at least', ln_filterAny: 'Any', ln_filterStatus: 'Watch status', ln_clearFilters: 'Clear filters',
 }

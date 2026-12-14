@@ -13,6 +13,7 @@ from .search import delete_cues, replace_cues
 from .settings import SettingsStore
 
 VIDEO_EXTS = {".mp4", ".mkv", ".webm", ".mov", ".avi", ".m4v"}
+WATCHED_FRACTION = 0.9  # a video counts as watched from 90% of its duration
 LANGS = {"fa", "en", "fa-yt"}  # fa-yt: YouTube machine translation, kept apart from our own `fa`
 
 
@@ -148,8 +149,23 @@ class Library:
         return self.get_video(video_id)
 
     def set_position(self, video_id: int, position: float) -> None:
+        """Save the resume position. Crossing 90% of the duration marks the video watched once; a manual
+        "unwatched" therefore stays until playback crosses the line again (one atomic UPDATE, no read first)."""
         with self.db.tx() as conn:
-            conn.execute("UPDATE videos SET position=?, position_at=CAST(strftime('%s','now') AS INTEGER) WHERE id=?", (max(0.0, position), video_id))
+            conn.execute(
+                "UPDATE videos SET watched_at=CASE WHEN watched_at IS NULL AND duration>0 AND ?1>=duration*?2 AND position<duration*?2 "
+                "THEN CAST(strftime('%s','now') AS INTEGER) ELSE watched_at END, "
+                "position=?1, position_at=CAST(strftime('%s','now') AS INTEGER) WHERE id=?3",
+                (max(0.0, position), WATCHED_FRACTION, video_id))
+
+    def set_watched(self, video_id: int, watched: bool) -> None:
+        """Manual mark. An absolute value, so a retried or doubled request changes nothing more."""
+        with self.db.tx() as conn:
+            cur = conn.execute(
+                "UPDATE videos SET watched_at=CASE WHEN ? THEN COALESCE(watched_at, CAST(strftime('%s','now') AS INTEGER)) ELSE NULL END WHERE id=?",
+                (1 if watched else 0, video_id))
+            if cur.rowcount == 0:
+                raise NotFound("Video not found")
 
     def delete_video(self, video_id: int) -> None:
         row = self.raw_video(video_id)

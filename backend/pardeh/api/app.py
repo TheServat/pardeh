@@ -81,6 +81,10 @@ class PositionBody(BaseModel):
     position: float = Field(ge=0, le=1e7)
 
 
+class WatchedBody(BaseModel):
+    watched: bool
+
+
 class PlaylistBody(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     video_ids: list[int] = []
@@ -182,6 +186,10 @@ def create_app(cfg: AppConfig | None = None, downloader: Downloader | None = Non
     @api.post("/videos/{video_id}/position", status_code=204)
     def set_position(video_id: int, body: PositionBody):
         lib.set_position(video_id, body.position)
+
+    @api.put("/videos/{video_id}/watched", status_code=204)
+    def set_watched(video_id: int, body: WatchedBody):
+        lib.set_watched(video_id, body.watched)
 
     @api.get("/videos/{video_id}/stream")
     def stream(video_id: int):
