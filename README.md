@@ -16,13 +16,14 @@ English subtitles at the same time.
 
 | Area | What you get |
 |---|---|
-| Library | Categories, tags, playlists (YouTube playlists recreated), continue watching, Ctrl+K command palette, search across every subtitle |
+| Library | Categories, tags, playlists (YouTube playlists recreated), continue watching, watched markers, filters kept in the URL (unwatched, in progress, watched, under 20 min, Persian subtitles, comprehension), Ctrl+K command palette, search across every subtitle |
 | Download | YouTube video or playlist via yt-dlp, channel/playlist subscriptions with a background checker, cookie helper for the bot check |
 | Subtitles | Manual or auto YouTube captions rebuilt into sentence-aligned cues from word timing; local Whisper when no English exists; Persian translation (Google, Ollama, OpenRouter, Gemini) |
-| Player | Persian (RTL) and English at once, bilingual transcript, sync offset, cue editor, bookmarks, chapters, seek-bar previews, cinema glow, mini player, audio-only mode with sleep timer |
+| Player | Playlist autoplay with a 5 s cancelable countdown, Persian (RTL) and English at once, bilingual transcript, sync offset, cue editor, bookmarks, chapters, seek-bar previews, cinema glow, mini player, audio-only mode with sleep timer |
 | Learning | Click a word for its meaning, vocabulary with spaced-repetition flashcards, word colours (new / learning / known), comprehension score per video, sentence repeat, auto-pause, blurred Persian until you ask, Anki export with audio and image |
 | AI | Summary article with clickable timestamps, generated chapters, per-task model picker with prices and recommendations |
-| Export | Anki deck (.apkg), MP3 of a video, summary as Markdown |
+| Stats | `/stats`: watch time per day (30 days), words saved and reviewed, review streak, known words, top channels |
+| Export | Anki deck (.apkg), MP3 of a video, summary as Markdown, subtitles as SRT or VTT (optionally with your sync offset), MKV with Persian + English soft subtitles (stream copy) |
 | Phone | Optional LAN access with a QR token, installable PWA |
 
 ## Setup
@@ -116,9 +117,6 @@ and safety notes: [docs/discover.md](docs/discover.md).
 | `?` | all shortcuts |
 
 ## Status / not implemented
-
-* Planned: playlist autoplay with countdown and watched markers, a statistics page, subtitle download (SRT/VTT) and MKV
-  export with both subtitles (the database already has the columns).
 
 * **Parakeet TDT 0.6B v3** engine: interface and Settings entry exist, but the sherpa-onnx path is a stub
   (raises "not implemented"); faster-whisper is complete.
