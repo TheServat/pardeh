@@ -22,21 +22,38 @@ fn service(app: &AppHandle) -> Arc<FirewallService> {
 }
 
 #[tauri::command]
-pub async fn lan_firewall_check(app: AppHandle, webview: Webview, port: u16) -> Result<CheckOutcome, String> {
+pub async fn lan_firewall_check(
+    app: AppHandle,
+    webview: Webview,
+    port: u16,
+) -> Result<CheckOutcome, String> {
     app::require_engine_page(&app, &webview)?;
     let target = target(&app, port)?;
     let svc = service(&app);
-    tauri::async_runtime::spawn_blocking(move || svc.check(&target)).await.map_err(|e| e.to_string())
+    tauri::async_runtime::spawn_blocking(move || svc.check(&target))
+        .await
+        .map_err(|e| e.to_string())
 }
 
 /// Allow the engine on the local network (one administrator prompt). `allow_public` is the user's explicit second choice.
 #[tauri::command]
-pub async fn lan_firewall_fix(app: AppHandle, webview: Webview, port: u16, allow_public: bool) -> Result<FixOutcome, String> {
+pub async fn lan_firewall_fix(
+    app: AppHandle,
+    webview: Webview,
+    port: u16,
+    allow_public: bool,
+) -> Result<FixOutcome, String> {
     app::require_engine_page(&app, &webview)?;
     let Target { program, port } = target(&app, port)?;
     let svc = service(&app);
-    let plan = FixPlan { program, port, allow_public };
-    tauri::async_runtime::spawn_blocking(move || svc.fix(&plan)).await.map_err(|e| e.to_string())
+    let plan = FixPlan {
+        program,
+        port,
+        allow_public,
+    };
+    tauri::async_runtime::spawn_blocking(move || svc.fix(&plan))
+        .await
+        .map_err(|e| e.to_string())
 }
 
 /// Open the operating system's network settings, where a Public network can be switched to Private.

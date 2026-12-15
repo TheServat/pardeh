@@ -51,20 +51,32 @@ impl UpdateState {
 fn classify(err: &tauri_plugin_updater::Error) -> FailKind {
     use tauri_plugin_updater::Error;
     match err {
-        Error::Reqwest(e) if e.is_connect() || e.is_timeout() || e.is_request() => FailKind::Offline,
+        Error::Reqwest(e) if e.is_connect() || e.is_timeout() || e.is_request() => {
+            FailKind::Offline
+        }
         Error::Minisign(_) | Error::SignatureUtf8(_) => FailKind::Signature,
         _ => FailKind::Other,
     }
 }
 
 fn failure(stage: Stage, err: &tauri_plugin_updater::Error) -> Failure {
-    Failure { stage, kind: classify(err), message: err.to_string() }
+    Failure {
+        stage,
+        kind: classify(err),
+        message: err.to_string(),
+    }
 }
 
 fn info_of(update: &Update) -> UpdateInfo {
     UpdateInfo {
         version: update.version.clone(),
-        notes: update.body.clone().unwrap_or_default().chars().take(NOTES_MAX_CHARS).collect(),
+        notes: update
+            .body
+            .clone()
+            .unwrap_or_default()
+            .chars()
+            .take(NOTES_MAX_CHARS)
+            .collect(),
         date: update.date.map(|d| d.to_string()),
     }
 }
@@ -88,13 +100,21 @@ pub async fn check(app: &AppHandle) -> Snapshot {
     let result = match outcome {
         Ok(Ok(found)) => Ok(found),
         Ok(Err(err)) => Err(failure(Stage::Check, &err)),
-        Err(_) => Err(Failure { stage: Stage::Check, kind: FailKind::Offline, message: "the update server did not answer".into() }),
+        Err(_) => Err(Failure {
+            stage: Stage::Check,
+            kind: FailKind::Offline,
+            message: "the update server did not answer".into(),
+        }),
     };
     let found = result.as_ref().ok().cloned().flatten();
-    let applied = lock(&state.machine).finish_check(generation, result.map(|f| f.as_ref().map(info_of)));
+    let applied =
+        lock(&state.machine).finish_check(generation, result.map(|f| f.as_ref().map(info_of)));
     if applied {
         // A stale result is dropped together with its package.
-        *lock(&state.pending) = found.map(|update| Pending { update, bytes: None });
+        *lock(&state.pending) = found.map(|update| Pending {
+            update,
+            bytes: None,
+        });
     }
     state.snapshot()
 }
@@ -114,7 +134,11 @@ async fn run_download(app: &AppHandle, generation: u64) {
     let state = app.state::<UpdateState>();
     let Some(update) = lock(&state.pending).as_ref().map(|p| p.update.clone()) else {
         let message = "the update is no longer available".to_string();
-        let err = Failure { stage: Stage::Download, kind: FailKind::Other, message };
+        let err = Failure {
+            stage: Stage::Download,
+            kind: FailKind::Other,
+            message,
+        };
         lock(&state.machine).finish_download(generation, Err(err));
         return;
     };
@@ -129,8 +153,10 @@ async fn run_download(app: &AppHandle, generation: u64) {
             .download(
                 move |chunk, total| {
                     received += chunk as u64;
-                    on_chunk_progress.store(started.elapsed().as_millis() as u64, Ordering::Relaxed);
-                    if received - reported >= PROGRESS_STEP || total.is_some_and(|t| received >= t) {
+                    on_chunk_progress
+                        .store(started.elapsed().as_millis() as u64, Ordering::Relaxed);
+                    if received - reported >= PROGRESS_STEP || total.is_some_and(|t| received >= t)
+                    {
                         reported = received;
                         let state = on_chunk_app.state::<UpdateState>();
                         lock(&state.machine).progress(generation, received, total);
@@ -148,7 +174,8 @@ async fn run_download(app: &AppHandle, generation: u64) {
             if abort.is_finished() {
                 return;
             }
-            let idle = (started.elapsed().as_millis() as u64).saturating_sub(last_progress.load(Ordering::Relaxed));
+            let idle = (started.elapsed().as_millis() as u64)
+                .saturating_sub(last_progress.load(Ordering::Relaxed));
             if idle > STALL_TIMEOUT.as_millis() as u64 {
                 abort.abort();
                 return;
@@ -160,7 +187,11 @@ async fn run_download(app: &AppHandle, generation: u64) {
     let result = match outcome {
         Ok(Ok(bytes)) => Ok(bytes),
         Ok(Err(err)) => Err(failure(Stage::Download, &err)),
-        Err(_) => Err(Failure { stage: Stage::Download, kind: FailKind::Offline, message: "the download stalled".into() }),
+        Err(_) => Err(Failure {
+            stage: Stage::Download,
+            kind: FailKind::Offline,
+            message: "the download stalled".into(),
+        }),
     };
     let (bytes, status) = match result {
         Ok(bytes) => (Some(bytes), Ok(())),
@@ -181,10 +212,16 @@ pub fn install(app: &AppHandle) -> Snapshot {
     if lock(&state.machine).begin_install().is_none() {
         return state.snapshot(); // not ready, or a second click: nothing to do
     }
-    let held = lock(&state.pending).as_ref().and_then(|p| p.bytes.clone().map(|b| (p.update.clone(), b)));
+    let held = lock(&state.pending)
+        .as_ref()
+        .and_then(|p| p.bytes.clone().map(|b| (p.update.clone(), b)));
     let Some((update, bytes)) = held else {
         let message = "the downloaded update is gone; download it again".to_string();
-        lock(&state.machine).fail_install(Failure { stage: Stage::Install, kind: FailKind::Other, message });
+        lock(&state.machine).fail_install(Failure {
+            stage: Stage::Install,
+            kind: FailKind::Other,
+            message,
+        });
         return state.snapshot();
     };
     // The engine's files must not be in use while the installer replaces them.
@@ -201,7 +238,11 @@ pub fn install(app: &AppHandle) -> Snapshot {
 }
 
 #[tauri::command]
-pub fn update_state(app: AppHandle, webview: Webview, state: State<'_, UpdateState>) -> Result<Snapshot, String> {
+pub fn update_state(
+    app: AppHandle,
+    webview: Webview,
+    state: State<'_, UpdateState>,
+) -> Result<Snapshot, String> {
     app::require_engine_page(&app, &webview)?;
     Ok(state.snapshot())
 }
@@ -223,7 +264,9 @@ pub async fn update_install(app: AppHandle, webview: Webview) -> Result<Snapshot
     app::require_engine_page(&app, &webview)?;
     // Blocking work (engine shutdown, installer start) must not sit on the async runtime threads.
     let worker = app.clone();
-    Ok(tauri::async_runtime::spawn_blocking(move || install(&worker))
-        .await
-        .unwrap_or_else(|_| app.state::<UpdateState>().snapshot()))
+    Ok(
+        tauri::async_runtime::spawn_blocking(move || install(&worker))
+            .await
+            .unwrap_or_else(|_| app.state::<UpdateState>().snapshot()),
+    )
 }

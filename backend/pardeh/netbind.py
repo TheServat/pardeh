@@ -58,6 +58,9 @@ def _open(host: str, port: int) -> socket.socket:
         else:
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)  # a restart must not wait for TIME_WAIT
         sock.bind((host, port))
+        # Listening makes the hold real on Linux and macOS: two SO_REUSEADDR sockets may share a port until one of
+        # them listens. The server accepts on this same socket later; listen() again there is harmless.
+        sock.listen(128)
         sock.set_inheritable(True)
         return sock
     except OSError:

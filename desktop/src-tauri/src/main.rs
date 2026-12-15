@@ -10,10 +10,10 @@ mod job;
 mod speech;
 mod tray;
 mod update_machine;
+mod updater;
 mod watchdog;
 #[cfg(windows)]
 mod webview_guard;
-mod updater;
 
 fn main() {
     // The elevated copy started by the "allow Oly on my network" button: change the firewall, show no window, exit.

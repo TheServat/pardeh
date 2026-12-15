@@ -85,7 +85,12 @@ fn should_retry(err: &BackendError, attempt: u32) -> bool {
 
 /// First choice for a start: the stable `preferred` port if it was not tried yet and can be bound now, else a fresh random one.
 /// `probe` tells whether a port can be bound at this moment (the engine binds it right after; a lost race is the retry's job).
-fn choose_port(preferred: Option<u16>, tried: &[u16], probe: impl Fn(u16) -> bool, bind: impl FnMut() -> io::Result<u16>) -> io::Result<u16> {
+fn choose_port(
+    preferred: Option<u16>,
+    tried: &[u16],
+    probe: impl Fn(u16) -> bool,
+    bind: impl FnMut() -> io::Result<u16>,
+) -> io::Result<u16> {
     match preferred {
         Some(port) if !tried.contains(&port) && probe(port) => Ok(port),
         _ => pick_port(bind, tried),
@@ -99,9 +104,17 @@ const STABLE_TRIES: u32 = 50;
 
 /// The saved stable port of this user, read from `<dir>/loopback_port`. Picked once (a random free port in `STABLE_RANGE`) and
 /// saved atomically when missing or invalid. The file is only a preference: a taken port falls back to another one for that run.
-pub fn stable_port(dir: &Path, probe: impl Fn(u16) -> bool, mut random: impl FnMut() -> u16) -> Option<u16> {
+pub fn stable_port(
+    dir: &Path,
+    probe: impl Fn(u16) -> bool,
+    mut random: impl FnMut() -> u16,
+) -> Option<u16> {
     let file = dir.join("loopback_port");
-    if let Some(port) = fs::read_to_string(&file).ok().and_then(|t| t.trim().parse::<u16>().ok()).filter(|p| STABLE_RANGE.contains(p)) {
+    if let Some(port) = fs::read_to_string(&file)
+        .ok()
+        .and_then(|t| t.trim().parse::<u16>().ok())
+        .filter(|p| STABLE_RANGE.contains(p))
+    {
         return Some(port);
     }
     let span = u32::from(*STABLE_RANGE.end() - *STABLE_RANGE.start()) + 1;
@@ -137,7 +150,9 @@ fn pick_port(mut bind: impl FnMut() -> io::Result<u16>, tried: &[u16]) -> io::Re
             Err(err) => last = Some(err),
         }
     }
-    Err(last.unwrap_or_else(|| io::Error::other("the operating system kept offering ports that already failed")))
+    Err(last.unwrap_or_else(|| {
+        io::Error::other("the operating system kept offering ports that already failed")
+    }))
 }
 
 pub struct Backend {
@@ -151,7 +166,12 @@ pub struct Backend {
 impl Backend {
     /// Start the engine and block until `/api/health` answers. Retries with a new port if the engine dies early.
     /// `data_dir` is an explicit override; `None` lets the engine use its default folder. Logs go to `logs`.
-    pub fn start(exe: &Path, data_dir: Option<&Path>, logs: &Path, preferred: Option<u16>) -> Result<Self, BackendError> {
+    pub fn start(
+        exe: &Path,
+        data_dir: Option<&Path>,
+        logs: &Path,
+        preferred: Option<u16>,
+    ) -> Result<Self, BackendError> {
         if !exe.is_file() {
             return Err(BackendError::Missing(exe.to_path_buf()));
         }
@@ -169,8 +189,15 @@ impl Backend {
         }
     }
 
-    fn start_once(exe: &Path, data_dir: Option<&Path>, logs: &Path, preferred: Option<u16>, tried: &mut Vec<u16>) -> Result<Self, BackendError> {
-        let port = choose_port(preferred, tried, can_bind, free_port).map_err(BackendError::NoPort)?;
+    fn start_once(
+        exe: &Path,
+        data_dir: Option<&Path>,
+        logs: &Path,
+        preferred: Option<u16>,
+        tried: &mut Vec<u16>,
+    ) -> Result<Self, BackendError> {
+        let port =
+            choose_port(preferred, tried, can_bind, free_port).map_err(BackendError::NoPort)?;
         tried.push(port);
         let token = random_token().map_err(BackendError::Spawn)?;
         let log = open_log(logs).map_err(BackendError::Spawn)?;
@@ -243,9 +270,13 @@ impl Backend {
     /// prove that it knows this launch's token (the token is never sent to it): `proof` = sha256(token ":" challenge) for a fresh
     /// random challenge. A program that merely says "ok" is not our engine, and the token stays with us.
     fn answers_as_our_engine(&self, agent: &ureq::Agent, url: &str) -> bool {
-        let Ok(challenge) = random_token() else { return false };
+        let Ok(challenge) = random_token() else {
+            return false;
+        };
         let challenge = &challenge[..32];
-        let Ok(resp) = agent.get(&format!("{url}?challenge={challenge}")).call() else { return false };
+        let Ok(resp) = agent.get(&format!("{url}?challenge={challenge}")).call() else {
+            return false;
+        };
         resp.status() == 200
             && resp
                 .into_string()
@@ -323,7 +354,9 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 /// True when the engine's log (the last part of it) shows that the server is accepting connections.
 fn log_says_ready(path: &Path) -> bool {
     use std::io::{Read, Seek, SeekFrom};
-    let Ok(mut file) = File::open(path) else { return false };
+    let Ok(mut file) = File::open(path) else {
+        return false;
+    };
     let len = file.metadata().map_or(0, |m| m.len());
     let _ = file.seek(SeekFrom::Start(len.saturating_sub(65_536)));
     let mut tail = Vec::new();
@@ -405,7 +438,10 @@ mod tests {
 
     #[test]
     fn port_failures_get_more_attempts_than_other_early_exits() {
-        assert!(should_retry(&BackendError::PortUnavailable, PORT_ATTEMPTS - 1));
+        assert!(should_retry(
+            &BackendError::PortUnavailable,
+            PORT_ATTEMPTS - 1
+        ));
         assert!(!should_retry(&BackendError::PortUnavailable, PORT_ATTEMPTS));
         assert!(should_retry(&exited(), START_ATTEMPTS - 1));
         assert!(!should_retry(&exited(), START_ATTEMPTS));
@@ -413,7 +449,12 @@ mod tests {
 
     #[test]
     fn errors_a_new_port_cannot_fix_are_not_retried() {
-        for err in [BackendError::AlreadyRunning, BackendError::Timeout, BackendError::LoopbackBlocked, BackendError::Missing("x".into())] {
+        for err in [
+            BackendError::AlreadyRunning,
+            BackendError::Timeout,
+            BackendError::LoopbackBlocked,
+            BackendError::Missing("x".into()),
+        ] {
             assert!(!should_retry(&err, 1), "{err}");
         }
     }
@@ -421,23 +462,53 @@ mod tests {
     #[test]
     fn pick_port_skips_ports_that_already_failed_and_stops_trying() {
         let mut offered = vec![5000, 5000, 5001].into_iter();
-        assert_eq!(pick_port(|| Ok(offered.next().unwrap()), &[5000]).unwrap(), 5001);
+        assert_eq!(
+            pick_port(|| Ok(offered.next().unwrap()), &[5000]).unwrap(),
+            5001
+        );
         // an operating system that only offers a failed port, or only errors, ends in an error instead of looping
         assert!(pick_port(|| Ok(5000), &[5000]).is_err());
         let mut calls = 0;
-        let err = pick_port(|| { calls += 1; Err(io::Error::from_raw_os_error(10013)) }, &[]).unwrap_err();
+        let err = pick_port(
+            || {
+                calls += 1;
+                Err(io::Error::from_raw_os_error(10013))
+            },
+            &[],
+        )
+        .unwrap_err();
         assert_eq!((calls, err.raw_os_error()), (PICK_TRIES, Some(10013)));
         // a transient error is skipped when a later try works
         let mut first = true;
-        assert_eq!(pick_port(|| if std::mem::take(&mut first) { Err(io::Error::other("busy")) } else { Ok(6000) }, &[]).unwrap(), 6000);
+        assert_eq!(
+            pick_port(
+                || if std::mem::take(&mut first) {
+                    Err(io::Error::other("busy"))
+                } else {
+                    Ok(6000)
+                },
+                &[]
+            )
+            .unwrap(),
+            6000
+        );
     }
 
     #[test]
     fn the_stable_port_is_used_while_it_is_free_and_a_new_one_when_it_is_not() {
         let fresh = || Ok(30_001);
-        assert_eq!(choose_port(Some(30_000), &[], |_| true, fresh).unwrap(), 30_000);
-        assert_eq!(choose_port(Some(30_000), &[], |_| false, fresh).unwrap(), 30_001); // taken or excluded: fall back
-        assert_eq!(choose_port(Some(30_000), &[30_000], |_| true, fresh).unwrap(), 30_001); // it already failed this launch
+        assert_eq!(
+            choose_port(Some(30_000), &[], |_| true, fresh).unwrap(),
+            30_000
+        );
+        assert_eq!(
+            choose_port(Some(30_000), &[], |_| false, fresh).unwrap(),
+            30_001
+        ); // taken or excluded: fall back
+        assert_eq!(
+            choose_port(Some(30_000), &[30_000], |_| true, fresh).unwrap(),
+            30_001
+        ); // it already failed this launch
         assert_eq!(choose_port(None, &[], |_| true, fresh).unwrap(), 30_001);
     }
 
@@ -446,7 +517,15 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("oly-port-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         let mut n = 0u16;
-        let first = stable_port(&dir, |_| true, || { n += 7; n }).unwrap();
+        let first = stable_port(
+            &dir,
+            |_| true,
+            || {
+                n += 7;
+                n
+            },
+        )
+        .unwrap();
         assert!(STABLE_RANGE.contains(&first));
         assert_eq!(stable_port(&dir, |_| false, || 1).unwrap(), first); // saved: no new pick, even when it is busy now
         fs::write(dir.join("loopback_port"), "80").unwrap(); // out of range (hand-edited): replaced, not trusted
@@ -470,7 +549,11 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("oly-log-test-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
         let log = dir.join("backend.log");
-        fs::write(&log, "INFO started\nINFO:     Application startup complete.\n").unwrap();
+        fs::write(
+            &log,
+            "INFO started\nINFO:     Application startup complete.\n",
+        )
+        .unwrap();
         assert!(log_says_ready(&log));
         fs::write(&log, "INFO still importing\n").unwrap();
         assert!(!log_says_ready(&log));
@@ -482,17 +565,36 @@ mod tests {
     fn proof_is_sha256_of_token_and_challenge() {
         // sha256("tok:abcd"), computed independently (python hashlib)
         let want = expected_proof("tok", "abcd");
-        assert_eq!(want, "cc5d4f97ca2f6e8c876cc2fc248c4ebbbad53c8cc8b67b34f5dd1d8908a81576");
-        assert!(proof_matches("tok", "abcd", &format!("{{\"status\":\"ok\",\"proof\":\"{want}\"}}")));
+        assert_eq!(
+            want,
+            "cc5d4f97ca2f6e8c876cc2fc248c4ebbbad53c8cc8b67b34f5dd1d8908a81576"
+        );
+        assert!(proof_matches(
+            "tok",
+            "abcd",
+            &format!("{{\"status\":\"ok\",\"proof\":\"{want}\"}}")
+        ));
     }
 
     #[test]
     fn an_impostor_without_the_token_is_rejected() {
         assert!(!proof_matches("tok", "abcd", r#"{"status":"ok"}"#));
-        assert!(!proof_matches("tok", "abcd", r#"{"status":"ok","proof":"00"}"#));
+        assert!(!proof_matches(
+            "tok",
+            "abcd",
+            r#"{"status":"ok","proof":"00"}"#
+        ));
         assert!(!proof_matches("tok", "abcd", "not json"));
         let other = expected_proof("other", "abcd");
-        assert!(!proof_matches("tok", "abcd", &format!("{{\"proof\":\"{other}\"}}")));
-        assert!(!proof_matches("tok", "other-challenge", &format!("{{\"proof\":\"{}\"}}", expected_proof("tok", "abcd"))));
+        assert!(!proof_matches(
+            "tok",
+            "abcd",
+            &format!("{{\"proof\":\"{other}\"}}")
+        ));
+        assert!(!proof_matches(
+            "tok",
+            "other-challenge",
+            &format!("{{\"proof\":\"{}\"}}", expected_proof("tok", "abcd"))
+        ));
     }
 }

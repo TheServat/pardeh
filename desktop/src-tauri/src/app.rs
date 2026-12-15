@@ -124,7 +124,9 @@ pub fn run() {
                 .ok_or("main window is missing")?;
             app.manage(UpdateState::default());
             app.manage(Speaker::detect());
-            app.manage(Arc::new(firewall::FirewallService::new(firewall::system_backend())));
+            app.manage(Arc::new(firewall::FirewallService::new(
+                firewall::system_backend(),
+            )));
             app.manage(AppState {
                 status: Mutex::new(Status::Starting),
                 backend: Mutex::new(None),
@@ -177,7 +179,13 @@ fn launch(app: &AppHandle) {
         Ok(None) => dlog!("engine start superseded (quit or update); stopped it"),
         Err(err) => {
             dlog!("engine start failed: {err}");
-            set_status(app, Status::Failed { message: err.to_string(), code: err.code() });
+            set_status(
+                app,
+                Status::Failed {
+                    message: err.to_string(),
+                    code: err.code(),
+                },
+            );
         }
     }
 }
@@ -191,12 +199,11 @@ fn start_engine(app: &AppHandle, epoch: u64) -> Result<Option<Arc<Backend>>, Bac
     let data = data_dir::override_dir(app);
     // A stable loopback port (saved once per user) keeps what pairs with the engine, such as the browser extension, working
     // across restarts. It is only a preference: a taken or excluded port falls back to another one for that run.
-    let preferred = app
-        .path()
-        .app_config_dir()
-        .ok()
-        .and_then(|dir| crate::backend::stable_port(&dir, crate::backend::can_bind, crate::backend::random_u16));
-    let exe = backend_exe(app).ok_or_else(|| BackendError::Missing(PathBuf::from("pardeh-backend")))?;
+    let preferred = app.path().app_config_dir().ok().and_then(|dir| {
+        crate::backend::stable_port(&dir, crate::backend::can_bind, crate::backend::random_u16)
+    });
+    let exe =
+        backend_exe(app).ok_or_else(|| BackendError::Missing(PathBuf::from("pardeh-backend")))?;
     let backend = Arc::new(Backend::start(&exe, data.as_deref(), &logs, preferred)?);
     // Check and register under one lock: `stop_backend` bumps the epoch before it takes the registered engine, so either
     // it sees this engine (and stops it) or this check sees the new epoch.
@@ -237,7 +244,10 @@ fn supervise(app: &AppHandle, mut backend: Arc<Backend>, epoch: u64) {
         let now = Instant::now();
         if watchdog::was_suspended(watchdog::POLL, now - slept_from) {
             // The computer slept: late answers are not the engine's fault.
-            dlog!("resume from suspend detected ({}s gap)", (now - slept_from).as_secs());
+            dlog!(
+                "resume from suspend detected ({}s gap)",
+                (now - slept_from).as_secs()
+            );
             last_ok = now;
             last_probe = now;
         }
@@ -249,7 +259,10 @@ fn supervise(app: &AppHandle, mut backend: Arc<Backend>, epoch: u64) {
                 last_ok = now;
                 None
             } else {
-                dlog!("engine health probe unanswered for {}s", (now - last_ok).as_secs());
+                dlog!(
+                    "engine health probe unanswered for {}s",
+                    (now - last_ok).as_secs()
+                );
                 watchdog::is_hung(last_ok, now).then_some(Failure::Hung)
             }
         } else {
@@ -269,13 +282,25 @@ fn supervise(app: &AppHandle, mut backend: Arc<Backend>, epoch: u64) {
 
 /// Replace a failed engine. Returns the new engine, or `None` when the budget is used up (error screen shown) or the app
 /// is quitting / updating.
-fn recover(app: &AppHandle, epoch: u64, failed: &Arc<Backend>, mut failure: Failure, budget: &mut RestartLog) -> Option<Arc<Backend>> {
+fn recover(
+    app: &AppHandle,
+    epoch: u64,
+    failed: &Arc<Backend>,
+    mut failure: Failure,
+    budget: &mut RestartLog,
+) -> Option<Arc<Backend>> {
     let state = app.state::<AppState>();
     let failed = Arc::clone(failed);
     loop {
         match &failure {
-            Failure::Exited(status) => dlog!("engine exited unexpectedly ({status}); port {}", failed.port()),
-            Failure::Hung => dlog!("engine alive but unresponsive; stopping it (port {})", failed.port()),
+            Failure::Exited(status) => dlog!(
+                "engine exited unexpectedly ({status}); port {}",
+                failed.port()
+            ),
+            Failure::Hung => dlog!(
+                "engine alive but unresponsive; stopping it (port {})",
+                failed.port()
+            ),
         }
         {
             // Deregister only our own failed engine: a newer launch may already own the slot.
@@ -295,7 +320,13 @@ fn recover(app: &AppHandle, epoch: u64, failed: &Arc<Backend>, mut failure: Fail
                     Failure::Hung => "The Oly engine stopped responding and could not be restarted automatically.".to_owned(),
                 };
                 dlog!("giving up on the engine: {message}");
-                set_status(app, Status::Failed { message, code: "stopped" });
+                set_status(
+                    app,
+                    Status::Failed {
+                        message,
+                        code: "stopped",
+                    },
+                );
                 navigate_to(app, Some(state.splash.clone()));
                 show_main(app);
                 return None;
@@ -349,7 +380,10 @@ fn navigate_to(app: &AppHandle, url: Option<Url>) {
     if let (Some(url), Some(window)) = (url, app.get_webview_window(MAIN_WINDOW)) {
         match window.navigate(url.clone()) {
             Ok(()) => dlog!("navigate to {}", url.origin().ascii_serialization()),
-            Err(err) => dlog!("navigation to {} failed: {err}", url.origin().ascii_serialization()),
+            Err(err) => dlog!(
+                "navigation to {} failed: {err}",
+                url.origin().ascii_serialization()
+            ),
         }
     }
 }
@@ -453,10 +487,25 @@ mod tests {
     #[test]
     fn only_the_engine_origin_matches() {
         let origin = "http://127.0.0.1:4000";
-        assert!(url_in_origin(&"http://127.0.0.1:4000/watch/1?t=3".parse().unwrap(), origin));
-        assert!(!url_in_origin(&"http://127.0.0.1:4001/".parse().unwrap(), origin)); // another local server
-        assert!(!url_in_origin(&"http://localhost:4000/".parse().unwrap(), origin));
-        assert!(!url_in_origin(&"https://127.0.0.1:4000/".parse().unwrap(), origin));
-        assert!(!url_in_origin(&"http://127.0.0.1.evil.example:4000/".parse().unwrap(), origin));
+        assert!(url_in_origin(
+            &"http://127.0.0.1:4000/watch/1?t=3".parse().unwrap(),
+            origin
+        ));
+        assert!(!url_in_origin(
+            &"http://127.0.0.1:4001/".parse().unwrap(),
+            origin
+        )); // another local server
+        assert!(!url_in_origin(
+            &"http://localhost:4000/".parse().unwrap(),
+            origin
+        ));
+        assert!(!url_in_origin(
+            &"https://127.0.0.1:4000/".parse().unwrap(),
+            origin
+        ));
+        assert!(!url_in_origin(
+            &"http://127.0.0.1.evil.example:4000/".parse().unwrap(),
+            origin
+        ));
     }
 }

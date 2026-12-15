@@ -26,7 +26,11 @@ static SINK: OnceLock<Mutex<Sink>> = OnceLock::new();
 /// Start logging into `dir` (created when missing). Later calls are ignored: one log per process.
 pub fn init(dir: &Path) {
     let _ = fs::create_dir_all(dir);
-    let mut sink = Sink { dir: dir.to_path_buf(), file: None, written: 0 };
+    let mut sink = Sink {
+        dir: dir.to_path_buf(),
+        file: None,
+        written: 0,
+    };
     sink.open();
     let _ = SINK.set(Mutex::new(sink));
 }
@@ -35,7 +39,10 @@ pub fn init(dir: &Path) {
 pub fn log(message: &str) {
     let line = format!("{} {}\n", timestamp(SystemTime::now()), message.trim_end());
     match SINK.get() {
-        Some(sink) => sink.lock().unwrap_or_else(PoisonError::into_inner).write(&line),
+        Some(sink) => sink
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .write(&line),
         None => eprint!("{line}"), // before `init`
     }
 }
@@ -68,7 +75,13 @@ impl Sink {
 
 /// `desktop.log.(KEEP-1)` is dropped, the others move up by one, the current file becomes `.1`.
 fn rotate(dir: &Path) {
-    let name = |n: u32| dir.join(if n == 0 { FILE_NAME.to_owned() } else { format!("{FILE_NAME}.{n}") });
+    let name = |n: u32| {
+        dir.join(if n == 0 {
+            FILE_NAME.to_owned()
+        } else {
+            format!("{FILE_NAME}.{n}")
+        })
+    };
     let _ = fs::remove_file(name(KEEP));
     for n in (0..KEEP).rev() {
         let _ = fs::rename(name(n), name(n + 1));
@@ -89,7 +102,12 @@ fn timestamp(now: SystemTime) -> String {
     let day = doy - (153 * mp + 2) / 5 + 1;
     let month = if mp < 10 { mp + 3 } else { mp - 9 };
     let year = yoe + era * 400 + i64::from(month <= 2);
-    format!("{year:04}-{month:02}-{day:02}T{:02}:{:02}:{:02}Z", rem / 3600, rem % 3600 / 60, rem % 60)
+    format!(
+        "{year:04}-{month:02}-{day:02}T{:02}:{:02}:{:02}Z",
+        rem / 3600,
+        rem % 3600 / 60,
+        rem % 60
+    )
 }
 
 #[cfg(test)]
@@ -100,8 +118,14 @@ mod tests {
     #[test]
     fn timestamps_are_utc_iso() {
         assert_eq!(timestamp(UNIX_EPOCH), "1970-01-01T00:00:00Z");
-        assert_eq!(timestamp(UNIX_EPOCH + Duration::from_secs(1_781_518_649)), "2026-06-15T10:17:29Z");
-        assert_eq!(timestamp(UNIX_EPOCH + Duration::from_secs(1_709_164_800)), "2024-02-29T00:00:00Z"); // leap day
+        assert_eq!(
+            timestamp(UNIX_EPOCH + Duration::from_secs(1_781_518_649)),
+            "2026-06-15T10:17:29Z"
+        );
+        assert_eq!(
+            timestamp(UNIX_EPOCH + Duration::from_secs(1_709_164_800)),
+            "2024-02-29T00:00:00Z"
+        ); // leap day
     }
 
     #[test]
@@ -109,17 +133,26 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("oly-applog-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
-        let mut sink = Sink { dir: dir.clone(), file: None, written: 0 };
+        let mut sink = Sink {
+            dir: dir.clone(),
+            file: None,
+            written: 0,
+        };
         sink.open();
         let big = "x".repeat(MAX_BYTES as usize);
         for round in 0..5 {
             sink.write(&format!("{round} {big}\n")); // each write fills the file, so the next one rotates
         }
         sink.write("last\n");
-        let names: Vec<String> = fs::read_dir(&dir).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
+        let names: Vec<String> = fs::read_dir(&dir)
+            .unwrap()
+            .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+            .collect();
         assert_eq!(names.len(), 3, "{names:?}"); // current + KEEP rotated, never more
         assert_eq!(fs::read_to_string(dir.join(FILE_NAME)).unwrap(), "last\n");
-        assert!(fs::read_to_string(dir.join("desktop.log.1")).unwrap().starts_with("4 "));
+        assert!(fs::read_to_string(dir.join("desktop.log.1"))
+            .unwrap()
+            .starts_with("4 "));
         let _ = fs::remove_dir_all(&dir);
     }
 }

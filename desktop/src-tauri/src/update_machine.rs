@@ -47,12 +47,25 @@ pub enum Phase {
     Idle,
     Checking,
     UpToDate,
-    Available { info: UpdateInfo },
-    Downloading { info: UpdateInfo, received: u64, total: Option<u64> },
-    Ready { info: UpdateInfo },
-    Installing { info: UpdateInfo },
+    Available {
+        info: UpdateInfo,
+    },
+    Downloading {
+        info: UpdateInfo,
+        received: u64,
+        total: Option<u64>,
+    },
+    Ready {
+        info: UpdateInfo,
+    },
+    Installing {
+        info: UpdateInfo,
+    },
     /// `info` is kept when the update is known, so a failed download or install can be retried.
-    Failed { failure: Failure, info: Option<UpdateInfo> },
+    Failed {
+        failure: Failure,
+        info: Option<UpdateInfo>,
+    },
 }
 
 /// What the UI reads. `seq` grows with every change: a reader keeps the highest one it has seen.
@@ -72,13 +85,20 @@ pub struct Machine {
 
 impl Default for Machine {
     fn default() -> Self {
-        Self { seq: 0, generation: 0, phase: Phase::Idle }
+        Self {
+            seq: 0,
+            generation: 0,
+            phase: Phase::Idle,
+        }
     }
 }
 
 impl Machine {
     pub fn snapshot(&self) -> Snapshot {
-        Snapshot { seq: self.seq, phase: self.phase.clone() }
+        Snapshot {
+            seq: self.seq,
+            phase: self.phase.clone(),
+        }
     }
 
     fn set(&mut self, phase: Phase) {
@@ -100,7 +120,10 @@ impl Machine {
     /// Start a check. `None` means one is already running or the machine is busy with a download or install.
     pub fn begin_check(&mut self) -> Option<u64> {
         match self.phase {
-            Phase::Checking | Phase::Downloading { .. } | Phase::Installing { .. } | Phase::Ready { .. } => None,
+            Phase::Checking
+            | Phase::Downloading { .. }
+            | Phase::Installing { .. }
+            | Phase::Ready { .. } => None,
             _ => {
                 self.generation += 1;
                 self.set(Phase::Checking);
@@ -110,14 +133,21 @@ impl Machine {
     }
 
     /// Apply the result of a check; returns false when it was stale.
-    pub fn finish_check(&mut self, generation: u64, result: Result<Option<UpdateInfo>, Failure>) -> bool {
+    pub fn finish_check(
+        &mut self,
+        generation: u64,
+        result: Result<Option<UpdateInfo>, Failure>,
+    ) -> bool {
         if generation != self.generation || self.phase != Phase::Checking {
             return false;
         }
         self.set(match result {
             Ok(Some(info)) => Phase::Available { info },
             Ok(None) => Phase::UpToDate,
-            Err(failure) => Phase::Failed { failure, info: None },
+            Err(failure) => Phase::Failed {
+                failure,
+                info: None,
+            },
         });
         true
     }
@@ -130,7 +160,11 @@ impl Machine {
         }
         let info = self.known_info()?.clone();
         self.generation += 1;
-        self.set(Phase::Downloading { info: info.clone(), received: 0, total: None });
+        self.set(Phase::Downloading {
+            info: info.clone(),
+            received: 0,
+            total: None,
+        });
         Some((self.generation, info))
     }
 
@@ -138,7 +172,11 @@ impl Machine {
         match &self.phase {
             Phase::Downloading { info, .. } if generation == self.generation => {
                 let info = info.clone();
-                self.set(Phase::Downloading { info, received, total });
+                self.set(Phase::Downloading {
+                    info,
+                    received,
+                    total,
+                });
                 true
             }
             _ => false,
@@ -146,14 +184,19 @@ impl Machine {
     }
 
     pub fn finish_download(&mut self, generation: u64, result: Result<(), Failure>) -> bool {
-        let Phase::Downloading { info, .. } = &self.phase else { return false };
+        let Phase::Downloading { info, .. } = &self.phase else {
+            return false;
+        };
         if generation != self.generation {
             return false;
         }
         let info = info.clone();
         self.set(match result {
             Ok(()) => Phase::Ready { info },
-            Err(failure) => Phase::Failed { failure, info: Some(info) },
+            Err(failure) => Phase::Failed {
+                failure,
+                info: Some(info),
+            },
         });
         true
     }
@@ -182,11 +225,19 @@ mod tests {
     use super::*;
 
     fn info(version: &str) -> UpdateInfo {
-        UpdateInfo { version: version.into(), notes: "notes".into(), date: None }
+        UpdateInfo {
+            version: version.into(),
+            notes: "notes".into(),
+            date: None,
+        }
     }
 
     fn failure(stage: Stage) -> Failure {
-        Failure { stage, kind: FailKind::Other, message: "boom".into() }
+        Failure {
+            stage,
+            kind: FailKind::Other,
+            message: "boom".into(),
+        }
     }
 
     fn available() -> Machine {
@@ -200,7 +251,10 @@ mod tests {
     fn check_is_single_flight() {
         let mut m = Machine::default();
         assert!(m.begin_check().is_some());
-        assert!(m.begin_check().is_none(), "a second check while one runs must not start");
+        assert!(
+            m.begin_check().is_none(),
+            "a second check while one runs must not start"
+        );
     }
 
     #[test]
@@ -223,7 +277,10 @@ mod tests {
         let mut m = available();
         let (g, found) = m.begin_download().unwrap();
         assert_eq!(found.version, "0.2.0");
-        assert!(m.begin_download().is_none(), "two windows or clicks never start two downloads");
+        assert!(
+            m.begin_download().is_none(),
+            "two windows or clicks never start two downloads"
+        );
         assert!(m.begin_check().is_none(), "no check while downloading");
         assert!(m.progress(g, 10, Some(100)));
         assert!(m.finish_download(g, Ok(())));
@@ -235,7 +292,10 @@ mod tests {
         let mut m = available();
         let (g, _) = m.begin_download().unwrap();
         assert!(m.finish_download(g, Err(failure(Stage::Download))));
-        assert!(matches!(m.snapshot().phase, Phase::Failed { info: Some(_), .. }));
+        assert!(matches!(
+            m.snapshot().phase,
+            Phase::Failed { info: Some(_), .. }
+        ));
         let (g2, _) = m.begin_download().expect("retry after a failed download");
         assert_ne!(g, g2);
         // The first (dead) run reporting late changes nothing.
@@ -250,7 +310,10 @@ mod tests {
         let g = m.begin_check().unwrap();
         m.finish_check(g, Err(failure(Stage::Check)));
         assert!(m.begin_download().is_none());
-        assert!(m.begin_check().is_some(), "a failed check can simply be run again");
+        assert!(
+            m.begin_check().is_some(),
+            "a failed check can simply be run again"
+        );
     }
 
     #[test]

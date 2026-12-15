@@ -26,7 +26,9 @@ enum Reaction {
 fn react(kind: COREWEBVIEW2_PROCESS_FAILED_KIND) -> Reaction {
     // A new renderer is only started by a navigation, so the exit needs a reload. A browser-process exit kills the whole
     // web view; the reload is attempted too, and the failure is logged.
-    if kind == COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED || kind == COREWEBVIEW2_PROCESS_FAILED_KIND_BROWSER_PROCESS_EXITED {
+    if kind == COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED
+        || kind == COREWEBVIEW2_PROCESS_FAILED_KIND_BROWSER_PROCESS_EXITED
+    {
         Reaction::Reload
     } else {
         Reaction::LogOnly
@@ -50,14 +52,19 @@ pub fn install(window: &WebviewWindow) {
                 let action = react(kind);
                 dlog!("webview process failed (kind {}): {action:?}", kind.0);
                 if action == Reaction::Reload {
-                    let allowed = limiter.lock().unwrap_or_else(PoisonError::into_inner).allow(Instant::now());
+                    let allowed = limiter
+                        .lock()
+                        .unwrap_or_else(PoisonError::into_inner)
+                        .allow(Instant::now());
                     match (allowed, sender) {
                         (true, Some(view)) => {
                             if let Err(err) = view.Reload() {
                                 dlog!("webview reload failed: {err}");
                             }
                         }
-                        (false, _) => dlog!("webview reload skipped: too many failures in a minute"),
+                        (false, _) => {
+                            dlog!("webview reload skipped: too many failures in a minute")
+                        }
                         _ => {}
                     }
                 }
@@ -78,13 +85,23 @@ pub fn install(window: &WebviewWindow) {
 mod tests {
     use super::*;
     use webview2_com::Microsoft::Web::WebView2::Win32::{
-        COREWEBVIEW2_PROCESS_FAILED_KIND_GPU_PROCESS_EXITED, COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_UNRESPONSIVE,
+        COREWEBVIEW2_PROCESS_FAILED_KIND_GPU_PROCESS_EXITED,
+        COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_UNRESPONSIVE,
     };
 
     #[test]
     fn only_process_exits_are_reloaded() {
-        assert_eq!(react(COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED), Reaction::Reload);
-        assert_eq!(react(COREWEBVIEW2_PROCESS_FAILED_KIND_GPU_PROCESS_EXITED), Reaction::LogOnly);
-        assert_eq!(react(COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_UNRESPONSIVE), Reaction::LogOnly);
+        assert_eq!(
+            react(COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED),
+            Reaction::Reload
+        );
+        assert_eq!(
+            react(COREWEBVIEW2_PROCESS_FAILED_KIND_GPU_PROCESS_EXITED),
+            Reaction::LogOnly
+        );
+        assert_eq!(
+            react(COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_UNRESPONSIVE),
+            Reaction::LogOnly
+        );
     }
 }

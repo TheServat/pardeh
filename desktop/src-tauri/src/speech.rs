@@ -60,7 +60,9 @@ pub fn valid_voice(id: &str) -> bool {
     !id.is_empty()
         && id.len() <= 40
         && !id.starts_with('-')
-        && id.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '+' | '_'))
+        && id
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '+' | '_'))
 }
 
 fn clamp_rate(rate: f64) -> f64 {
@@ -148,7 +150,10 @@ pub struct Speaker {
 
 impl Speaker {
     pub fn detect() -> Self {
-        Self { engine: detect(), child: Mutex::new(None) }
+        Self {
+            engine: detect(),
+            child: Mutex::new(None),
+        }
     }
 
     pub fn engine(&self) -> Option<Engine> {
@@ -156,7 +161,9 @@ impl Speaker {
     }
 
     fn lock(&self) -> std::sync::MutexGuard<'_, Option<Child>> {
-        self.child.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+        self.child
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
     fn halt(&self, slot: &mut Option<Child>) {
@@ -200,7 +207,9 @@ impl Speaker {
     }
 
     pub fn voices(&self) -> Vec<Voice> {
-        let Some(Engine::Espeak(name)) = self.engine else { return Vec::new() };
+        let Some(Engine::Espeak(name)) = self.engine else {
+            return Vec::new();
+        };
         Command::new(name)
             .arg("--voices=en")
             .stdin(Stdio::null())
@@ -226,22 +235,35 @@ pub fn tts_status(app: AppHandle, webview: Webview) -> Result<Status, String> {
         Engine::Espeak(name) => name,
         Engine::SpdSay => "spd-say",
     });
-    Ok(Status { available: engine.is_some(), engine })
+    Ok(Status {
+        available: engine.is_some(),
+        engine,
+    })
 }
 
 #[tauri::command]
 pub async fn tts_voices(app: AppHandle, webview: Webview) -> Result<Vec<Voice>, String> {
     crate::app::require_engine_page(&app, &webview)?;
-    Ok(tauri::async_runtime::spawn_blocking(move || app.state::<Speaker>().voices())
-        .await
-        .unwrap_or_default())
+    Ok(
+        tauri::async_runtime::spawn_blocking(move || app.state::<Speaker>().voices())
+            .await
+            .unwrap_or_default(),
+    )
 }
 
 #[tauri::command]
-pub async fn tts_speak(app: AppHandle, webview: Webview, text: String, rate: f64, voice: Option<String>) -> Result<(), String> {
+pub async fn tts_speak(
+    app: AppHandle,
+    webview: Webview,
+    text: String,
+    rate: f64,
+    voice: Option<String>,
+) -> Result<(), String> {
     crate::app::require_engine_page(&app, &webview)?;
     tauri::async_runtime::spawn_blocking(move || {
-        app.state::<Speaker>().speak(&text, rate, voice.as_deref()).map_err(|e| e.to_string())
+        app.state::<Speaker>()
+            .speak(&text, rate, voice.as_deref())
+            .map_err(|e| e.to_string())
     })
     .await
     .map_err(|e| e.to_string())?
@@ -260,16 +282,31 @@ mod tests {
 
     #[test]
     fn text_is_cleaned_and_bounded() {
-        assert_eq!(clean_text("  hello\n\tworld \u{0007} ").as_deref(), Some("hello world"));
+        assert_eq!(
+            clean_text("  hello\n\tworld \u{0007} ").as_deref(),
+            Some("hello world")
+        );
         assert_eq!(clean_text("\n \t"), None);
-        assert_eq!(clean_text(&"a".repeat(5000)).unwrap().chars().count(), MAX_TEXT_CHARS);
+        assert_eq!(
+            clean_text(&"a".repeat(5000)).unwrap().chars().count(),
+            MAX_TEXT_CHARS
+        );
     }
 
     #[test]
     fn voice_ids_cannot_carry_options_or_shell_syntax() {
         assert!(valid_voice("en-gb"));
         assert!(valid_voice("en+f3"));
-        for bad in ["", "-v", "--stdout", "en gb", "en;rm", "en$(x)", "a/b", &"x".repeat(41)] {
+        for bad in [
+            "",
+            "-v",
+            "--stdout",
+            "en gb",
+            "en;rm",
+            "en$(x)",
+            "a/b",
+            &"x".repeat(41),
+        ] {
             assert!(!valid_voice(bad), "{bad:?} must be refused");
         }
     }
@@ -304,22 +341,41 @@ mod tests {
                      5  de             --/M      German             de                   \n";
         let voices = parse_espeak_voices(table);
         assert_eq!(voices.len(), 3);
-        assert_eq!(voices[0], Voice { id: "en-gb".into(), name: "English (Great Britain)".into(), lang: "en-GB".into() });
+        assert_eq!(
+            voices[0],
+            Voice {
+                id: "en-gb".into(),
+                name: "English (Great Britain)".into(),
+                lang: "en-GB".into()
+            }
+        );
         assert_eq!(voices[2].lang, "en");
     }
 
     #[test]
     fn without_an_engine_speaking_is_a_clear_error() {
-        let speaker = Speaker { engine: None, child: Mutex::new(None) };
-        assert_eq!(speaker.speak("hello", 1.0, None), Err(SpeechError::Unavailable));
+        let speaker = Speaker {
+            engine: None,
+            child: Mutex::new(None),
+        };
+        assert_eq!(
+            speaker.speak("hello", 1.0, None),
+            Err(SpeechError::Unavailable)
+        );
         assert!(speaker.voices().is_empty());
         speaker.stop(); // harmless
     }
 
     #[test]
     fn bad_input_is_refused_before_any_process_starts() {
-        let speaker = Speaker { engine: Some(Engine::SpdSay), child: Mutex::new(None) };
+        let speaker = Speaker {
+            engine: Some(Engine::SpdSay),
+            child: Mutex::new(None),
+        };
         assert_eq!(speaker.speak("  ", 1.0, None), Err(SpeechError::EmptyText));
-        assert_eq!(speaker.speak("hi", 1.0, Some("--evil")), Err(SpeechError::BadVoice));
+        assert_eq!(
+            speaker.speak("hi", 1.0, Some("--evil")),
+            Err(SpeechError::BadVoice)
+        );
     }
 }

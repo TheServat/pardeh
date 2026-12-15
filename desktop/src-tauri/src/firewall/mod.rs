@@ -1,4 +1,4 @@
-﻿//! Is the local-network port of the Oly engine reachable from a phone, and can we make it so?
+//! Is the local-network port of the Oly engine reachable from a phone, and can we make it so?
 //!
 //! The decision logic here is plain data in, plain data out, so it is tested without a real firewall. A platform backend
 //! (`windows.rs`: the Windows Firewall COM API; `other.rs`: macOS and Linux, best effort) only reads facts or applies a plan.
@@ -9,12 +9,12 @@
 // Part of the fix path is Windows-only; the rest stays compiled (and tested) everywhere.
 #![cfg_attr(not(windows), allow(dead_code))]
 
+#[cfg(not(windows))]
+mod other;
 mod plan;
 mod service;
 #[cfg(windows)]
 mod windows;
-#[cfg(not(windows))]
-mod other;
 
 pub mod commands;
 
@@ -72,7 +72,9 @@ pub enum Probe {
     Windows(Snapshot),
     #[cfg_attr(windows, allow(dead_code))]
     /// macOS / Linux: a firewall seems to be active but its rules cannot be read cheaply.
-    OtherFirewall { enabled: bool },
+    OtherFirewall {
+        enabled: bool,
+    },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -115,7 +117,14 @@ pub struct Report {
 
 impl Report {
     pub fn unknown(target: &Target, error: String) -> Self {
-        Self { status: Status::Unknown, issues: vec![], platform: platform(), can_fix: false, port: target.port, error: Some(error) }
+        Self {
+            status: Status::Unknown,
+            issues: vec![],
+            platform: platform(),
+            can_fix: false,
+            port: target.port,
+            error: Some(error),
+        }
     }
 }
 
@@ -198,7 +207,14 @@ fn rule_applies(rule: &RuleFacts, target: &Target, active: i32) -> bool {
 
 /// The decision. Block rules win over allow rules in Windows Firewall, so they are looked at first.
 pub fn analyze(probe: &Probe, target: &Target) -> Report {
-    let mut report = Report { status: Status::Ok, issues: vec![], platform: platform(), can_fix: false, port: target.port, error: None };
+    let mut report = Report {
+        status: Status::Ok,
+        issues: vec![],
+        platform: platform(),
+        can_fix: false,
+        port: target.port,
+        error: None,
+    };
     match probe {
         Probe::OtherFirewall { enabled } => {
             if *enabled {
@@ -208,15 +224,25 @@ pub fn analyze(probe: &Probe, target: &Target) -> Report {
         Probe::Windows(snap) if !snap.firewall_on => {}
         Probe::Windows(snap) => {
             let program = target.program.to_string_lossy();
-            let applying: Vec<&RuleFacts> = snap.rules.iter().filter(|r| rule_applies(r, target, snap.active_profiles)).collect();
-            let own_block = |r: &&&RuleFacts| !r.allow && r.program.as_deref().is_some_and(|p| same_program(p, &program));
+            let applying: Vec<&RuleFacts> = snap
+                .rules
+                .iter()
+                .filter(|r| rule_applies(r, target, snap.active_profiles))
+                .collect();
+            let own_block = |r: &&&RuleFacts| {
+                !r.allow
+                    && r.program
+                        .as_deref()
+                        .is_some_and(|p| same_program(p, &program))
+            };
             if applying.iter().any(|r| own_block(&r)) {
                 report.issues.push(Issue::BlockRule);
             }
             if applying.iter().any(|r| !r.allow && r.program.is_none()) {
                 report.issues.push(Issue::ForeignBlock);
             }
-            let public_only = snap.active_profiles & PROFILE_PUBLIC != 0 && snap.active_profiles & (PROFILE_PRIVATE | PROFILE_DOMAIN) == 0;
+            let public_only = snap.active_profiles & PROFILE_PUBLIC != 0
+                && snap.active_profiles & (PROFILE_PRIVATE | PROFILE_DOMAIN) == 0;
             if public_only {
                 report.issues.push(Issue::PublicNetwork);
             }
@@ -224,7 +250,8 @@ pub fn analyze(probe: &Probe, target: &Target) -> Report {
                 report.issues.push(Issue::NoAllowRule);
             }
             // A rule of another program is not ours to remove, so on its own it is not fixable here.
-            report.can_fix = cfg!(windows) && report.issues.iter().any(|i| *i != Issue::ForeignBlock);
+            report.can_fix =
+                cfg!(windows) && report.issues.iter().any(|i| *i != Issue::ForeignBlock);
         }
     }
     if report.issues == [Issue::ManualFirewall] {
@@ -242,15 +269,39 @@ mod tests {
     pub(crate) const EXE: &str = r"C:\Users\me\AppData\Local\Oly\pardeh-backend\pardeh-backend.exe";
 
     pub(crate) fn target() -> Target {
-        Target { program: PathBuf::from(EXE), port: 47865 }
+        Target {
+            program: PathBuf::from(EXE),
+            port: 47865,
+        }
     }
 
-    pub(crate) fn rule(name: &str, allow: bool, program: Option<&str>, ports: &str, profiles: i32) -> RuleFacts {
-        RuleFacts { ordinal: 0, name: name.into(), enabled: true, inbound: true, allow, program: program.map(str::to_owned), tcp: true, local_ports: ports.into(), profiles }
+    pub(crate) fn rule(
+        name: &str,
+        allow: bool,
+        program: Option<&str>,
+        ports: &str,
+        profiles: i32,
+    ) -> RuleFacts {
+        RuleFacts {
+            ordinal: 0,
+            name: name.into(),
+            enabled: true,
+            inbound: true,
+            allow,
+            program: program.map(str::to_owned),
+            tcp: true,
+            local_ports: ports.into(),
+            profiles,
+        }
     }
 
     fn snap(active: i32, rules: Vec<RuleFacts>) -> Probe {
-        Probe::Windows(Snapshot { firewall_on: true, default_inbound_allow: false, active_profiles: active, rules })
+        Probe::Windows(Snapshot {
+            firewall_on: true,
+            default_inbound_allow: false,
+            active_profiles: active,
+            rules,
+        })
     }
 
     #[test]
@@ -269,9 +320,17 @@ mod tests {
 
     #[test]
     fn firewall_off_means_nothing_is_blocked() {
-        let probe = Probe::Windows(Snapshot { firewall_on: false, default_inbound_allow: false, active_profiles: PROFILE_PUBLIC, rules: vec![] });
+        let probe = Probe::Windows(Snapshot {
+            firewall_on: false,
+            default_inbound_allow: false,
+            active_profiles: PROFILE_PUBLIC,
+            rules: vec![],
+        });
         let r = analyze(&probe, &target());
-        assert_eq!((r.status, r.issues.len(), r.can_fix), (Status::Ok, 0, false));
+        assert_eq!(
+            (r.status, r.issues.len(), r.can_fix),
+            (Status::Ok, 0, false)
+        );
     }
 
     #[test]
@@ -284,12 +343,54 @@ mod tests {
 
     #[test]
     fn an_allow_rule_for_the_program_makes_it_ok() {
-        let r = analyze(&snap(PROFILE_PRIVATE, vec![rule("Oly", true, Some(EXE), "47865", PROFILE_PRIVATE | PROFILE_DOMAIN)]), &target());
+        let r = analyze(
+            &snap(
+                PROFILE_PRIVATE,
+                vec![rule(
+                    "Oly",
+                    true,
+                    Some(EXE),
+                    "47865",
+                    PROFILE_PRIVATE | PROFILE_DOMAIN,
+                )],
+            ),
+            &target(),
+        );
         assert_eq!(r.status, Status::Ok);
         // a rule for any program on that port counts too, one for another program or port does not
-        assert_eq!(analyze(&snap(PROFILE_PRIVATE, vec![rule("p", true, None, "47865", PROFILE_PRIVATE)]), &target()).status, Status::Ok);
-        assert_eq!(analyze(&snap(PROFILE_PRIVATE, vec![rule("p", true, Some(r"C:\x.exe"), "*", PROFILE_PRIVATE)]), &target()).status, Status::Blocked);
-        assert_eq!(analyze(&snap(PROFILE_PRIVATE, vec![rule("p", true, Some(EXE), "9000", PROFILE_PRIVATE)]), &target()).status, Status::Blocked);
+        assert_eq!(
+            analyze(
+                &snap(
+                    PROFILE_PRIVATE,
+                    vec![rule("p", true, None, "47865", PROFILE_PRIVATE)]
+                ),
+                &target()
+            )
+            .status,
+            Status::Ok
+        );
+        assert_eq!(
+            analyze(
+                &snap(
+                    PROFILE_PRIVATE,
+                    vec![rule("p", true, Some(r"C:\x.exe"), "*", PROFILE_PRIVATE)]
+                ),
+                &target()
+            )
+            .status,
+            Status::Blocked
+        );
+        assert_eq!(
+            analyze(
+                &snap(
+                    PROFILE_PRIVATE,
+                    vec![rule("p", true, Some(EXE), "9000", PROFILE_PRIVATE)]
+                ),
+                &target()
+            )
+            .status,
+            Status::Blocked
+        );
     }
 
     #[test]
@@ -301,13 +402,28 @@ mod tests {
         let mut udp = rule("c", true, Some(EXE), "*", PROFILE_PRIVATE);
         udp.tcp = false;
         let wrong_profile = rule("d", true, Some(EXE), "*", PROFILE_PUBLIC);
-        let r = analyze(&snap(PROFILE_PRIVATE, vec![disabled, outbound, udp, wrong_profile]), &target());
+        let r = analyze(
+            &snap(
+                PROFILE_PRIVATE,
+                vec![disabled, outbound, udp, wrong_profile],
+            ),
+            &target(),
+        );
         assert_eq!(r.issues, vec![Issue::NoAllowRule]);
     }
 
     #[test]
     fn a_dismissed_windows_prompt_leaves_block_rules_that_win_over_allow_rules() {
-        let rules = vec![rule("pardeh-backend.exe", false, Some(EXE), "*", PROFILE_PRIVATE | PROFILE_PUBLIC), rule("Oly", true, Some(EXE), "47865", PROFILE_PRIVATE)];
+        let rules = vec![
+            rule(
+                "pardeh-backend.exe",
+                false,
+                Some(EXE),
+                "*",
+                PROFILE_PRIVATE | PROFILE_PUBLIC,
+            ),
+            rule("Oly", true, Some(EXE), "47865", PROFILE_PRIVATE),
+        ];
         let r = analyze(&snap(PROFILE_PRIVATE, rules), &target());
         assert_eq!(r.issues, vec![Issue::BlockRule]);
         assert!(r.can_fix == cfg!(windows));
@@ -315,28 +431,66 @@ mod tests {
 
     #[test]
     fn a_block_rule_that_is_not_ours_is_reported_but_not_ours_to_remove() {
-        let r = analyze(&snap(PROFILE_PRIVATE, vec![rule("x", false, None, "47865", PROFILE_PRIVATE), rule("Oly", true, Some(EXE), "47865", PROFILE_PRIVATE)]), &target());
+        let r = analyze(
+            &snap(
+                PROFILE_PRIVATE,
+                vec![
+                    rule("x", false, None, "47865", PROFILE_PRIVATE),
+                    rule("Oly", true, Some(EXE), "47865", PROFILE_PRIVATE),
+                ],
+            ),
+            &target(),
+        );
         assert_eq!(r.issues, vec![Issue::ForeignBlock]);
     }
 
     #[test]
     fn public_network_is_its_own_issue_and_a_mixed_connection_is_not() {
-        let r = analyze(&snap(PROFILE_PUBLIC, vec![rule("Oly", true, Some(EXE), "47865", PROFILE_PRIVATE | PROFILE_DOMAIN)]), &target());
+        let r = analyze(
+            &snap(
+                PROFILE_PUBLIC,
+                vec![rule(
+                    "Oly",
+                    true,
+                    Some(EXE),
+                    "47865",
+                    PROFILE_PRIVATE | PROFILE_DOMAIN,
+                )],
+            ),
+            &target(),
+        );
         assert_eq!(r.issues, vec![Issue::PublicNetwork, Issue::NoAllowRule]);
-        let mixed = analyze(&snap(PROFILE_PUBLIC | PROFILE_PRIVATE, vec![rule("Oly", true, Some(EXE), "47865", PROFILE_PRIVATE)]), &target());
+        let mixed = analyze(
+            &snap(
+                PROFILE_PUBLIC | PROFILE_PRIVATE,
+                vec![rule("Oly", true, Some(EXE), "47865", PROFILE_PRIVATE)],
+            ),
+            &target(),
+        );
         assert_eq!(mixed.status, Status::Ok);
     }
 
     #[test]
     fn a_permissive_default_inbound_action_needs_no_rule() {
-        let probe = Probe::Windows(Snapshot { firewall_on: true, default_inbound_allow: true, active_profiles: PROFILE_PRIVATE, rules: vec![] });
+        let probe = Probe::Windows(Snapshot {
+            firewall_on: true,
+            default_inbound_allow: true,
+            active_profiles: PROFILE_PRIVATE,
+            rules: vec![],
+        });
         assert_eq!(analyze(&probe, &target()).status, Status::Ok);
     }
 
     #[test]
     fn other_platforms_get_guidance_only() {
         let r = analyze(&Probe::OtherFirewall { enabled: true }, &target());
-        assert_eq!((r.status, r.issues, r.can_fix), (Status::Guidance, vec![Issue::ManualFirewall], false));
-        assert_eq!(analyze(&Probe::OtherFirewall { enabled: false }, &target()).status, Status::Ok);
+        assert_eq!(
+            (r.status, r.issues, r.can_fix),
+            (Status::Guidance, vec![Issue::ManualFirewall], false)
+        );
+        assert_eq!(
+            analyze(&Probe::OtherFirewall { enabled: false }, &target()).status,
+            Status::Ok
+        );
     }
 }

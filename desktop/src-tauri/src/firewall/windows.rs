@@ -1,4 +1,4 @@
-﻿//! Windows Firewall through its COM API (`INetFwPolicy2`): reading is fast (no PowerShell), and the fix runs in an elevated
+//! Windows Firewall through its COM API (`INetFwPolicy2`): reading is fast (no PowerShell), and the fix runs in an elevated
 //! copy of this program so that a single UAC prompt covers it.
 
 use super::plan::{apply_plan, command_line, fix_args, parse_fix_args, NewRule, RuleStore};
@@ -9,7 +9,10 @@ use windows::Win32::NetworkManagement::WindowsFirewall::{
     INetFwPolicy2, INetFwRule, INetFwRules, NetFwPolicy2, NetFwRule, NET_FW_ACTION_ALLOW,
     NET_FW_PROFILE2_DOMAIN, NET_FW_PROFILE2_PRIVATE, NET_FW_PROFILE2_PUBLIC, NET_FW_RULE_DIR_IN,
 };
-use windows::Win32::System::Com::{CoCreateInstance, CoInitializeEx, CoUninitialize, IDispatch, CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED};
+use windows::Win32::System::Com::{
+    CoCreateInstance, CoInitializeEx, CoUninitialize, IDispatch, CLSCTX_INPROC_SERVER,
+    COINIT_MULTITHREADED,
+};
 use windows::Win32::System::Ole::IEnumVARIANT;
 use windows::Win32::System::Threading::{GetExitCodeProcess, WaitForSingleObject};
 use windows::Win32::System::Variant::VARIANT;
@@ -63,7 +66,11 @@ fn read_snapshot() -> windows::core::Result<Snapshot> {
         let active = policy.CurrentProfileTypes()?;
         let mut firewall_on = false;
         let mut default_inbound_allow = false;
-        for profile in [NET_FW_PROFILE2_DOMAIN, NET_FW_PROFILE2_PRIVATE, NET_FW_PROFILE2_PUBLIC] {
+        for profile in [
+            NET_FW_PROFILE2_DOMAIN,
+            NET_FW_PROFILE2_PRIVATE,
+            NET_FW_PROFILE2_PUBLIC,
+        ] {
             if active & profile.0 == 0 {
                 continue;
             }
@@ -75,7 +82,12 @@ fn read_snapshot() -> windows::core::Result<Snapshot> {
             }
         }
         let rules = list_rules(&policy.Rules()?)?;
-        Ok(Snapshot { firewall_on, default_inbound_allow, active_profiles: active, rules })
+        Ok(Snapshot {
+            firewall_on,
+            default_inbound_allow,
+            active_profiles: active,
+            rules,
+        })
     }
 }
 
@@ -94,8 +106,12 @@ fn list_rules(rules: &INetFwRules) -> windows::core::Result<Vec<RuleFacts>> {
             }
             let this = ordinal;
             ordinal += 1;
-            let Ok(dispatch) = IDispatch::try_from(&item[0]) else { continue };
-            let Ok(rule) = dispatch.cast::<INetFwRule>() else { continue };
+            let Ok(dispatch) = IDispatch::try_from(&item[0]) else {
+                continue;
+            };
+            let Ok(rule) = dispatch.cast::<INetFwRule>() else {
+                continue;
+            };
             if let Some(facts) = read_rule(&rule, this) {
                 out.push(facts);
             }
@@ -109,10 +125,24 @@ fn read_rule(rule: &INetFwRule, ordinal: usize) -> Option<RuleFacts> {
         let enabled = rule.Enabled().ok()?.as_bool();
         let inbound = rule.Direction().ok()? == NET_FW_RULE_DIR_IN;
         if !enabled || !inbound {
-            return Some(RuleFacts { ordinal, name: rule.Name().ok()?.to_string(), enabled, inbound, allow: false, program: None, tcp: false, local_ports: String::new(), profiles: 0 });
+            return Some(RuleFacts {
+                ordinal,
+                name: rule.Name().ok()?.to_string(),
+                enabled,
+                inbound,
+                allow: false,
+                program: None,
+                tcp: false,
+                local_ports: String::new(),
+                profiles: 0,
+            });
         }
         let protocol = rule.Protocol().ok()?;
-        let program = rule.ApplicationName().ok().map(|b| b.to_string()).filter(|s| !s.is_empty());
+        let program = rule
+            .ApplicationName()
+            .ok()
+            .map(|b| b.to_string())
+            .filter(|s| !s.is_empty());
         Some(RuleFacts {
             ordinal,
             name: rule.Name().ok()?.to_string(),
@@ -121,7 +151,11 @@ fn read_rule(rule: &INetFwRule, ordinal: usize) -> Option<RuleFacts> {
             allow: rule.Action().ok()? == NET_FW_ACTION_ALLOW,
             program,
             tcp: protocol == PROTOCOL_TCP || protocol == PROTOCOL_ANY,
-            local_ports: rule.LocalPorts().ok().map(|b| b.to_string()).unwrap_or_default(),
+            local_ports: rule
+                .LocalPorts()
+                .ok()
+                .map(|b| b.to_string())
+                .unwrap_or_default(),
             profiles: rule.Profiles().ok()?,
         })
     }
@@ -135,8 +169,11 @@ struct ComRules {
 impl ComRules {
     fn open() -> Result<Self, String> {
         unsafe {
-            let policy: INetFwPolicy2 = CoCreateInstance(&NetFwPolicy2, None, CLSCTX_INPROC_SERVER).map_err(err)?;
-            Ok(Self { rules: policy.Rules().map_err(err)? })
+            let policy: INetFwPolicy2 =
+                CoCreateInstance(&NetFwPolicy2, None, CLSCTX_INPROC_SERVER).map_err(err)?;
+            Ok(Self {
+                rules: policy.Rules().map_err(err)?,
+            })
         }
     }
 }
@@ -152,7 +189,8 @@ impl RuleStore for ComRules {
 
     fn disable(&self, ordinal: usize, name: &str) -> Result<(), String> {
         unsafe {
-            let enumerator: IEnumVARIANT = self.rules._NewEnum().map_err(err)?.cast().map_err(err)?;
+            let enumerator: IEnumVARIANT =
+                self.rules._NewEnum().map_err(err)?.cast().map_err(err)?;
             let mut index = 0usize;
             loop {
                 let mut item = [VARIANT::default()];
@@ -161,7 +199,10 @@ impl RuleStore for ComRules {
                     return Err("the rule disappeared".into());
                 }
                 if index == ordinal {
-                    let rule: INetFwRule = IDispatch::try_from(&item[0]).map_err(err)?.cast().map_err(err)?;
+                    let rule: INetFwRule = IDispatch::try_from(&item[0])
+                        .map_err(err)?
+                        .cast()
+                        .map_err(err)?;
                     if rule.Name().map_err(err)? != name {
                         return Err("the rule list changed".into()); // never disable a different rule than the one chosen
                     }
@@ -174,13 +215,17 @@ impl RuleStore for ComRules {
 
     fn add(&self, new: &NewRule) -> Result<(), String> {
         unsafe {
-            let rule: INetFwRule = CoCreateInstance(&NetFwRule, None, CLSCTX_INPROC_SERVER).map_err(err)?;
+            let rule: INetFwRule =
+                CoCreateInstance(&NetFwRule, None, CLSCTX_INPROC_SERVER).map_err(err)?;
             rule.SetName(&BSTR::from(new.name)).map_err(err)?;
             rule.SetDescription(&BSTR::from("Lets phones on your local network open Oly. Created by Oly; remove it in Oly settings or Windows Firewall.")).map_err(err)?;
-            rule.SetApplicationName(&BSTR::from(new.program.to_string_lossy().as_ref())).map_err(err)?;
+            rule.SetApplicationName(&BSTR::from(new.program.to_string_lossy().as_ref()))
+                .map_err(err)?;
             rule.SetProtocol(PROTOCOL_TCP).map_err(err)?;
-            rule.SetLocalPorts(&BSTR::from(new.port.to_string())).map_err(err)?;
-            rule.SetRemoteAddresses(&BSTR::from("LocalSubnet")).map_err(err)?; // phones on the same network only
+            rule.SetLocalPorts(&BSTR::from(new.port.to_string()))
+                .map_err(err)?;
+            rule.SetRemoteAddresses(&BSTR::from("LocalSubnet"))
+                .map_err(err)?; // phones on the same network only
             rule.SetDirection(NET_FW_RULE_DIR_IN).map_err(err)?;
             rule.SetAction(NET_FW_ACTION_ALLOW).map_err(err)?;
             rule.SetProfiles(new.profiles).map_err(err)?;
@@ -192,7 +237,8 @@ impl RuleStore for ComRules {
 
 /// Run `plan` here and now (the process must be elevated). Returns the process exit code.
 fn apply_here(plan: &FixPlan) -> i32 {
-    let outcome = ComScope::enter().and_then(|_com| ComRules::open().and_then(|store| apply_plan(&store, plan)));
+    let outcome = ComScope::enter()
+        .and_then(|_com| ComRules::open().and_then(|store| apply_plan(&store, plan)));
     match outcome {
         Ok(()) => EXIT_OK,
         Err(message) => {
@@ -229,7 +275,11 @@ fn run_elevated(plan: &FixPlan) -> Result<(), FixError> {
     };
     unsafe {
         if let Err(e) = ShellExecuteExW(&mut info) {
-            return Err(if e.code() == ERROR_CANCELLED.to_hresult() { FixError::Declined } else { FixError::Failed(err(e)) });
+            return Err(if e.code() == ERROR_CANCELLED.to_hresult() {
+                FixError::Declined
+            } else {
+                FixError::Failed(err(e))
+            });
         }
         let process = info.hProcess;
         let waited = WaitForSingleObject(process, FIX_WAIT_MS);
@@ -237,10 +287,15 @@ fn run_elevated(plan: &FixPlan) -> Result<(), FixError> {
         let got = GetExitCodeProcess(process, &mut code);
         let _ = CloseHandle(process);
         if waited != WAIT_OBJECT_0 {
-            return Err(FixError::Failed("the firewall change did not finish in time".into()));
+            return Err(FixError::Failed(
+                "the firewall change did not finish in time".into(),
+            ));
         }
         got.map_err(|e| FixError::Failed(err(e)))?;
-        if code as i32 == EXIT_OK { Ok(()) } else { Err(FixError::Failed(format!("exit code {code}"))) }
+        if code as i32 == EXIT_OK {
+            Ok(())
+        } else {
+            Err(FixError::Failed(format!("exit code {code}")))
+        }
     }
 }
-

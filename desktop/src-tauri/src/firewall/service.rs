@@ -1,4 +1,4 @@
-﻿//! Single-flight fix and stale-result protection around a `FirewallBackend`.
+//! Single-flight fix and stale-result protection around a `FirewallBackend`.
 
 use super::{analyze, FirewallBackend, FixError, FixPlan, Report, Target};
 use serde::Serialize;
@@ -14,7 +14,9 @@ pub struct FirewallService {
 #[derive(Debug, Serialize, PartialEq, Eq)]
 #[serde(tag = "result", rename_all = "snake_case")]
 pub enum CheckOutcome {
-    Report { report: Report },
+    Report {
+        report: Report,
+    },
     /// A newer check or a fix started meanwhile: the caller keeps what it has and waits for the newer answer.
     Stale,
 }
@@ -23,10 +25,17 @@ pub enum CheckOutcome {
 #[serde(tag = "result", rename_all = "snake_case")]
 pub enum FixOutcome {
     /// The fix ran; `report` is the re-check afterwards.
-    Applied { report: Report },
+    Applied {
+        report: Report,
+    },
     /// The user declined the administrator prompt; `report` is the unchanged state.
-    Declined { report: Report },
-    Failed { message: String, report: Report },
+    Declined {
+        report: Report,
+    },
+    Failed {
+        message: String,
+        report: Report,
+    },
     /// Another fix is already running.
     Busy,
     Unsupported,
@@ -42,7 +51,11 @@ impl Drop for FlightGuard<'_> {
 
 impl FirewallService {
     pub fn new(backend: Box<dyn FirewallBackend>) -> Self {
-        Self { backend, ticket: AtomicU64::new(0), fixing: AtomicBool::new(false) }
+        Self {
+            backend,
+            ticket: AtomicU64::new(0),
+            fixing: AtomicBool::new(false),
+        }
     }
 
     pub fn check(&self, target: &Target) -> CheckOutcome {
@@ -63,14 +76,21 @@ impl FirewallService {
     }
 
     pub fn fix(&self, plan: &FixPlan) -> FixOutcome {
-        if self.fixing.compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst).is_err() {
+        if self
+            .fixing
+            .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
+            .is_err()
+        {
             return FixOutcome::Busy;
         }
         let _flight = FlightGuard(&self.fixing);
         self.ticket.fetch_add(1, Ordering::SeqCst); // checks that started before the fix describe the old state
         let result = self.backend.apply(plan);
         self.ticket.fetch_add(1, Ordering::SeqCst);
-        let target = Target { program: plan.program.clone(), port: plan.port };
+        let target = Target {
+            program: plan.program.clone(),
+            port: plan.port,
+        };
         let report = self.report(&target); // always re-read: the outcome is what the firewall says now
         match result {
             Ok(()) => FixOutcome::Applied { report },
@@ -101,7 +121,14 @@ mod tests {
 
     impl Fake {
         fn new() -> Self {
-            Self { allowed: AtomicBool::new(false), applies: AtomicUsize::new(0), fix_result: Mutex::new(None), gate: Mutex::new(None), entered: Mutex::new(None), probe_error: false }
+            Self {
+                allowed: AtomicBool::new(false),
+                applies: AtomicUsize::new(0),
+                fix_result: Mutex::new(None),
+                gate: Mutex::new(None),
+                entered: Mutex::new(None),
+                probe_error: false,
+            }
         }
     }
 
@@ -119,8 +146,23 @@ mod tests {
                     rx.recv().unwrap(); // held open by the test
                 }
             }
-            let rules = if allowed { vec![crate::firewall::tests::rule("Oly", true, None, "*", PROFILE_PRIVATE)] } else { vec![] };
-            Ok(Probe::Windows(Snapshot { firewall_on: true, default_inbound_allow: false, active_profiles: PROFILE_PRIVATE, rules }))
+            let rules = if allowed {
+                vec![crate::firewall::tests::rule(
+                    "Oly",
+                    true,
+                    None,
+                    "*",
+                    PROFILE_PRIVATE,
+                )]
+            } else {
+                vec![]
+            };
+            Ok(Probe::Windows(Snapshot {
+                firewall_on: true,
+                default_inbound_allow: false,
+                active_profiles: PROFILE_PRIVATE,
+                rules,
+            }))
         }
         fn apply(&self, _: &FixPlan) -> Result<(), FixError> {
             self.applies.fetch_add(1, Ordering::SeqCst);
@@ -143,16 +185,25 @@ mod tests {
     }
 
     fn target() -> Target {
-        Target { program: PathBuf::from("pardeh-backend.exe"), port: 47865 }
+        Target {
+            program: PathBuf::from("pardeh-backend.exe"),
+            port: 47865,
+        }
     }
     fn plan() -> FixPlan {
-        FixPlan { program: PathBuf::from("pardeh-backend.exe"), port: 47865, allow_public: false }
+        FixPlan {
+            program: PathBuf::from("pardeh-backend.exe"),
+            port: 47865,
+            allow_public: false,
+        }
     }
 
     #[test]
     fn a_fix_rechecks_and_reports_the_new_state() {
         let svc = FirewallService::new(Box::new(Arc::new(Fake::new())));
-        assert!(matches!(svc.check(&target()), CheckOutcome::Report { report } if report.issues == vec![Issue::NoAllowRule]));
+        assert!(
+            matches!(svc.check(&target()), CheckOutcome::Report { report } if report.issues == vec![Issue::NoAllowRule])
+        );
         match svc.fix(&plan()) {
             FixOutcome::Applied { report } => assert_eq!(report.status, Status::Ok),
             other => panic!("{other:?}"),
@@ -164,10 +215,14 @@ mod tests {
         let fake = Arc::new(Fake::new());
         *fake.fix_result.lock().unwrap() = Some(FixError::Declined);
         let svc = FirewallService::new(Box::new(fake));
-        assert!(matches!(svc.fix(&plan()), FixOutcome::Declined { report } if report.status == Status::Blocked));
+        assert!(
+            matches!(svc.fix(&plan()), FixOutcome::Declined { report } if report.status == Status::Blocked)
+        );
         let fake = Arc::new(Fake::new());
         *fake.fix_result.lock().unwrap() = Some(FixError::Failed("0x5".into()));
-        assert!(matches!(FirewallService::new(Box::new(fake)).fix(&plan()), FixOutcome::Failed { message, .. } if message == "0x5"));
+        assert!(
+            matches!(FirewallService::new(Box::new(fake)).fix(&plan()), FixOutcome::Failed { message, .. } if message == "0x5")
+        );
     }
 
     #[test]
@@ -175,7 +230,9 @@ mod tests {
         let mut fake = Fake::new();
         fake.probe_error = true;
         let svc = FirewallService::new(Box::new(Arc::new(fake)));
-        assert!(matches!(svc.check(&target()), CheckOutcome::Report { report } if report.status == Status::Unknown && report.error.is_some()));
+        assert!(
+            matches!(svc.check(&target()), CheckOutcome::Report { report } if report.status == Status::Unknown && report.error.is_some())
+        );
     }
 
     #[test]
@@ -186,7 +243,10 @@ mod tests {
         *fake.entered.lock().unwrap() = Some(enter_tx);
         *fake.gate.lock().unwrap() = Some(go_rx);
         let svc = Arc::new(FirewallService::new(Box::new(Arc::clone(&fake))));
-        let first = { let svc = Arc::clone(&svc); std::thread::spawn(move || svc.fix(&plan())) };
+        let first = {
+            let svc = Arc::clone(&svc);
+            std::thread::spawn(move || svc.fix(&plan()))
+        };
         enter_rx.recv().unwrap(); // the first fix is inside the backend
         assert_eq!(svc.fix(&plan()), FixOutcome::Busy);
         go_tx.send(()).unwrap();
@@ -203,7 +263,10 @@ mod tests {
         *fake.entered.lock().unwrap() = Some(enter_tx);
         *fake.gate.lock().unwrap() = Some(go_rx);
         let svc = Arc::new(FirewallService::new(Box::new(Arc::clone(&fake))));
-        let slow = { let svc = Arc::clone(&svc); std::thread::spawn(move || svc.check(&target())) };
+        let slow = {
+            let svc = Arc::clone(&svc);
+            std::thread::spawn(move || svc.check(&target()))
+        };
         enter_rx.recv().unwrap(); // the old check is reading
         assert!(matches!(svc.check(&target()), CheckOutcome::Report { .. })); // a newer check completes first
         go_tx.send(()).unwrap();
@@ -218,7 +281,10 @@ mod tests {
         *fake.entered.lock().unwrap() = Some(enter_tx);
         *fake.gate.lock().unwrap() = Some(go_rx);
         let svc = Arc::new(FirewallService::new(Box::new(Arc::clone(&fake))));
-        let slow = { let svc = Arc::clone(&svc); std::thread::spawn(move || svc.check(&target())) };
+        let slow = {
+            let svc = Arc::clone(&svc);
+            std::thread::spawn(move || svc.check(&target()))
+        };
         enter_rx.recv().unwrap();
         assert!(matches!(svc.fix(&plan()), FixOutcome::Applied { .. }));
         go_tx.send(()).unwrap();

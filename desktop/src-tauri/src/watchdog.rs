@@ -7,7 +7,11 @@ use std::time::{Duration, Instant};
 pub const MAX_RESTARTS: usize = 3;
 pub const WINDOW: Duration = Duration::from_secs(10 * 60);
 /// Pause before restart number 1, 2, 3 (a crash loop must not spin, an isolated kill should recover fast).
-const BACKOFF: [Duration; MAX_RESTARTS] = [Duration::from_secs(1), Duration::from_secs(3), Duration::from_secs(8)];
+const BACKOFF: [Duration; MAX_RESTARTS] = [
+    Duration::from_secs(1),
+    Duration::from_secs(3),
+    Duration::from_secs(8),
+];
 
 /// How often the supervisor checks the process, and how often it asks the engine itself.
 pub const POLL: Duration = Duration::from_millis(500);
@@ -35,7 +39,8 @@ pub struct RestartLog {
 impl RestartLog {
     /// Decide what to do about an engine failure seen at `now`, and count it when a restart is granted.
     pub fn on_failure(&mut self, now: Instant) -> Decision {
-        self.at.retain(|t| now.saturating_duration_since(*t) < WINDOW);
+        self.at
+            .retain(|t| now.saturating_duration_since(*t) < WINDOW);
         match BACKOFF.get(self.at.len()) {
             Some(delay) => {
                 self.at.push(now);
@@ -69,7 +74,8 @@ pub struct ReloadLimiter {
 
 impl ReloadLimiter {
     pub fn allow(&mut self, now: Instant) -> bool {
-        self.at.retain(|t| now.saturating_duration_since(*t) < RELOAD_WINDOW);
+        self.at
+            .retain(|t| now.saturating_duration_since(*t) < RELOAD_WINDOW);
         if self.at.len() >= RELOADS {
             return false;
         }
@@ -90,9 +96,18 @@ mod tests {
     fn three_restarts_with_growing_pauses_then_give_up() {
         let base = Instant::now();
         let mut log = RestartLog::default();
-        assert_eq!(log.on_failure(t(0, base)), Decision::Restart(Duration::from_secs(1)));
-        assert_eq!(log.on_failure(t(10, base)), Decision::Restart(Duration::from_secs(3)));
-        assert_eq!(log.on_failure(t(20, base)), Decision::Restart(Duration::from_secs(8)));
+        assert_eq!(
+            log.on_failure(t(0, base)),
+            Decision::Restart(Duration::from_secs(1))
+        );
+        assert_eq!(
+            log.on_failure(t(10, base)),
+            Decision::Restart(Duration::from_secs(3))
+        );
+        assert_eq!(
+            log.on_failure(t(20, base)),
+            Decision::Restart(Duration::from_secs(8))
+        );
         assert_eq!(log.on_failure(t(30, base)), Decision::GiveUp);
         assert_eq!(log.on_failure(t(31, base)), Decision::GiveUp); // a give-up does not consume anything
     }
@@ -106,7 +121,10 @@ mod tests {
         }
         assert_eq!(log.on_failure(t(100, base)), Decision::GiveUp);
         // ten minutes after the first three, the budget is whole again
-        assert_eq!(log.on_failure(t(WINDOW.as_secs() + 3, base)), Decision::Restart(Duration::from_secs(1)));
+        assert_eq!(
+            log.on_failure(t(WINDOW.as_secs() + 3, base)),
+            Decision::Restart(Duration::from_secs(1))
+        );
     }
 
     #[test]
