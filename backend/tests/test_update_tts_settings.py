@@ -65,7 +65,7 @@ def _manifest(tmp_path, platforms, *extra):
                            "--tag", "v0.2.0", *extra], capture_output=True, text=True)
 
 
-ALL = [("windows-x64", "-setup.exe"), ("macos-arm64", ".app.tar.gz"), ("macos-x64", ".app.tar.gz"), ("linux-x64", ".AppImage")]
+ALL = [("windows-x64", "-setup.exe"), ("macos-arm64", ".app.tar.gz"), ("linux-x64", ".AppImage")]
 
 
 def test_manifest_lists_every_platform_with_its_signature_over_https(tmp_path):
@@ -75,16 +75,16 @@ def test_manifest_lists_every_platform_with_its_signature_over_https(tmp_path):
     assert out.returncode == 0, out.stderr
     manifest = json.loads(out.stdout)
     assert manifest["version"] == "0.2.0" and manifest["notes"] == "- faster\n- fixes"
-    assert set(manifest["platforms"]) == {"windows-x86_64", "darwin-aarch64", "darwin-x86_64", "linux-x86_64"}
+    assert set(manifest["platforms"]) == {"windows-x86_64", "darwin-aarch64", "linux-x86_64"}
     for entry in manifest["platforms"].values():
         assert entry["url"].startswith("https://github.com/TheServat/pardeh/releases/download/v0.2.0/")
         assert entry["signature"].startswith("SIGNATURE-")
 
 
 def test_manifest_refuses_to_leave_a_platform_unsigned(tmp_path):
-    out = _manifest(tmp_path, ALL[:3])
+    out = _manifest(tmp_path, ALL[:2])
     assert out.returncode == 3 and out.stdout == "" and "linux-x86_64" in out.stderr
-    assert _manifest(tmp_path, ALL[:3], "--allow-partial").returncode == 0
+    assert _manifest(tmp_path, ALL[:2], "--allow-partial").returncode == 0
 
 
 def test_manifest_needs_at_least_one_signature(tmp_path):

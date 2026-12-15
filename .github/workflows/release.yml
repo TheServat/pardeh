@@ -44,9 +44,8 @@ jobs:
       matrix:
         include:
           - { os: windows-latest, target: windows-x64, bundles: "nsis,msi" }
-          - { os: macos-14, target: macos-arm64, bundles: "dmg,app", rust_target: aarch64-apple-darwin }
-          # macos-13 was retired by GitHub; macos-15-intel is its Intel replacement.
-          - { os: macos-15-intel, target: macos-x64, bundles: "dmg,app", rust_target: x86_64-apple-darwin }
+          - { os: macos-15, target: macos-arm64, bundles: "dmg,app", rust_target: aarch64-apple-darwin }
+          # No Intel macOS build: onnxruntime (speech recognition) ships no macOS x86_64 wheels any more.
           - { os: ubuntu-22.04, target: linux-x64, bundles: "appimage,deb" }
     defaults:
       run:
@@ -98,7 +97,10 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev libxdo-dev patchelf
+            libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev libxdo-dev patchelf libfuse2
+          # linuxdeploy strips every ELF file it bundles; its old strip fails on the newer libraries inside the engine
+          # (Python, ffmpeg, llama), so stripping is left to the builds that made them.
+          echo "NO_STRIP=true" >> "$GITHUB_ENV"
 
       - name: macOS build tools for ffmpeg
         if: runner.os == 'macOS'

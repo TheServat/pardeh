@@ -18,7 +18,7 @@ from pathlib import Path
 PLATFORMS = {
     "windows-x86_64": ("windows-x64", "-setup.exe"),
     "darwin-aarch64": ("macos-arm64", ".app.tar.gz"),
-    "darwin-x86_64": ("macos-x64", ".app.tar.gz"),
+    # No darwin-x86_64: Intel macOS is not built (onnxruntime ships no macOS x86_64 wheels).
     "linux-x86_64": ("linux-x64", ".AppImage"),
 }
 

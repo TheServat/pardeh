@@ -63,15 +63,19 @@ pub fn was_suspended(planned: Duration, actual: Duration) -> bool {
 }
 
 /// Web view reloads after a renderer failure: at most `RELOADS` per `RELOAD_WINDOW`, so a page that crashes the
-/// renderer every time cannot make a reload loop.
+/// renderer every time cannot make a reload loop. Only the Windows web view guard uses it (WebView2 failure events).
+#[cfg(any(windows, test))]
 const RELOADS: usize = 5;
+#[cfg(any(windows, test))]
 const RELOAD_WINDOW: Duration = Duration::from_secs(60);
 
+#[cfg(any(windows, test))]
 #[derive(Default)]
 pub struct ReloadLimiter {
     at: Vec<Instant>,
 }
 
+#[cfg(any(windows, test))]
 impl ReloadLimiter {
     pub fn allow(&mut self, now: Instant) -> bool {
         self.at

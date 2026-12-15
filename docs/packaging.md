@@ -77,13 +77,14 @@ Regenerate icons from `brand/mark.svg` with `npm run icons` in `desktop/` and th
 
 1. `python scripts/bump_version.py 0.2.0`, commit.
 2. `git tag v0.2.0 && git push origin dev v0.2.0` (the tag must equal `v` + `VERSION`; the workflow checks it).
-3. `.github/workflows/release.yml` builds Windows (NSIS `.exe` + `.msi`), macOS arm64 and Intel (`.dmg`) and Linux
+3. `.github/workflows/release.yml` builds Windows (NSIS `.exe` + `.msi`), macOS arm64 (`.dmg`) and Linux
    (`.AppImage` + `.deb`) and Android (one signed APK per ABI, `Oly_<version>_<abi>.apk` for `arm64-v8a`,
    `armeabi-v7a` and `x86_64`), and creates a **draft** release with all files, `SHA256SUMS` and, when signing is configured,
    `latest.json` (signed for every platform). Review the draft and publish it: running apps update from the published release.
 
 *Run workflow* (workflow_dispatch) builds everything and keeps the installers as workflow artifacts without releasing.
-The macOS Intel job uses `macos-15-intel` because GitHub retired `macos-13`.
+There is no Intel macOS installer: onnxruntime, which speech recognition needs, no longer ships macOS x86_64 wheels.
+Apple Silicon builds on `macos-15`.
 
 ### Secrets
 
