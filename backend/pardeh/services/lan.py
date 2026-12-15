@@ -1,6 +1,8 @@
 """Access from the local network (phone): off by default, protected by a random access token.
 
-Design: the server binds 0.0.0.0 only when the `lan_access` setting was on at start. Requests from loopback are
+Design: when the `lan_access` setting is on at start, the engine opens a second listener on 0.0.0.0 with a stable port (the
+`lan_port` setting; another free port when that one is taken, see netbind.py). The loopback listener keeps its private port.
+Requests from loopback are
 always trusted (this is the user's own PC). Any other client must hold a session cookie derived from the token;
 the cookie is obtained by POSTing the token to /api/lan/enter (the QR code carries it in the URL *fragment*, which
 browsers never send, so it cannot reach an access log). The token is compared in constant time, can be rotated
@@ -16,15 +18,19 @@ import threading
 import time
 from hashlib import sha256
 from pathlib import Path
+from urllib.parse import urlsplit
 
+from ..adapters.privatefile import write_private
 from ..config import AppConfig
+from ..testmode import is_test_client, is_test_host
 from .settings import SettingsStore
 
 COOKIE = "pardeh_lan"
-LOOPBACK_NAMES = {"127.0.0.1", "::1", "localhost", "testclient"}
+LOOPBACK_NAMES = {"127.0.0.1", "::1", "localhost"}
 MAX_FAILURES = 10
 WINDOW = 60.0
-LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1", "testserver"}
+LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
+PHONE_RECENT_S = 120.0  # a phone counts as "connected" this long after its last authenticated request
 
 
 class TooManyAttempts(Exception):
@@ -34,13 +40,17 @@ class TooManyAttempts(Exception):
 def is_loopback(client_host: str | None) -> bool:
     if not client_host:
         return False
-    if client_host in LOOPBACK_NAMES:
+    if client_host in LOOPBACK_NAMES or is_test_client(client_host):
         return True
     try:
         ip = ipaddress.ip_address(client_host)
         return ip.is_loopback or bool(getattr(ip, "ipv4_mapped", None) and ip.ipv4_mapped.is_loopback)
     except ValueError:
         return False
+
+
+def is_loopback_host(host: str) -> bool:
+    return host in LOOPBACK_NAMES
 
 
 def local_addresses() -> list[str]:
@@ -66,6 +76,35 @@ class LanAccess:
         self._file: Path = cfg.data_dir / "lan_token"
         self._lock = threading.Lock()
         self._failures: list[float] = []
+        self._lan_port: int | None = None  # the port the LAN listener actually got (None: not listening)
+        self._bind_error = ""
+        self._phone: tuple[str, float] | None = None  # (address, monotonic time) of the last authenticated phone request
+
+    def set_listener(self, port: int | None, error: str = "") -> None:
+        """Called once by main after the sockets are bound: which port the LAN listener got, or why it could not open."""
+        self._lan_port, self._bind_error = port, error
+
+    def serves_port(self, host_header: str | None) -> bool:
+        """The Host header names the LAN listener's port."""
+        if self._lan_port is None or not host_header:
+            return False
+        try:
+            return urlsplit("//" + host_header).port == self._lan_port
+        except ValueError:
+            return False
+
+    def note_phone(self, client: str | None) -> None:
+        if client and not is_loopback(client):
+            with self._lock:
+                self._phone = (client, time.monotonic())
+
+    def phone(self) -> dict | None:
+        with self._lock:
+            seen = self._phone
+        if seen is None:
+            return None
+        age = time.monotonic() - seen[1]
+        return {"address": seen[0], "seconds_ago": int(age), "recent": age < PHONE_RECENT_S}
 
     # ---- token -------------------------------------------------------------------
     def token(self) -> str:
@@ -84,14 +123,7 @@ class LanAccess:
 
     def _new_token(self) -> str:
         tok = secrets.token_urlsafe(32)
-        self._file.parent.mkdir(parents=True, exist_ok=True)
-        tmp = self._file.with_suffix(".tmp")
-        tmp.write_text(tok, "utf-8")
-        try:
-            tmp.chmod(0o600)
-        except OSError:
-            pass
-        tmp.replace(self._file)
+        write_private(self._file, tok)  # 0600 from creation, atomic
         return tok
 
     def session_value(self) -> str:
@@ -118,11 +150,20 @@ class LanAccess:
 
     @property
     def listening(self) -> bool:
-        return self.cfg.host not in ("127.0.0.1", "localhost", "::1")
+        return self._lan_port is not None or not is_loopback_host(self.cfg.host)
+
+    @property
+    def port(self) -> int:
+        """The port a phone must use: the LAN listener's, else the one the engine itself was given."""
+        return self._lan_port if self._lan_port is not None else self.cfg.port
+
+    @property
+    def preferred_port(self) -> int:
+        return self.settings.get().lan_port
 
     def host_allowed(self, hostname: str | None, client: str | None) -> bool:
         """Host-header check (DNS-rebinding protection). LAN clients may use an IP literal or this machine's name."""
-        if hostname in LOCAL_HOSTS:
+        if hostname in LOCAL_HOSTS or is_test_host(hostname):
             return True
         if is_loopback(client) or not self.enabled or not hostname:
             return False
@@ -142,14 +183,19 @@ class LanAccess:
         if not path.startswith("/api/") or (method == "POST" and path == "/api/lan/enter"):
             return None  # the app shell holds no data; entering needs no cookie yet
         if cookie and hmac.compare_digest(cookie.encode(), self.session_value().encode()):
+            self.note_phone(client)  # the "phone connected" indicator on the desktop
             return None
         return 401, "lan_token_required"
 
     def origin_allowed(self, origin_host: str | None, host: str | None) -> bool:
-        return origin_host in LOCAL_HOSTS or (self.enabled and origin_host is not None and origin_host == host)
+        return origin_host in LOCAL_HOSTS or is_test_host(origin_host) or (self.enabled and origin_host is not None and origin_host == host)
 
     # ---- UI data -----------------------------------------------------------------
     def info(self) -> dict:
         addrs = local_addresses()
-        link = f"http://{addrs[0]}:{self.cfg.port}/#lan={self.token()}" if addrs else None
-        return {"enabled": self.enabled, "listening": self.listening, "port": self.cfg.port, "addresses": addrs, "link": link}
+        # Not listening yet (the setting was just turned on): the link already shows the port the next start will try first.
+        port = self.port if self.listening else self.preferred_port
+        link = f"http://{addrs[0]}:{port}/#lan={self.token()}" if addrs else None
+        return {"enabled": self.enabled, "listening": self.listening, "port": port, "preferred_port": self.preferred_port,
+                "port_changed": self.listening and self._lan_port is not None and self._lan_port != self.preferred_port,
+                "bind_error": self._bind_error, "addresses": addrs, "link": link, "phone": self.phone()}

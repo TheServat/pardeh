@@ -1,0 +1,21 @@
+[package]
+name = "oly-tinyasr"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "Command line helper that runs Telegram's offline tinyasr speech recognizer for Oly (one process per job)"
+publish = false
+
+[dependencies]
+# Vendored copy of dkaraush/tinyasr at commit 25cfa0b2a486b4f72b5fd59fdd8c86367a8870b6 (see vendor/README.md): the upstream git
+# repository carries every model in its history (over a gigabyte), so a git dependency would make every CI build clone all of it.
+tinyasr = { path = "vendor/tinyasr" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+
+[workspace]
+exclude = ["vendor"]

@@ -238,11 +238,30 @@ def _m7_translation(c: sqlite3.Connection) -> None:
         c.execute(st)
 
 
+def _m8_hub(c: sqlite3.Connection) -> None:
+    """Oly Hub client: privacy flags per video, sync bookkeeping and change-capture triggers (adapters/hub_schema.py)."""
+    from .hub_schema import migrate
+    migrate(c)
+
+
+def _m9_owned(c: sqlite3.Connection) -> None:
+    """`owned`: the video file was created by Oly (a download or an upload copy) and may be deleted with the video.
+    An in-place import is never owned, even when it lies inside the download folder. Existing rows are owned when the
+    file sits in `videos/<id>/` or `uploads/` (stored relative to the download folder)."""
+    cols = {r["name"] for r in c.execute("PRAGMA table_info(videos)")}
+    if "owned" in cols:
+        return  # already migrated: never re-flag rows (a re-run must not undo a later decision)
+    c.execute("ALTER TABLE videos ADD COLUMN owned INTEGER NOT NULL DEFAULT 0")
+    if "file_path" in cols:  # (very old databases may lack it; their rows stay not owned, the safe default)
+        c.execute("UPDATE videos SET owned=1 WHERE file_path IS NOT NULL AND (file_path LIKE 'videos/%' OR file_path LIKE 'videos\\%' "
+                  "OR file_path LIKE 'uploads/%' OR file_path LIKE 'uploads\\%')")
+
+
 # Forward-only, idempotent migrations. Never drop or recreate user tables.
 MIGRATIONS = [(1, _m1), (2, _m2_provider_column), (3, _m3_discover),
               (4, _m4_learning),
               (5, _m5_progress), (6, _m6_channel),
-              (7, _m7_translation)]
+              (7, _m7_translation), (8, _m8_hub), (9, _m9_owned)]
 LATEST = MIGRATIONS[-1][0]
 
 

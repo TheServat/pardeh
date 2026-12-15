@@ -55,6 +55,7 @@ def build_router(lan: LanAccess) -> APIRouter:
             return JSONResponse({"detail": "Too many attempts"}, status_code=429)
         if value is None:
             return JSONResponse({"detail": "lan_token_invalid"}, status_code=401)
+        lan.note_phone(request.client.host if request.client else None)  # token accepted: the phone is connected
         resp = Response(status_code=204)
         resp.set_cookie(COOKIE, value, max_age=180 * 24 * 3600, httponly=True, samesite="lax", path="/")
         return resp

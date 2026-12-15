@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { api } from '../api'
+import { api, CLIENT_HEADER } from '../api'
+import { onExternalClick, safeHttpUrl } from '../lib/safeUrl'
 import ChipInput from '../components/ChipInput.vue'
+import BrandLoader from '../components/BrandLoader.vue'
 import Button from '../components/Button.vue'
 import ProgressButton from '../components/ProgressButton.vue'
 import VideoMenu from '../components/VideoMenu.vue'
@@ -19,6 +21,8 @@ import { buildRows } from '../lib/transcript'
 import { openMini, shouldMini } from '../miniplayer'
 import TranslationPanel from '../components/TranslationPanel.vue'
 import VideoInsights from '../components/VideoInsights.vue'
+import CommunitySubtitles from '../components/CommunitySubtitles.vue'
+import VideoSharing from '../components/VideoSharing.vue'
 import { t } from '../i18n'
 import { formatTime, parseCues, type Cue } from '../lib/cues'
 import AutoplayCountdown from '../components/AutoplayCountdown.vue'
@@ -26,7 +30,7 @@ import { useCountdown } from '../lib/countdown'
 import { videosChanged } from '../videoActions'
 import { onJobFinished, useJob } from '../stores'
 import { guard, notify, toastError } from '../toasts'
-import type { PlaylistDetail, Video } from '../types'
+import type { Chapter, PlaylistDetail, Video } from '../types'
 
 const props = defineProps<{ id: string }>()
 const route = useRoute(); const router = useRouter()
@@ -54,6 +58,7 @@ const player = ref<InstanceType<typeof VideoPlayer>>()
 const bookmarks = ref<Bookmark[]>([])
 const offsets = ref<Offsets>({})
 const sprite = ref<SpriteInfo | null>(null)
+const chapters = ref<Chapter[]>([])  // marks on the seek bar; the chapter list card loads its own copy to edit
 const panelCollapsed = ref(localStorage.getItem('pardeh.transcript') === '0')
 const togglePanel = () => { panelCollapsed.value = !panelCollapsed.value; localStorage.setItem('pardeh.transcript', panelCollapsed.value ? '0' : '1') }
 const statuses = ref<Record<string, string>>({})
@@ -82,6 +87,12 @@ async function loadSubs(v: Video): Promise<void> {
   if (signal.aborted || video.value?.id !== v.id) return
   faMain.value = f ? parseCues(f) : []; faYt.value = y ? parseCues(y) : []; en.value = e ? parseCues(e) : []
 }
+const communityKey = ref(0)  // bumps when local subtitles changed so the community picker re-reads what exists locally
+async function onCommunityApplied(): Promise<void> {
+  if (!video.value) return
+  const v = await api.video(video.value.id).catch(() => null)
+  if (v && v.id === Number(props.id)) { video.value = v; await loadSubs(v); communityKey.value++ }
+}
 async function load(): Promise<void> {
   try {
     const v = await api.video(Number(props.id))
@@ -95,10 +106,20 @@ async function load(): Promise<void> {
     void Promise.all([api.categories(), api.tags()]).then(([c, g]) => { catSuggest.value = c.map((x) => x.name); tagSuggest.value = g.map((x) => x.name) }).catch(() => undefined)
   } catch (e) { toastError(e, () => { void load() }) }
 }
-const off = onJobFinished(() => { if (video.value) void api.video(video.value.id).then((v) => { video.value = v; return loadSubs(v) }).catch(() => undefined) })
+let finishSeq = 0
+let unmounted = false
+const off = onJobFinished(() => {
+  if (!video.value) return
+  const id = video.value.id
+  const mine = ++finishSeq
+  // Results count only while this page still shows the same video and no newer refresh started (also after unmount).
+  const current = (): boolean => !unmounted && mine === finishSeq && video.value?.id === id
+  void api.video(id).then((v) => { if (!current()) return; video.value = v; return loadSubs(v) }).catch(() => undefined)
+  void api.chapters(id).then((c) => { if (current()) chapters.value = c.chapters }).catch(() => undefined)
+})
 onMounted(load)
 onBeforeUnmount(() => {
-  off(); ctl.abort(); aux.abort(); statusCtl?.abort(); clearTimeout(spriteTimer); clearTimeout(offsetTimer); lookupCtl?.abort()
+  unmounted = true; off(); ctl.abort(); aux.abort(); statusCtl?.abort(); clearTimeout(spriteTimer); flushOffsets(); lookupCtl?.abort()  // a pending offset edit is saved, not dropped, when leaving
   const snap = player.value?.snapshot()  // a playing video continues in the corner when leaving for another page
   if (video.value && shouldMini(snap, router.currentRoute.value.path)) {
     openMini({ id: video.value.id, title: video.value.title, src: `/api/videos/${video.value.id}/stream`, position: snap!.time, poster: video.value.has_thumb ? `/api/videos/${video.value.id}/thumb` : undefined })
@@ -112,6 +133,7 @@ async function loadAux(v: Video): Promise<void> {
   const [b, o] = await Promise.all([learningApi.bookmarks(v.id, signal).catch(() => []), learningApi.offsets(v.id, signal).catch(() => ({}))])
   if (signal.aborted) return
   bookmarks.value = b; offsets.value = o
+  void api.chapters(v.id, signal).then((c) => { if (!signal.aborted) chapters.value = c.chapters }).catch(() => undefined)
   let tries = 0
   const poll = async (): Promise<void> => {  // the sprite is generated lazily: ask again until ready
     const s = await learningApi.sprite(v.id, signal).catch(() => null)
@@ -126,16 +148,18 @@ async function loadAux(v: Video): Promise<void> {
 // ---- sync offsets (absolute values, saved in order after a short pause) ----------------
 let offsetTimer = 0
 let offsetChain: Promise<unknown> = Promise.resolve()
-const dirty = new Map<string, number>()
+const dirty = new Map<string, { id: number; track: string; value: number }>()  // keyed per video+track: the last value wins
+function flushOffsets(): void {
+  clearTimeout(offsetTimer)
+  for (const d of dirty.values()) offsetChain = offsetChain.then(() => learningApi.setOffset(d.id, d.track, d.value)).catch((e) => toastError(e))
+  dirty.clear()
+}
 function setOffset(track: string, value: number): void {
   offsets.value = { ...offsets.value, [track]: value }
-  dirty.set(track, value)
+  const id = idNum()
+  dirty.set(`${id}:${track}`, { id, track, value })
   clearTimeout(offsetTimer)
-  offsetTimer = window.setTimeout(() => {
-    const id = idNum()
-    for (const [k, v] of dirty) offsetChain = offsetChain.then(() => learningApi.setOffset(id, k, v)).catch((e) => toastError(e))
-    dirty.clear()
-  }, 500)
+  offsetTimer = window.setTimeout(flushOffsets, 500)
 }
 
 // ---- bookmarks -------------------------------------------------------------
@@ -240,35 +264,42 @@ const enShifted = computed(() => shiftCues(en.value, offsets.value.en ?? 0))
 const rows = computed(() => buildRows(enShifted.value, fa.value))
 const setFaTrack = (k: 'fa' | 'fa-yt') => { faPref.value = k; localStorage.setItem('pardeh.faTrack', k) }
 const srcLabel = (s: { lang: string; kind: string; provider?: string | null }) => t('src_' + s.kind) + (s.kind === 'translated' && s.provider ? ` (${s.provider})` : '')
-const hasEn = computed(() => video.value?.subtitles.some((s) => s.lang === 'en') ?? false)
+// The original track: English, or a Persian transcript made from Persian speech (kind 'generated'); both can be regenerated.
+const hasEn = computed(() => video.value?.subtitles.some((s) => s.lang === 'en' || (s.lang === 'fa' && s.kind === 'generated')) ?? false)
 const idNum = () => Number(props.id)
 const genP = useJob(idNum, 'transcribe'); const trP = useJob(idNum, 'translate'); const subP = useJob(idNum, 'subtitles')
 const regenerate = () => guard(async () => { if (!hasEn.value || confirm(t('regenConfirm'))) await api.generate(video.value!.id) })
 
-const sourceHost = computed(() => { try { return video.value?.source_url ? new URL(video.value.source_url).hostname.replace(/^www\./, '') : '' } catch { return '' } })
+const sourceUrl = computed(() => safeHttpUrl(video.value?.source_url))  // only http(s) may become a link
+const sourceHost = computed(() => { try { return sourceUrl.value ? new URL(sourceUrl.value).hostname.replace(/^www\./, '') : '' } catch { return '' } })
 async function saveMeta(): Promise<void> {
   const v = await guard(() => api.patchVideo(Number(props.id), { categories: cats.value, tags: tagList.value }))
   if (v) { video.value = v; void api.categories().then((c) => { catSuggest.value = c.map((x) => x.name) }) }
 }
 const remove = () => guard(async () => { if (confirm(t('deleteConfirm'))) { await api.deleteVideo(Number(props.id)); await router.push('/') } })
-const delSub = (lang: string) => guard(async () => { if (confirm(t('deleteConfirm'))) { await fetch(`/api/videos/${props.id}/subtitles/${lang}`, { method: 'DELETE' }); video.value = await api.video(idNum()); await loadSubs(video.value) } })
+const delSub = (lang: string) => guard(async () => { if (confirm(t('deleteConfirm'))) { await fetch(`/api/videos/${props.id}/subtitles/${lang}`, { method: 'DELETE', headers: CLIENT_HEADER }); video.value = await api.video(idNum()); await loadSubs(video.value) } })
 </script>
 
 <template>
   <div v-if="video" class="watch withside" :class="{ theater, withlist: !!playlist, 'panel-collapsed': panelCollapsed }">
     <section class="stage">
       <VideoPlayer v-if="video.playable" ref="player" :src="`/api/videos/${video.id}/stream`" :poster="video.has_thumb ? `/api/videos/${video.id}/thumb` : undefined"
-        :fa="fa" :en="enShifted" :bookmarks="bookmarks" :sprite="sprite" :offsets="offsets" :fa-tracks="faTracks" :fa-track="faTrack" :start-at="startAt" :has-prev="!!prev" :has-next="!!next" :autoplay="autoplay" :theater="theater"
+        :fa="fa" :en="enShifted" :bookmarks="bookmarks" :chapters="chapters" :sprite="sprite" :offsets="offsets" :fa-tracks="faTracks" :fa-track="faTrack" :start-at="startAt" :has-prev="!!prev" :has-next="!!next" :autoplay="autoplay" :theater="theater"
         @fa-track="setFaTrack" @ended="onEnded" @next="go(next)" @prev="go(prev)" @position="savePos" @theater="toggleTheater"
         @word="openWord" @bookmark="addBookmark" @offset="setOffset" :blur-fa="blurFa" :statuses="statuses" :title="video.title" @blur-fa="setBlur" />
       <p v-else class="muted pending-note">{{ t('pending') }}</p>
       <AutoplayCountdown v-if="countdown.left.value !== null && next" :title="next.title" :left="countdown.left.value" @cancel="countdown.cancel" @now="countdown.cancel(); go(next)" />
 
+      <!-- Slot: subtitle-source area (community subtitle picker, source badges). Empty means hidden. -->
+      <div class="stage-tools" data-slot="subtitle-source">
+        <CommunitySubtitles v-if="video.youtube_id" :video-id="video.id" :refresh-key="communityKey" @applied="onCommunityApplied" />
+      </div>
+
       <div class="info">
         <div class="watch-head"><h1 class="watch-title">{{ video.title }}</h1><VideoMenu :video="video" on-watch-page @deleted="router.push('/')" @export="onExport" /></div>
         <p class="meta-line muted">
           <span v-if="video.duration">{{ formatTime(video.duration) }}</span>
-          <a v-if="video.source_url" :href="video.source_url" target="_blank" rel="noopener noreferrer" dir="ltr">{{ sourceHost }} ↗</a>
+          <a v-if="sourceUrl" :href="sourceUrl" target="_blank" rel="noopener noreferrer" dir="ltr" @click="onExternalClick($event, sourceUrl)">{{ sourceHost }} ↗</a>
           <span v-else>{{ t('localFile') }}</span>
           <span v-if="comprehensionPct !== null" class="chip comp" :title="t('ln_comprehension')" data-testid="comp-chip">{{ comprehensionPct }}% {{ t('ln_understood') }}</span>
           <span v-for="c in video.categories" :key="c" class="chip plain">{{ c }}</span>
@@ -300,6 +331,8 @@ const delSub = (lang: string) => guard(async () => { if (confirm(t('deleteConfir
           <TranslationPanel :video-id="video.id" :has-fa="video.subtitles.some(x => x.lang === 'fa')" />
         </section>
 
+        <VideoSharing v-if="video.youtube_id" :video="video" @changed="(v) => (video = v)" />
+
         <section id="organize" class="card-s">
           <h2>{{ t('organize') }}</h2>
           <label class="field">{{ t('categories') }}<ChipInput v-model="cats" :suggestions="catSuggest" :label="t('categories')" :placeholder="t('addCategory')" @update:model-value="saveMeta" /></label>
@@ -317,7 +350,7 @@ const delSub = (lang: string) => guard(async () => { if (confirm(t('deleteConfir
       <div class="row"><strong class="grow">{{ playlist.name }}</strong><label class="small muted"><input v-model="autoplay" type="checkbox" /> {{ t('autoplay') }}</label></div>
       <p class="small muted">{{ t('upNext') }}</p>
       <router-link v-for="v in upNext" :key="v.id" class="pl-item" :class="{ current: v.id === video.id }" :to="{ path: `/watch/${v.id}`, query: route.query }">
-        <img v-if="v.has_thumb" :src="`/api/videos/${v.id}/thumb`" alt="" /><span v-else class="ph" />
+        <img v-if="v.has_thumb" :src="`/api/videos/${v.id}/thumb`" alt="" /><span v-else class="ph nothumb" />
         <span class="pl-t"><span class="small">{{ v.title }}</span><span class="small muted">{{ formatTime(v.duration) }}</span></span>
       </router-link>
     </aside>
@@ -325,4 +358,5 @@ const delSub = (lang: string) => guard(async () => { if (confirm(t('deleteConfir
     <WordPopover v-if="pick" :pick="pick" :state="lookup.state" :meaning="lookup.meaning" :saved="lookup.saved" :saving="lookup.saving"
       @save="saveWord" @known="markKnown" @close="closeWord" @retry="runLookup(pick.word)" />
   </div>
+  <BrandLoader v-else />
 </template>

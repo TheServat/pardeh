@@ -1,7 +1,9 @@
 """Browser cookie import (from the companion extension): validation, storage, pairing token."""
 from __future__ import annotations
 
+import hashlib
 import hmac
+import json
 import os
 import secrets
 import threading
@@ -9,6 +11,7 @@ import time
 from pathlib import Path
 
 from ..config import AppConfig
+from ..adapters.privatefile import write_private
 from ..domain.errors import Invalid
 
 MAX_BYTES = 1_000_000
@@ -16,14 +19,22 @@ ALLOWED_SUFFIXES = ("youtube.com", "google.com")
 ALLOWED_ORIGIN_PREFIXES = ("chrome-extension://", "moz-extension://")
 MAX_FAILURES = 10
 WINDOW = 60.0
+CODE_TTL = 120.0  # a pairing code lives two minutes and works once
+MAX_CODES = 5  # codes outstanding at the same time (a double click must not fail, a flood must not grow memory)
+
+
+def _digest(code: str) -> str:
+    return hashlib.sha256(code.encode()).hexdigest()
 
 
 class CookieStore:
     def __init__(self, cfg: AppConfig) -> None:
         self.file = cfg.data_dir / "cookies.txt"
         self._token_file = cfg.data_dir / "pairing_token"
+        self._link_file = cfg.data_dir / "extension_link.json"
         self._lock = threading.Lock()
         self._failures: list[float] = []
+        self._codes: dict[str, float] = {}  # sha256(code) -> monotonic expiry; only hashes are kept in memory
 
     # ---- pairing -------------------------------------------------------
     def token(self) -> str:
@@ -39,7 +50,62 @@ class CookieStore:
         with self._lock:
             tok = secrets.token_urlsafe(24)
             self._write(self._token_file, tok)
+            self._codes.clear()
+            self._write_link({})  # the old pairing is void
             return tok
+
+    # ---- automatic pairing (one-time code) -----------------------------
+    def new_code(self) -> str:
+        """Issue a short-lived one-time code. It travels only in the URL fragment of the pairing page, never to a server."""
+        now = time.monotonic()
+        with self._lock:
+            self._codes = {h: exp for h, exp in self._codes.items() if exp > now}
+            if len(self._codes) >= MAX_CODES:
+                del self._codes[min(self._codes, key=self._codes.get)]  # drop the oldest
+            code = secrets.token_urlsafe(24)
+            self._codes[_digest(code)] = now + CODE_TTL
+            return code
+
+    def redeem(self, origin: str | None, code: str | None) -> str | None:
+        """Exchange a valid one-time code for the long-lived token; None when refused. Single use (the pop is atomic)."""
+        now = time.monotonic()
+        with self._lock:
+            self._failures = [t for t in self._failures if now - t < WINDOW]
+            if len(self._failures) >= MAX_FAILURES:
+                raise TooManyAttempts()
+            exp = self._codes.pop(_digest(code), None) if code else None
+            ok = bool(origin and origin.startswith(ALLOWED_ORIGIN_PREFIXES) and exp is not None and exp > now)
+            if not ok:
+                self._failures.append(now)
+                return None
+        self._touch("paired_at")
+        return self.token()
+
+    # ---- connection state (shown in Settings) --------------------------
+    def link(self) -> dict:
+        with self._lock:
+            data = self._read_link()
+        return {"connected": bool(data.get("paired_at")), "paired_at": data.get("paired_at"),
+                "last_seen": data.get("last_seen"), "last_cookies_at": data.get("last_cookies_at")}
+
+    def _touch(self, *keys: str) -> None:
+        now = int(time.time())
+        with self._lock:
+            data = self._read_link()
+            for k in keys:
+                data[k] = now
+            data.setdefault("paired_at", now)  # a manually pasted token counts as connected too
+            self._write_link(data)
+
+    def _read_link(self) -> dict:
+        try:
+            data = json.loads(self._link_file.read_text("utf-8"))
+            return data if isinstance(data, dict) else {}
+        except (OSError, ValueError):
+            return {}
+
+    def _write_link(self, data: dict) -> None:
+        self._write(self._link_file, json.dumps(data))
 
     def authorize(self, origin: str | None, token: str | None) -> bool:
         """Extension origin + constant-time token check, with failure throttling."""
@@ -90,6 +156,11 @@ class CookieStore:
             self._write(self.file, clean)
         return count
 
+    def save_from_extension(self, text: str) -> int:
+        count = self.save(text)
+        self._touch("last_seen", "last_cookies_at")
+        return count
+
     def status(self) -> dict:
         try:
             st = self.file.stat()
@@ -107,16 +178,7 @@ class CookieStore:
 
     @staticmethod
     def _write(path: Path, text: str) -> None:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_suffix(path.suffix + ".tmp")
-        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)  # owner-only permissions
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            f.write(text)
-        os.replace(tmp, path)
-        try:
-            os.chmod(path, 0o600)
-        except OSError:
-            pass
+        write_private(path, text)  # 0600 from creation, atomic rename, Windows ACL
 
 
 class TooManyAttempts(Exception):

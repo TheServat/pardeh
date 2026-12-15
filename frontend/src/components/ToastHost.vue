@@ -14,7 +14,7 @@ const open = ref<number | null>(null)
       <div v-for="x in toasts" :key="x.id" class="toast" :class="x.kind" :role="x.kind === 'error' ? 'alert' : 'status'">
         <span class="t-ico" aria-hidden="true"><Icon :name="x.kind === 'error' ? 'warning' : x.kind === 'success' ? 'check' : 'info'" :size="15" /></span>
         <div class="t-body">
-          <p>{{ x.text }}</p>
+          <p dir="auto">{{ x.text }}</p>
           <details v-if="x.detail" :open="open === x.id" @toggle="open = ($event.target as HTMLDetailsElement).open ? x.id : null">
             <summary>{{ t('details') }}</summary><code dir="ltr">{{ x.detail }}</code>
           </details>

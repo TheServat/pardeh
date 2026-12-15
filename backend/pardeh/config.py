@@ -13,6 +13,7 @@ class AppConfig:
     host: str = "127.0.0.1"
     port: int = 8765
     frontend_dist: Path | None = None
+    preferred_port: int = 0  # desktop shell: the stable loopback port it tried first (0 = unknown); differs from `port` after a fallback
     launch_token: str = ""  # desktop shell: when set, even loopback requests must carry it (see api/app.py guard)
 
     @property
@@ -48,6 +49,7 @@ def load_config() -> AppConfig:
         data_dir=data_dir,
         host=env("HOST", "127.0.0.1"),
         port=int(env("PORT", "8765")),
+        preferred_port=int(env("PORT_PREFERRED", "0") or 0),
         frontend_dist=dist if dist.is_dir() else None,
         launch_token=env("TOKEN"),
     )

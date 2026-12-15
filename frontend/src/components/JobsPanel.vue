@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { jobErrorText, llmCode } from '../toasts'
+import { missingModelId } from '../lib/localModels'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { api } from '../api'
@@ -7,6 +8,7 @@ import { t } from '../i18n'
 import type { MenuItem } from '../lib/menu'
 import type { Job } from '../types'
 import Button from './Button.vue'
+import JobPipeline from './JobPipeline.vue'
 import Menu from './Menu.vue'
 import { jobs } from '../stores'
 
@@ -57,9 +59,11 @@ const dash = (p: number) => `${C * Math.min(Math.max(p, 0), 1)} ${C}`
           </svg>
           <div class="tj-body">
             <div class="tj-title">{{ j.title || t('kind_' + j.kind) }}</div>
+            <JobPipeline :kind="j.kind" :status="j.status" :progress="j.progress" />
             <div class="muted small">{{ t('kind_' + j.kind) }} · {{ t('status_' + j.status) }}</div>
             <div v-if="j.message" class="small" :class="j.status === 'failed' ? 'error' : 'muted'">
               {{ show(j.message) }}
+ <Button v-if="missingModelId(j.message)" variant="primary" size="sm" icon="download" to="/settings#set-models" @click="open = false">{{ t('lm_installNow') }}</Button>
               <Button v-if="j.message.includes('needs_cookies')" variant="primary" size="sm" icon="cookies" to="/settings#cookies-card" @click="open = false">{{ t('setCookies') }}</Button>
             </div>
           </div>

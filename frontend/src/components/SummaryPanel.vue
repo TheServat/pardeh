@@ -37,7 +37,7 @@ async function load(): Promise<void> {
 let initializing = true  // applying saved defaults must not trigger a second load
 onMounted(async () => {
   try {
-    const s = (await api.settings()).settings
+    const s = (await api.publicSettings()).settings
     provider.value = s.summary_provider; lang.value = s.summary_lang; length.value = s.summary_length
   } catch { /* defaults are fine */ }
   await nextTick(); initializing = false

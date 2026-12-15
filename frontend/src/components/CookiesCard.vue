@@ -1,17 +1,20 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { api } from '../api'
-import { toastError } from '../toasts'
+import { quietError, toastError } from '../toasts'
 import { t } from '../i18n'
+import { formatWhen } from '../lib/dates'
 import { jobs } from '../stores'
+import { onExternalClick } from '../lib/safeUrl'
 import type { CookieStatus } from '../types'
+import BrowserExtensionCard from './BrowserExtensionCard.vue'
 
 const status = ref<CookieStatus>({ present: false, count: 0, updated_at: null })
-const token = ref(''); const pasted = ref(''); const msg = ref(''); const err = ref(''); const busy = ref(false)
+const pasted = ref(''); const msg = ref(''); const err = ref(''); const busy = ref(false)
 const dragging = ref(false); const offerRetry = ref(false)
 
-async function refresh(): Promise<void> { status.value = await api.cookieStatus(); token.value = (await api.pairingToken()).token }
-onMounted(() => { void refresh().catch((e) => { toastError(e) }) })
+async function refresh(): Promise<void> { status.value = await api.cookieStatus() }
+onMounted(() => { void refresh().catch((e) => { quietError(e) }) })
 
 async function run(fn: () => Promise<void>): Promise<void> {
   err.value = ''; msg.value = ''; busy.value = true
@@ -37,18 +40,17 @@ const retryFailed = () => run(async () => {
   for (const j of jobs.values()) if (j.status === 'failed' && j.message.includes('needs_cookies')) await api.retryJob(j.id)
   offerRetry.value = false
 })
-const when = (ts: number | null) => (ts ? new Date(ts * 1000).toLocaleString() : '')
 </script>
 
 <template>
   <div id="cookies-card" class="panel" data-testid="cookies-card">
     <h2>{{ t('youtubeCookies') }}</h2>
     <p :class="status.present ? 'ok' : 'muted'">
-      {{ status.present ? `${t('cookiesStored')} (${status.count}) · ${when(status.updated_at)}` : t('cookiesNone') }}
+      {{ status.present ? `${t('cookiesStored')} (${status.count}) · ${formatWhen(status.updated_at)}` : t('cookiesNone') }}
     </p>
     <p class="error">{{ t('cookieWarn') }}</p>
     <ol class="muted">
-      <li>{{ t('wizard1') }} <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer"><button type="button">{{ t('openYoutube') }}</button></a></li>
+      <li>{{ t('wizard1') }} <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" @click="onExternalClick($event, 'https://www.youtube.com')"><button type="button">{{ t('openYoutube') }}</button></a></li>
       <li>{{ t('wizard2') }}</li>
       <li>{{ t('wizard3') }}</li>
     </ol>
@@ -65,11 +67,11 @@ const when = (ts: number | null) => (ts ? new Date(ts * 1000).toLocaleString() :
     </div>
     <p v-if="msg" class="ok">{{ msg }}</p>
 
-    <h3>{{ t('connectBrowser') }}</h3>
-    <ol class="muted"><li>{{ t('step1') }}</li><li>{{ t('step2') }}</li></ol>
-    <div class="row">
-      <label>{{ t('pairingToken') }}</label><input :value="token" readonly dir="ltr" class="grow" />
-      <button type="button" @click="api.rotateToken().then((r) => (token = r.token))">{{ t('rotate') }}</button>
-    </div>
+    <BrowserExtensionCard class="part" />
   </div>
 </template>
+
+<style scoped>
+/* Each part of the card is a block with the same gap; the divider and space keep a heading clear of the buttons above it. */
+.part { margin-top: 1.4rem; padding-top: 1.2rem; border-top: 1px solid var(--line-soft); }
+</style>

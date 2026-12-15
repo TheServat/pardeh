@@ -9,6 +9,7 @@ import { statusOf } from '../lib/wordStatus'
 import { plain, tokenize } from '../lib/words'
 import type { Bookmark, WordPick } from '../learningTypes'
 import Button from './Button.vue'
+import SpeakButton from './SpeakButton.vue'
 
 const props = defineProps<{ rows: Row[]; time: number; bookmarks: Bookmark[]; collapsed: boolean; canEditFa: boolean; blurFa?: boolean; statuses?: Record<string, string> }>()
 const emit = defineEmits<{
@@ -38,10 +39,13 @@ onBeforeUnmount(() => clearTimeout(followTimer))
 
 async function follow(): Promise<void> {
   await nextTick()
-  const el = list.value?.querySelector<HTMLElement>(`[data-key="${props.rows[active.value]?.key}"]`)
-  if (!el) return
+  const box = list.value
+  const el = box?.querySelector<HTMLElement>(`[data-key="${props.rows[active.value]?.key}"]`)
+  if (!box || !el) return
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  el.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' })
+  // Scroll only the list (never the page: scrollIntoView would drag the whole page along, e.g. under the sticky phone player).
+  const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - (box.clientHeight - el.clientHeight) / 2
+  box.scrollTo({ top: Math.max(0, top), behavior: reduced ? 'auto' : 'smooth' })
 }
 watch(active, () => { if (!props.collapsed && tab.value === 'lines' && !query.value && Date.now() >= pausedUntil.value) void follow() })
 
@@ -94,6 +98,7 @@ const canEdit = (r: Row, track: 'en' | 'fa') => (track === 'en' ? r.enIndex !== 
                   <span v-if="tok.word" class="w" :class="'st-' + statusOf(statuses, tok.word)" role="button" tabindex="0" @click.stop="pick($event, r, tok.word)" @keydown.enter.stop="pick($event as unknown as MouseEvent, r, tok.word)">{{ tok.text }}</span>
                   <template v-else>{{ tok.text }}</template>
                 </template>
+                <SpeakButton :text="flatten(r.en)" />
                 <Button v-if="canEdit(r, 'en')" class="edit" variant="ghost" size="sm" round icon="edit" :label="t('ln_editCue')" @click="startEdit('en', r)" />
               </template>
             </div>

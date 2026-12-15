@@ -1,7 +1,17 @@
+import { dsEn, dsFa } from './i18nDesign'
 import { ref } from 'vue'
+import { uiEn, uiFa } from './i18nUi'
 import { learningEn, learningFa } from './i18nLearning'
 import { modelsEn, modelsFa } from './i18nModels'
+import { localModelsEn, localModelsFa } from './i18nLocalModels'
+import { mcpEn, mcpFa } from './i18nMcp'
 import { translateEn, translateFa } from './i18nTranslate'
+import { hubEn, hubFa } from './i18nHub'
+import { systemEn, systemFa } from './i18nSystem'
+import { downloaderEn, downloaderFa } from './i18nDownloader'
+import { foldersEn, foldersFa } from './i18nFolders'
+import { lanFa, lanEn } from './i18nLan'
+import { extensionEn, extensionFa } from './i18nExtension'
 
 export type Locale = 'fa' | 'en'
 const messages: Record<Locale, Record<string, string>> = {
@@ -24,7 +34,7 @@ const messages: Record<Locale, Record<string, string>> = {
     kind_manual: 'دستی', kind_auto: 'خودکار', kind_generated: 'تولیدشده', kind_translated: 'ترجمه‌شده', kind_edited: 'ویرایش‌شده', kind_uploaded: 'بارگذاری‌شده',
     storagePath: 'مسیر ذخیره‌سازی', freeSpace: 'فضای آزاد', sttEngine: 'موتور تشخیص گفتار', sttModel: 'مدل', device: 'دستگاه',
     computeType: 'نوع محاسبه', provider: 'سرویس ترجمه', apiKey: 'کلید API', unofficial: 'غیررسمی و دارای محدودیت نرخ',
-    subLangs: 'زبان‌های پیش‌فرض زیرنویس', maxHeight: 'بیشینهٔ کیفیت دانلود', updateDownloader: 'به‌روزرسانی دانلودکننده', about: 'دربارهٔ برنامه', aboutText: 'ویدیوهایتان با زیرنویس دوزبانه، روی دستگاه خودتان.', sourceCode: 'کد منبع در GitHub', releases: 'نسخه‌ها و دانلود',
+    subLangs: 'زبان‌های پیش‌فرض زیرنویس', maxHeight: 'بیشینهٔ کیفیت دانلود', updateDownloader: 'به‌روزرسانی دانلودکننده', about: 'دربارهٔ برنامه', aboutText: 'ویدیوهایتان با زیرنویس دوزبانه، روی دستگاه خودتان.', lic_title: 'مجوزها', lic_text: 'Oly نرم‌افزار آزاد است و تحت مجوز GNU GPL نسخهٔ ۳ یا بالاتر (GPL-3.0-or-later) منتشر می‌شود. کد کامل هر نسخه در مخزن عمومی در دسترس است؛ این نشانی همان پیشنهاد کد منبع مجوز GPL است. هاب (Hub) سرویس جدا و اختصاصی است و شامل این مجوز نمی‌شود.', lic_source: 'کد منبع', lic_gpl: 'متن مجوز GPL-3.0', lic_show: 'مجوز بخش‌های ثالث', lic_hide: 'پنهان‌کردن', lic_loading: 'در حال بارگذاری…', lic_failed: 'بارگذاری مجوزها ممکن نشد.', sourceCode: 'کد منبع در GitHub', releases: 'نسخه‌ها و دانلود',
     language: 'زبان رابط', saved: 'ذخیره شد', error: 'خطا', ollamaUrl: 'نشانی Ollama', batch: 'اندازهٔ دستهٔ ترجمه',
     concurrent: 'دانلود همزمان', version: 'نسخه', keys: 'میان‌برها: فاصله پخش/توقف، ←/→ ۵ ثانیه، ↑/↓ صدا، F تمام‌صفحه، M بی‌صدا، C فارسی، E انگلیسی، N/P بعدی/قبلی',
     status_queued: 'در صف', status_running: 'در حال اجرا', status_done: 'انجام شد', status_failed: 'ناموفق', status_cancelled: 'لغو شد',
@@ -50,7 +60,7 @@ const messages: Record<Locale, Record<string, string>> = {
     slowHint: 'روی این کارت گرافیک کند است؛ ترجمهٔ رایگان گوگل یا OpenRouter را امتحان کنید.', fastDefault: 'گوگل رایگان (سریع)', rescan: 'اسکن دوبارهٔ پوشهٔ رسانه', seconds: 'ثانیه', tps: 'توکن بر ثانیه',
     err_google_unavailable: 'گوگل در دسترس نیست یا محدودیت نرخ اعمال کرده؛ کمی بعد دوباره تلاش کنید.', err_ollama_model_missing: 'مدل Ollama نصب نیست.',
     youtubeCookies: 'کوکی‌های یوتیوب', openYoutube: 'باز کردن youtube.com', wizard1: 'در همان مرورگری که با یک حساب گوگل دوم وارد یوتیوب شده‌اید، یوتیوب را باز کنید.',
-    wizard2: 'یک افزونهٔ صادرکنندهٔ کوکی (مثلاً «Get cookies.txt LOCALLY») یا افزونهٔ همراه این برنامه را نصب کنید و کوکی‌های youtube.com را به صورت cookies.txt (قالب Netscape) صادر کنید.',
+    wizard2: 'ساده‌ترین راه: افزونهٔ Oly را در بخش «اتصال مرورگر» پایین همین کارت نصب کنید. یا با یک افزونهٔ صادرکنندهٔ کوکی (مثلاً «Get cookies.txt LOCALLY») کوکی‌های youtube.com را به صورت cookies.txt (قالب Netscape) صادر کنید.',
     wizard3: 'فایل را اینجا رها کنید یا متن آن را جای‌گذاری کنید. فقط کوکی‌های youtube.com و google.com نگه داشته می‌شوند.',
     dropHere: 'فایل cookies.txt را اینجا رها کنید یا انتخاب کنید', pasteCookies: 'یا متن cookies.txt را اینجا جای‌گذاری کنید', testNow: 'آزمایش اتصال',
     testOk: 'اتصال به یوتیوب موفق بود', retryFailed: 'تلاش دوباره برای کارهای ناموفق', tooLarge: 'فایل بیش از حد بزرگ است', setCookies: 'تنظیم کوکی',
@@ -93,7 +103,7 @@ const messages: Record<Locale, Record<string, string>> = {
     kind_manual: 'manual', kind_auto: 'auto', kind_generated: 'generated', kind_translated: 'translated', kind_edited: 'edited', kind_uploaded: 'uploaded',
     storagePath: 'Storage path', freeSpace: 'Free space', sttEngine: 'Speech-to-text engine', sttModel: 'Model', device: 'Device',
     computeType: 'Compute type', provider: 'Translation provider', apiKey: 'API key', unofficial: 'unofficial, rate limited',
-    subLangs: 'Default subtitle languages', maxHeight: 'Max download quality', updateDownloader: 'Update downloader', about: 'About', aboutText: 'Your videos with bilingual subtitles, on your own device.', sourceCode: 'Source code on GitHub', releases: 'Releases and downloads',
+    subLangs: 'Default subtitle languages', maxHeight: 'Max download quality', updateDownloader: 'Update downloader', about: 'About', aboutText: 'Your videos with bilingual subtitles, on your own device.', lic_title: 'Licences', lic_text: 'Oly is free software under the GNU General Public License, version 3 or later (GPL-3.0-or-later). The complete source of every release is in the public repository; that address is also the written source offer the GPL requires. The Hub is a separate proprietary service and is not covered by this licence.', lic_source: 'Source code', lic_gpl: 'GPL-3.0 text', lic_show: 'Third-party licences', lic_hide: 'Hide', lic_loading: 'Loading…', lic_failed: 'Could not load the licences.', sourceCode: 'Source code on GitHub', releases: 'Releases and downloads',
     language: 'Interface language', saved: 'Saved', error: 'Error', ollamaUrl: 'Ollama URL', batch: 'Translation batch size',
     concurrent: 'Concurrent downloads', version: 'Version', keys: 'Shortcuts: Space play/pause, Left/Right 5s, Up/Down volume, F fullscreen, M mute, C Persian, E English, N/P next/previous',
     status_queued: 'queued', status_running: 'running', status_done: 'done', status_failed: 'failed', status_cancelled: 'cancelled',
@@ -106,7 +116,7 @@ const messages: Record<Locale, Record<string, string>> = {
     step2: 'Click the extension icon, paste the token above once, then press "Send YouTube cookies".', denoMissing: 'Deno is not installed (needed for YouTube)',
     err_bad_response: 'Invalid response from the server; an older backend may be running. Restart it.',
     continueWatching: 'Continue watching', latest: 'Latest', resume: 'Resume', play: 'Play', pause: 'Pause', addVideo: 'Add video', allVideos: 'All videos', results: 'Results', noResults: 'No matches',
-    emptyTitle: 'The curtain is still closed', noPlaylists: 'No playlists yet', noPlaylistsHint: 'Download a YouTube playlist or create your own.', videos: 'videos', h: 'h', min: 'min', playAll: 'Play all',
+    emptyTitle: 'Your library is empty', noPlaylists: 'No playlists yet', noPlaylistsHint: 'Download a YouTube playlist or create your own.', videos: 'videos', h: 'h', min: 'min', playAll: 'Play all',
     close: 'Close', pipTitle: 'Picture in picture', theaterMode: 'Theater mode', fullscreen: 'Fullscreen', help: 'Help',
     sc_playPause: 'Play / pause', sc_seek5: 'Seek 5 s', sc_seek10: 'Seek 10 s', sc_volume: 'Volume', sc_fullscreen: 'Fullscreen', sc_theaterMode: 'Theater mode', sc_pip: 'Picture in picture',
     sc_mute: 'Mute', sc_persian: 'Persian subtitles', sc_english: 'English subtitles', sc_nextPrev: 'Next / previous', sc_help: 'This help',
@@ -119,7 +129,7 @@ const messages: Record<Locale, Record<string, string>> = {
     slowHint: 'Slow on this GPU: try free Google or OpenRouter instead.', fastDefault: 'Google free (fast)', rescan: 'Rescan media folder', seconds: 's', tps: 'tokens/s',
     err_google_unavailable: 'Google is unavailable or rate limiting; try again shortly.', err_ollama_model_missing: 'The Ollama model is not installed.',
     youtubeCookies: 'YouTube cookies', openYoutube: 'Open youtube.com', wizard1: 'In the browser where you are signed in to YouTube with a secondary Google account, open YouTube.',
-    wizard2: 'Install a cookie exporter (for example "Get cookies.txt LOCALLY") or this project\'s companion extension and export youtube.com cookies as cookies.txt (Netscape format).',
+    wizard2: 'Easiest: install the Oly extension in the "Connect your browser" part below. Or export youtube.com cookies as cookies.txt (Netscape format) with a cookie exporter such as "Get cookies.txt LOCALLY".',
     wizard3: 'Drop the file here or paste its text. Only youtube.com and google.com cookies are kept.',
     dropHere: 'Drop a cookies.txt file here or choose one', pasteCookies: 'or paste the cookies.txt text here', testNow: 'Test connection',
     testOk: 'YouTube connection works', retryFailed: 'Retry failed jobs', tooLarge: 'File is too large', setCookies: 'Set cookies',
@@ -159,7 +169,28 @@ Object.assign(messages.fa, learningFa)  // language-learning strings live in i18
 Object.assign(messages.en, learningEn)
 Object.assign(messages.fa, modelsFa)  // per-task model picker strings live in i18nModels.ts
 Object.assign(messages.en, modelsEn)
+Object.assign(messages.fa, localModelsFa)  // local model manager strings live in i18nLocalModels.ts
+Object.assign(messages.en, localModelsEn)
 Object.assign(messages.fa, translateFa)  // translation settings and glossary strings live in i18nTranslate.ts
 Object.assign(messages.en, translateEn)
+Object.assign(messages.fa, hubFa)  // Oly Hub account, sharing and community strings live in i18nHub.ts
+Object.assign(messages.en, hubEn)
+Object.assign(messages.fa, systemFa)  // update and pronunciation strings live in i18nSystem.ts
+Object.assign(messages.en, systemEn)
+Object.assign(messages.fa, downloaderFa)  // downloader (yt-dlp) update strings live in i18nDownloader.ts
+Object.assign(messages.en, downloaderEn)
+Object.assign(messages.fa, mcpFa)  // Agents (MCP) strings live in i18nMcp.ts
+Object.assign(messages.en, mcpEn)
+Object.assign(messages.fa, foldersFa)  // library folder list strings live in i18nFolders.ts
+Object.assign(messages.en, foldersEn)
+Object.assign(messages.fa, lanFa)  // local network port, phone and firewall strings live in i18nLan.ts
+Object.assign(messages.en, lanEn)
+Object.assign(messages.fa, extensionFa)  // browser extension section strings live in i18nExtension.ts
+Object.assign(messages.en, extensionEn)
 
 export const t = (key: string): string => messages[locale.value][key] ?? messages.en[key] ?? key
+
+Object.assign(messages.fa, dsFa)  // redesign strings (player menus, background setting) live in i18nDesign.ts
+Object.assign(messages.en, dsEn)
+Object.assign(messages.fa, uiFa)  // shell, theme and selection strings live in i18nUi.ts
+Object.assign(messages.en, uiEn)

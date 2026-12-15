@@ -113,13 +113,13 @@ const costOf = (m: ModelInfo): string => (props.task === 'lookup' ? '' : fmtCost
 .mc { position: relative; display: inline-block; min-width: 20rem; max-width: 100%; }
 .mc input { width: 100%; }
 .mc-list { position: absolute; z-index: 20; inset-inline: 0; margin: 2px 0 0; padding: 0; list-style: none; max-height: 20rem; overflow: auto;
-  background: var(--panel, #1b1b22); border: 1px solid var(--line, #333); border-radius: 8px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.35); }
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--shadow-3); }
 .mc-list li { display: grid; gap: 2px; padding: 0.45rem 0.7rem; cursor: pointer; }
-.mc-list li.on { background: rgb(255 255 255 / 0.07); }
+.mc-list li.on { background: var(--hover-2); }
 .mc-name { display: flex; gap: 0.5rem; align-items: baseline; flex-wrap: wrap; }
 .mc-meta { display: flex; gap: 0.7rem; flex-wrap: wrap; font-size: 0.8rem; align-items: center; }
 .mc-badge { padding: 0 0.45rem; border-radius: 999px; font-size: 0.72rem; border: 1px solid currentColor; }
-.mc-badge.recommended { color: #e9b44c; } .mc-badge.free { color: #5fd08a; } .mc-badge.budget { color: #6fb7ff; } .mc-badge.premium { color: #c79bff; } .mc-badge.alternative { color: #aaa; }
+.mc-badge.recommended { color: var(--amber); } .mc-badge.free { color: var(--ok); } .mc-badge.budget { color: var(--info); } .mc-badge.premium { color: var(--indigo); } .mc-badge.alternative { color: var(--muted); }
 .mc-reason { font-size: 0.75rem; }
 .mc-note { margin: 0.3rem 0 0; }
 </style>

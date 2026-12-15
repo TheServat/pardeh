@@ -8,17 +8,9 @@ from pydantic import BaseModel, Field
 
 from ..adapters import shell
 from ..domain.errors import NotFound
-from ..services.anki import AnkiExport
-from ..services.audio_export import Mp3Export
-from ..services.cue_editor import CueEditor
-from ..services.export_files import ExportFiles, require_kind, safe_name
-from ..services.known_words import KnownWords
+from ..services.export_files import require_kind, safe_name
 from ..services.library import LANGS
-from ..services.mkv_export import MkvExport
-from ..services.subtitle_export import SubtitleExport
-from ..services.sprites import Sprites
-from ..services.vocabulary import Vocabulary
-from ..services.watching import MAX_NOTE, Watching
+from ..services.watching import MAX_NOTE
 from ..domain.errors import Invalid
 
 
@@ -58,29 +50,10 @@ class CueEditBody(BaseModel):
     expected: str | None = Field(None, max_length=2000)
 
 
-def lookup_provider(svc) -> str:
-    """Provider used for word meanings (also the cache key). Single switch point: uses the per-task model
-    setting `model_for("lookup")` once it exists, else the configured translation provider."""
-    model_for = getattr(svc.settings, "model_for", None)
-    if callable(model_for):
-        choice = model_for("lookup")
-        provider = choice[0] if isinstance(choice, (tuple, list)) else getattr(choice, "provider", None)
-        if provider:
-            return str(provider)
-    return svc.settings.get().translation_provider
-
-
 def learning_router(svc) -> APIRouter:
-    vocab = Vocabulary(svc.db, svc.pipes.translator, lambda: lookup_provider(svc))
-    watching = Watching(svc.db, svc.lib)
-    sprites = Sprites(svc.lib)
-    editor = CueEditor(svc.lib)
-    known = KnownWords(svc.db, svc.lib)
-    files = ExportFiles(svc.settings.storage_root)
-    anki = AnkiExport(svc.db, svc.lib, files, svc.queue)
-    mp3 = Mp3Export(svc.lib, files, svc.queue)
-    mkv = MkvExport(svc.lib, watching, files, svc.queue)
-    subs = SubtitleExport(svc.lib, watching, files)
+    ls = svc.learning  # built once in api/app.py (services/learning_services.py); the MCP layer shares the same objects
+    vocab, watching, sprites, editor, known = ls.vocab, ls.watching, ls.sprites, ls.editor, ls.known
+    files, anki, mp3, mkv, subs = ls.files, ls.anki, ls.mp3, ls.mkv, ls.subs
     r = APIRouter(prefix="/api")
 
     def lang(value: str) -> str:

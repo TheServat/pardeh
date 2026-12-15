@@ -1,0 +1,122 @@
+{
+  "fa": {
+    "lang": "fa", "dir": "rtl", "path": "/", "other": "/en/", "otherLabel": "English",
+    "title": "یادگیری هر موضوعی با ویدیو و زیرنویس دوزبانه · Oly",
+    "description": "با Oly هر چیزی را از ویدیو یاد بگیرید: زبان، برنامه‌نویسی، علوم و بیشتر. زیرنویس دوزبانه، معنی واژه، زیرنویس جامعه، مسیرهای یادگیری و جدول برترین‌ها.",
+    "nav": ["امکانات", "چطور کار می‌کند", "تصاویر", "دانلود", "پرسش‌ها"],
+    "eyebrow": "رایگان · ویندوز، مک، لینوکس و اندروید · داده‌ها روی دستگاه شما",
+    "h1a": "هر چیزی را از ویدیو", "h1b": "با زیرنویس دوزبانه یاد بگیرید.",
+    "lead": "Oly ویدیوها را به درس تبدیل می‌کند، برای هر موضوعی: زبان، برنامه‌نویسی، علوم، هر چیز. با دو زیرنویس هم‌زمان تماشا کنید، روی هر واژه بزنید تا معنی‌اش را ببینید و مسیرهای یادگیریِ جامعه را دنبال کنید.",
+    "ctaDownload": "دانلود رایگان", "ctaSource": "کد منبع در GitHub", "forOs": "برای",
+    "subFa": "درخشان‌ترین نقطه اغلب یک سیاره است، نه ستاره.", "subEn": "The brightest point is often a planet, not a star.",
+    "featuresTitle": "برنامهٔ دسکتاپ: هر چیزی که برای تماشا و یادگیری لازم دارید",
+    "featuresLead": "یک برنامه به‌جای چند ابزار پراکنده: کتابخانه، پخش‌کننده، مترجم و دفتر واژگان. همه‌چیز روی کامپیوتر خودتان کار می‌کند.",
+    "features": [
+      ["subtitles", "زیرنویس هم‌زمان", "فارسی راست‌به‌چپ و انگلیسی با هم، با تنظیم اندازه، فاصله و همگام‌سازی زمانی."],
+      ["sparkle", "زیرنویس هوشمند روی دستگاه", "ویدیو زیرنویس نداشت؟ تشخیص گفتار روی همین کامپیوتر اجرا می‌شود و زیرنویس را می‌سازد."],
+      ["translate", "ترجمه", "ترجمهٔ فارسی با سرویس رایگان، مدل آنلاین یا مدل آفلاین، با توجه به واژه‌نامهٔ شما."],
+      ["book", "معنی واژه و مرور", "روی هر واژه بزنید تا معنی‌اش را ببینید، ذخیره‌اش کنید و با فلش‌کارت مرور کنید یا به Anki ببرید."],
+      ["mic", "تمرین صحبت کردن", "جمله‌ها را همراه ویدیوهایی که تماشا می‌کنید بلند تکرار کنید و تمرین کنید."],
+      ["plug", "عامل‌های MCP", "عامل‌های هوش مصنوعی مثل Claude از راه MCP با کتابخانه و زیرنویس‌های شما کار می‌کنند."],
+      ["folders", "کتابخانه و پوشه‌ها", "دسته‌بندی، برچسب و فهرست پخش، با چند پوشه روی دیسک برای ویدیوهایتان."],
+      ["phone", "تماشا روی گوشی", "دسترسی شبکهٔ محلی را روشن کنید و با اسکن کد QR روی همان Wi-Fi از گوشی تماشا کنید."],
+      ["lock", "خصوصی و محلی", "کتابخانه، واژه‌ها و تاریخچه روی کامپیوتر خودتان می‌ماند. برنامهٔ دسکتاپ به حساب کاربری نیاز ندارد."]
+    ],
+    "hubTitle": "با هم یاد بگیرید", "hubLead": "برنامهٔ دسکتاپ به‌تنهایی کار می‌کند. با یک حساب رایگان می‌توانید در جامعه و مسیرهای یادگیری هم شریک شوید.",
+    "hub": [
+      ["users", "جامعه", "زیرنویس‌هایتان را به اشتراک بگذارید و کار دیگران را پسند کنید، دربارهٔ آن نظر بدهید و صاحبانش را دنبال کنید. جدول برترین‌ها نشان می‌دهد چه کسی بیشترین مشارکت را داشته است."],
+      ["route", "یادگیری", "مسیرهای گام‌به‌گام برای هر موضوعی، از زبان تا برنامه‌نویسی و علوم: مسیرهای رسمی و مسیرهایی که خود جامعه ساخته است."],
+      ["key", "یک حساب برای همه‌جا", "با گوگل، تلگرام، بله یا ایمیل وارد شوید و از همان حساب در وب‌سایت و برنامه‌ها استفاده کنید."]
+    ],
+    "hubLinks": ["دیدن جامعه", "جدول برترین‌ها", "مسیرهای یادگیری", "ورود"],
+    "howTitle": "در سه قدم", "how": [
+      ["ویدیو را اضافه کنید", "لینک ویدیو یا فهرست پخش یوتیوب را بچسبانید، یا فایل‌های خودتان را بیاورید."],
+      ["Oly آماده می‌کند", "دانلود، ساخت زیرنویس و ترجمهٔ فارسی در پس‌زمینه و روی کامپیوتر شما انجام می‌شود."],
+      ["تماشا کنید، یاد بگیرید، به اشتراک بگذارید", "با دو زیرنویس تماشا کنید، واژه‌ها را ذخیره کنید، مسیر یادگیری را دنبال کنید و زیرنویستان را به اشتراک بگذارید."]
+    ],
+    "shotsTitle": "از نزدیک ببینید", "shots": ["کتابخانه", "تماشا", "واژگان", "آمار", "تنظیمات"],
+    "mobileTitle": "Oly روی اندروید",
+    "mobileLead": "کتابخانه‌تان در جیبتان: ویدیوهایی که روی دسکتاپ آماده کرده‌اید با زیرنویس انگلیسی و فارسی، به‌علاوهٔ بخش جامعه و مسیرهای یادگیری.",
+    "mobilePoints": ["کتابخانهٔ شما با پیشرفت تماشا", "زیرنویس دوزبانه روی ویدیو؛ با زدن روی هر واژه معنی‌اش را ببینید", "جامعه و مسیرهای یادگیری در همان برنامه"],
+    "mobileShots": ["کتابخانهٔ ویدیوها در برنامهٔ اندروید Oly", "فید جامعه در برنامهٔ اندروید Oly"],
+    "apkCta": "دانلود APK برای اندروید", "apkOthers": "نسخه‌های دیگر:",
+    "apkArm64": "ARM ۶۴ بیتی (بیشتر گوشی‌ها)", "apkArmv7": "ARM ۳۲ بیتی (گوشی‌های قدیمی‌تر)", "apkX64": "x86_64 (شبیه‌ساز و برخی تبلت‌ها)", "apkUniversal": "همه‌کاره",
+    "apkSoon": "نخستین نسخهٔ اندروید در راه است.", "apkSoonNote": "تا آن زمان می‌توانید با دسترسی شبکهٔ محلی برنامهٔ دسکتاپ، روی همان Wi-Fi از گوشی تماشا کنید.",
+    "apkInstallTitle": "نصب فایل APK", "apkInstall": "گوشی اجازهٔ نصب از این منبع (مرورگر یا مدیر فایل) را می‌پرسد. یک بار اجازه بدهید، فایل را باز کنید و نصب کنید. بعد از نصب می‌توانید این اجازه را دوباره خاموش کنید.",
+    "playLabel": "دریافت از Google Play",
+    "downloadTitle": "Oly را نصب کنید", "downloadLead": "رایگان برای ویندوز، مک و لینوکس. نصب‌کننده همه‌چیز را همراه دارد.",
+    "dlWindows": "ویندوز ۱۰ و ۱۱", "dlMacArm": "مک (Apple Silicon)", "dlMacIntel": "مک (Intel)", "dlLinux": "لینوکس",
+    "dlSoon": "نخستین نسخه به‌زودی منتشر می‌شود. تا آن زمان می‌توانید از سورس اجرا کنید.", "dlAll": "همهٔ نسخه‌ها در GitHub", "dlVersion": "نسخهٔ",
+    "faqTitle": "پرسش‌های رایج", "faq": [
+      ["Oly رایگان است؟", "بله. Oly رایگان است و برنامهٔ دسکتاپ برای استفاده به حساب کاربری نیاز ندارد."],
+      ["Oly فقط برای یادگیری زبان است؟", "نه. هر موضوعی را که از ویدیو یاد می‌گیرید می‌توانید با Oly دنبال کنید: برنامه‌نویسی، علوم، تاریخ و هر چیز دیگر. معنی واژه و فلش‌کارت هم هر وقت خواستید در دسترس است."],
+      ["اطلاعات من کجا ذخیره می‌شود؟", "همه‌چیز روی کامپیوتر خودتان: ویدیوها، زیرنویس‌ها، واژه‌ها و تاریخچهٔ تماشا. فقط اگر سرویس ترجمهٔ آنلاین را انتخاب کنید، متن زیرنویس برای ترجمه فرستاده می‌شود. چیزی در جامعه دیده نمی‌شود مگر خودتان آن را به اشتراک بگذارید."],
+      ["برای ساخت زیرنویس اینترنت لازم است؟", "نه. تشخیص گفتار روی همین دستگاه انجام می‌شود. برای ترجمه می‌توانید از سرویس رایگان، مدل آنلاین یا مدل محلی (Ollama) استفاده کنید."],
+      ["روی گوشی هم کار می‌کند؟", "بله. یک برنامهٔ اندروید داریم (فایل APK در همین صفحه) و روی همان Wi-Fi می‌توانید با اسکن کد QR از برنامهٔ دسکتاپ هم روی گوشی تماشا کنید."],
+      ["برای جامعه و مسیرهای یادگیری حساب لازم است؟", "دیدن زیرنویس‌ها و مسیرها آزاد است. برای به اشتراک‌گذاری، پسند، نظر و دنبال‌کردن حساب لازم است: ورود با گوگل، تلگرام، بله یا ایمیل."],
+      ["کدام ویدیوها را می‌توانم دانلود کنم؟", "فقط محتوایی که حق دانلودش را دارید. Oly برای یادگیری و تماشای شخصی ساخته شده است."]
+    ],
+    "closingTitle": "هر چیزی را با ویدیوهایی که دوست دارید یاد بگیرید.", "closingLead": "Oly را نصب کنید و اولین ویدیو را در کمتر از یک دقیقه اضافه کنید.",
+    "footer": "© ۲۰۲۶ Sajjad Servatjoo. همهٔ حقوق محفوظ است.", "skip": "رفتن به محتوا", "notFound": "این صفحه پیدا نشد.", "home": "بازگشت به صفحهٔ اصلی"
+  },
+  "en": {
+    "lang": "en", "dir": "ltr", "path": "/en/", "other": "/", "otherLabel": "فارسی",
+    "title": "Learn anything from videos with dual subtitles · Oly",
+    "description": "Learn any subject from videos with Oly: dual subtitles, word lookup, community subtitles, roadmaps and a leaderboard. Free for desktop and Android.",
+    "nav": ["Features", "How it works", "Screens", "Download", "FAQ"],
+    "eyebrow": "Free · Windows, macOS, Linux and Android · Your data stays with you",
+    "h1a": "Learn anything from videos,", "h1b": "with dual subtitles.",
+    "lead": "Oly turns videos into lessons for any subject: languages, programming, science, anything. Watch with two subtitle tracks at once, tap any word for its meaning, and follow roadmaps shared by the community.",
+    "ctaDownload": "Download free", "ctaSource": "Source on GitHub", "forOs": "for",
+    "subFa": "درخشان‌ترین نقطه اغلب یک سیاره است، نه ستاره.", "subEn": "The brightest point is often a planet, not a star.",
+    "featuresTitle": "The desktop app: everything you need to watch and learn",
+    "featuresLead": "One app instead of scattered tools: library, player, translator and word book. It all runs on your own computer.",
+    "features": [
+      ["subtitles", "Dual subtitles", "Right-to-left Persian and English together, with size, spacing and timing controls."],
+      ["sparkle", "Local AI subtitles", "No subtitles? Speech recognition runs on your computer and writes them for you."],
+      ["translate", "Translation", "Persian translation with a free service, an online model or an offline one, using your glossary."],
+      ["book", "Word lookup and review", "Tap a word for its meaning, save it, and review with spaced-repetition flashcards or export to Anki."],
+      ["mic", "Speaking practice", "Say lines out loud along with the videos you watch."],
+      ["plug", "MCP agents", "Let AI agents such as Claude work with your library and subtitles through MCP."],
+      ["folders", "Library and folders", "Categories, tags and playlists, with more than one folder on disk for your videos."],
+      ["phone", "Watch on your phone", "Turn on local network access and scan a QR code to watch from your phone on the same Wi-Fi."],
+      ["lock", "Private and local", "Your library, words and history stay on your computer. The desktop app needs no account."]
+    ],
+    "hubTitle": "Learn together", "hubLead": "The desktop app works on its own. A free account lets you join the community and the roadmaps too.",
+    "hub": [
+      ["users", "Community", "Share your subtitles, and like, comment on and follow other people's work. A leaderboard shows who contributes the most."],
+      ["route", "Learn", "Step-by-step roadmaps for any subject, from languages to programming and science: official ones and roadmaps made by the community."],
+      ["key", "One account everywhere", "Sign in with Google, Telegram, Bale or email, and use the same account on the website and in the apps."]
+    ],
+    "hubLinks": ["Open the community", "Leaderboard", "Browse roadmaps", "Sign in"],
+    "howTitle": "Three steps", "how": [
+      ["Add a video", "Paste a YouTube video or playlist link, or bring your own files."],
+      ["Oly prepares it", "Download, subtitles and the Persian translation run in the background, on your computer."],
+      ["Watch, learn, share", "Watch with two subtitle tracks, save words, follow a roadmap and share your subtitles."]
+    ],
+    "shotsTitle": "Take a closer look", "shots": ["Library", "Watch", "Vocabulary", "Stats", "Settings"],
+    "mobileTitle": "Oly on Android",
+    "mobileLead": "Your library in your pocket: the videos you prepared on the desktop with English and Persian subtitles, plus the community feed and Learn roadmaps.",
+    "mobilePoints": ["Your library with your watching progress", "Dual subtitles over the video; tap a word for its meaning", "The community and Learn roadmaps in the same app"],
+    "mobileShots": ["The video library in the Oly Android app", "The community feed in the Oly Android app"],
+    "apkCta": "Download APK for Android", "apkOthers": "Other builds:",
+    "apkArm64": "ARM 64-bit (most phones)", "apkArmv7": "ARM 32-bit (older phones)", "apkX64": "x86_64 (emulators and some tablets)", "apkUniversal": "Universal",
+    "apkSoon": "The first Android build is on its way.", "apkSoonNote": "Until then, turn on local network access in the desktop app and watch on your phone over the same Wi-Fi.",
+    "apkInstallTitle": "Installing an APK", "apkInstall": "Your phone will ask to allow installs from this source (your browser or file manager). Allow it once, open the file and install. You can turn the permission off again afterwards.",
+    "playLabel": "Get it on Google Play",
+    "downloadTitle": "Install Oly", "downloadLead": "Free for Windows, macOS and Linux. The installer brings everything it needs.",
+    "dlWindows": "Windows 10 and 11", "dlMacArm": "macOS (Apple silicon)", "dlMacIntel": "macOS (Intel)", "dlLinux": "Linux",
+    "dlSoon": "The first release is coming soon. Until then you can run it from source.", "dlAll": "All releases on GitHub", "dlVersion": "Version",
+    "faqTitle": "Questions", "faq": [
+      ["Is Oly free?", "Yes. Oly is free, and the desktop app needs no account."],
+      ["Is Oly only for learning languages?", "No. Use it for any subject you learn from videos: programming, science, history, anything. Word lookup and flashcards are there whenever you want them."],
+      ["Where is my data stored?", "On your own computer: videos, subtitles, words and watch history. Subtitle text leaves it only if you choose an online translation service. Nothing appears in the community unless you share it."],
+      ["Do I need the internet to make subtitles?", "No. Speech recognition runs on this device. For translation you can use a free service, an online model or a local model (Ollama)."],
+      ["Does it work on my phone?", "Yes. There is an Android app (the APK is on this page), and on the same Wi-Fi you can also watch from the desktop app on your phone by scanning a QR code."],
+      ["Do I need an account for the community and roadmaps?", "Reading subtitles and roadmaps is open to everyone. Sharing, liking, commenting and following need an account: sign in with Google, Telegram, Bale or email."],
+      ["Which videos may I download?", "Only content you have the right to download. Oly is made for learning and personal viewing."]
+    ],
+    "closingTitle": "Learn anything with videos you love.", "closingLead": "Install Oly and add your first video in under a minute.",
+    "footer": "© 2026 Sajjad Servatjoo. All rights reserved.", "skip": "Skip to content", "notFound": "This page was not found.", "home": "Back to the home page"
+  }
+}

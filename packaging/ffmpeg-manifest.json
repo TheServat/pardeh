@@ -5,8 +5,9 @@
   "targets": {
     "windows-x64": {
       "kind": "archive",
-      "url": "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-12-11-12-45/ffmpeg-n8.1.4-18-g22b33bc196-win64-lgpl-8.1.zip",
-      "sha256": "5f7b5e9be1082a7bc39934397be915cdacbf6a218e19dbed370aed33c056277f",
+      "url": "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-12-11-12-45/ffmpeg-n8.1.4-18-g22b33bc196-win64-lgpl-shared-8.1.zip",
+      "sha256": "b1f3e1db6c559c6af2848ff727dbb719cf0a5b91a8b0c62e307ddf89851ef7c5",
+      "shared": true,
       "build_recipe": "https://github.com/BtbN/FFmpeg-Builds"
     },
     "linux-x64": {

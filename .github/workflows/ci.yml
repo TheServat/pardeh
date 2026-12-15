@@ -20,17 +20,21 @@ jobs:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: ffmpeg (the media tests make small sample videos with it)
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ffmpeg
           ffmpeg -version | head -1
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
         with:
           enable-cache: true
       - run: uv sync --frozen
       - run: uv run pytest -q
+      - name: Licence policy (Python and npm dependencies must be GPL-3.0-or-later compatible)
+        run: |
+          cd ../frontend && npm ci --no-audit --no-fund && cd ../backend
+          uv run python ../scripts/gen_notices.py --check
 
   frontend:
     runs-on: ubuntu-latest
@@ -39,8 +43,8 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
@@ -50,21 +54,48 @@ jobs:
       - run: npm run typecheck
       - run: npx vite build
 
+  speech-helper:
+    # The tinyasr speech helper (engines/tinyasr-cli, vendored GPL-3.0-or-later source) builds and passes its tests on every
+    # platform the installers ship for. The release workflow builds the shipped binaries with scripts/build_tinyasr.py.
+    name: speech helper (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest, macos-14, macos-15-intel]
+    defaults:
+      run:
+        working-directory: engines/tinyasr-cli
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: stable
+          components: clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: engines/tinyasr-cli
+      - run: cargo build --release --locked
+      - run: cargo test --locked
+      - run: cargo clippy --all-targets --locked -- -D warnings
+
   desktop:
     # Rust lint and the version/manifest checks. The full installer build (PyInstaller, ffmpeg, Tauri) runs in
     # release.yml; it takes too long for every pull request.
     runs-on: ubuntu-22.04
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.12"
       - run: python scripts/bump_version.py --check
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
+          toolchain: stable  # needed because the action is pinned to a commit, not to the branch name
           components: clippy, rustfmt
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: desktop/src-tauri
       - name: System packages
@@ -76,6 +107,11 @@ jobs:
         run: |
           mkdir -p desktop/src-tauri/binaries/pardeh-backend
           touch desktop/src-tauri/binaries/pardeh-backend/.placeholder
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+      - name: Licence policy for the whole bundle, Rust crates included (fails on a disallowed licence)
+        run: |
+          cd backend && uv sync --frozen
+          uv run python ../scripts/gen_notices.py --check --strict
       - run: cargo fmt --check
         working-directory: desktop/src-tauri
       - run: cargo clippy --all-targets -- -D warnings

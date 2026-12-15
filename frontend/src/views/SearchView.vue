@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from 'vue'
 import { api } from '../api'
+import EmptyState from '../components/EmptyState.vue'
 import { t } from '../i18n'
 import { formatTime } from '../lib/cues'
 import { latest, searchable, watchLink } from '../lib/search'
@@ -36,11 +37,11 @@ onBeforeUnmount(() => { clearTimeout(timer); seq.cancel() })
       <input v-model="q" class="grow" type="search" :placeholder="t('searchPlaceholder')" autofocus dir="auto" />
       <select v-model="lang"><option value="">{{ t('anyLang') }}</option><option value="fa">{{ t('persian') }}</option><option value="en">{{ t('english') }}</option></select>
     </div>
-    <p v-if="!searchable(q)" class="muted">{{ t('searchHint') }}</p>
+    <EmptyState v-if="!searchable(q)" icon="search" :title="t('searchHint')" />
     <p v-else-if="busy && !result" class="muted">{{ t('searching') }}</p>
     <template v-if="result && searchable(q)">
       <p v-if="result.indexing" class="small error">{{ t('searchIndexing') }}</p>
-      <p v-if="!result.groups.length" class="muted" data-testid="none">{{ t('searchNone') }}</p>
+      <EmptyState v-if="!result.groups.length" icon="search" :title="t('searchNone')" data-testid="none" />
       <section v-for="g in result.groups" :key="g.video_id" class="panel group">
         <div class="row">
           <img v-if="g.has_thumb" :src="`/api/videos/${g.video_id}/thumb`" alt="" class="thumb" />

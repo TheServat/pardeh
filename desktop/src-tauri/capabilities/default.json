@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Start-up and error screen of the main window. The Pardeh page itself (http://127.0.0.1) gets no Tauri access.",
+  "description": "Start-up and error screen of the main window (bundled page). It may only drive the engine start.",
   "windows": ["main"],
-  "permissions": ["core:default"]
+  "permissions": ["core:default", "allow-backend-status", "allow-retry-backend", "allow-open-logs", "allow-app-version"]
 }

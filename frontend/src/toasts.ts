@@ -28,7 +28,7 @@ export function describeError(e: unknown): { text: string; detail?: string } {
     if (e.status === 405 || e.status === 404 && raw === t('err_bad_response')) return { text: t('err_bad_response'), detail: `${e.status} ${raw}` }
     if (e.status === 401 && raw.includes('lan_token_required')) return { text: t('err_lan_token'), detail: raw }
     const llm = llmCode(raw)
-    if (llm) return { text: t('err_' + llm), detail: raw }
+    if (llm) return { text: jobErrorText(raw), detail: raw }
     if (e.status === 507) return { text: t('err_space'), detail: raw }
     if (e.status === 429) return { text: t('err_rate'), detail: raw }
     if (e.status >= 500) return { text: t('err_server'), detail: raw }
@@ -45,6 +45,15 @@ export function toastError(e: unknown, retry?: () => void): void {
   notify('error', d.text, { detail: d.detail, retry })
 }
 
+/**
+ * Error path for background work (initial loads, refreshes, polling): never a toast. Connection problems are shown by the
+ * header status and the inline banner; the data already on screen stays. Returns the friendly text for an inline note.
+ */
+export function quietError(e: unknown): string | undefined {
+  if (e instanceof Error && e.name === 'AbortError') return undefined
+  return describeError(e).text
+}
+
 /** Run an async action; failures become toasts (with retry), success optionally a toast. */
 export async function guard<T>(fn: () => Promise<T>, success?: string): Promise<T | undefined> {
   try {
@@ -57,7 +66,10 @@ export async function guard<T>(fn: () => Promise<T>, success?: string): Promise<
   }
 }
 
-const LLM_CODES = ['llm_missing_key', 'llm_unreachable', 'llm_timeout', 'llm_model_missing', 'llm_rate_limited', 'llm_bad_response', 'llm_error', 'no_transcript']
+const LLM_CODES = ['llm_missing_key', 'llm_unreachable', 'llm_timeout', 'llm_model_missing', 'llm_rate_limited', 'llm_bad_response', 'llm_error', 'no_transcript',
+  'model_missing', 'model_checksum', 'model_network', 'model_download_failed', 'model_disk', 'model_url_blocked', 'model_busy', 'models_local_only',
+  'builtin_runtime_missing', 'builtin_start_failed', 'builtin_start_timeout',
+  'engine_missing', 'engine_crashed', 'engine_timeout', 'engine_failed', 'audio_decode_failed', 'disk_full']
 /** Error code at the start of a "<code>: detail" message (API errors and failed job messages), if it is a known one. */
 export function llmCode(message: string | undefined): string | null {
   const code = /^([a-z_]+)(?::|$)/.exec(message ?? '')?.[1]
@@ -66,6 +78,7 @@ export function llmCode(message: string | undefined): string | null {
 /** Persian/English text for a failed job message (falls back to the raw message). */
 export function jobErrorText(message: string | undefined): string {
   const code = llmCode(message)
+  if (code === 'model_missing') return t('err_model_missing').replace('{model}', /^model_missing:([a-z0-9.-]+)/.exec(message ?? '')?.[1] ?? '')
   if (code) return t('err_' + code)
   if ((message ?? '').startsWith('needs_cookies')) return t('err_needs_cookies')
   return message || t('err_generic')

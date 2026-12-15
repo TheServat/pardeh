@@ -28,7 +28,7 @@ watch(() => prog.value.state, (now, before) => {
   else if (now === 'failed' && before !== 'failed') notify('error', jobErrorText(prog.value.error), { detail: prog.value.error })
 })
 const generate = () => guard(async () => {
-  const s = (await api.settings()).settings
+  const s = (await api.publicSettings()).settings
   await api.generateChapters(props.videoId, { lang: s.summary_lang, provider: s.summary_provider, force: data.value.source === 'llm' })
 })
 </script>

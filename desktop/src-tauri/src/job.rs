@@ -11,7 +11,7 @@ pub fn kill_children_on_exit() {
     let result = Job::create().and_then(|job| {
         let mut info = job.query_extended_limit_info()?;
         info.limit_kill_on_job_close();
-        job.set_extended_limit_info(&mut info)?;
+        job.set_extended_limit_info(&info)?;
         job.assign_current_process()?;
         Ok(job)
     });

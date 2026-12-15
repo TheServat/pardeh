@@ -1,0 +1,31 @@
+/** Strings of the library folder list in Settings (`fl_*`). */
+export const foldersEn: Record<string, string> = {
+  fl_title: 'Library folders', fl_hint: 'Oly looks for videos in these folders. New downloads are saved in the download folder.',
+  fl_add: 'Add folder', fl_pickTitle: 'Choose library folders', fl_pathLabel: 'Folder path', fl_pathPh: 'C:\\Videos or /home/me/Videos', fl_addPath: 'Add',
+  fl_rescan: 'Rescan folders', fl_scanning: 'Scanning…', fl_scanDone: 'Added {v} videos and {s} subtitle tracks.', fl_scanNothing: 'Nothing new found.',
+  fl_scanSkipped: 'Skipped because unavailable', fl_scanTruncated: 'Some folders are very large: only the first part was scanned.',
+  fl_download: 'Download folder', fl_downloadBadge: 'Downloads go here', fl_makeDownload: 'Download folder', fl_remove: 'Remove from library', fl_removeBlocked: 'Choose another download folder first',
+  fl_open: 'Show in file manager', fl_copy: 'Copy path', fl_copied: 'Path copied', fl_free: '{f} free of {t}', fl_unavailable: 'Not available',
+  fl_unavailableHint: 'Not connected or not found. Its videos stay in your library; scans skip it.', fl_readOnly: 'Cannot write here',
+  fl_loadFailed: 'Could not load the folder list.', fl_retry: 'Try again', fl_changed: 'The folder list was changed elsewhere and has been reloaded. Please try again.',
+  fl_list: 'Library folders', fl_removed: 'Folder removed from the library. Its files were not deleted.', fl_confirmRemove: 'Remove this folder from the library?',
+  fl_e_folder_relative: 'Enter a full path, for example C:\\Videos', fl_e_folder_missing: 'This folder does not exist', fl_e_folder_not_dir: 'This path is a file, not a folder',
+  fl_e_folder_unreadable: 'Oly cannot read this folder', fl_e_folder_not_writable: 'Oly cannot write to this folder', fl_e_folder_nested: 'This folder is inside another library folder or contains one',
+  fl_e_folder_duplicate: 'This folder is already in the list', fl_e_folder_too_many: 'At most 16 folders', fl_e_download_not_listed: 'The download folder must be one of the listed folders',
+  fl_e_folder_empty: 'Keep at least one folder', fl_e_scan_running: 'A scan is already running', fl_e_storage_unavailable: 'The download folder is not available. Reconnect the drive or choose another download folder.',
+}
+export const foldersFa: Record<string, string> = {
+  fl_title: 'پوشه‌های کتابخانه', fl_hint: 'Oly ویدیوها را در این پوشه‌ها پیدا می‌کند. دانلودهای تازه در پوشهٔ دانلود ذخیره می‌شوند.',
+  fl_add: 'افزودن پوشه', fl_pickTitle: 'پوشه‌های کتابخانه را انتخاب کنید', fl_pathLabel: 'مسیر پوشه', fl_pathPh: 'C:\\Videos یا /home/me/Videos', fl_addPath: 'افزودن',
+  fl_rescan: 'اسکن دوبارهٔ پوشه‌ها', fl_scanning: 'در حال اسکن…', fl_scanDone: '{v} ویدیو و {s} زیرنویس اضافه شد.', fl_scanNothing: 'چیز تازه‌ای پیدا نشد.',
+  fl_scanSkipped: 'به‌دلیل در دسترس نبودن رد شد', fl_scanTruncated: 'بعضی پوشه‌ها بسیار بزرگ‌اند: فقط بخش اول اسکن شد.',
+  fl_download: 'پوشهٔ دانلود', fl_downloadBadge: 'دانلودها اینجا ذخیره می‌شوند', fl_makeDownload: 'پوشهٔ دانلود', fl_remove: 'حذف از کتابخانه', fl_removeBlocked: 'ابتدا پوشهٔ دانلود دیگری انتخاب کنید',
+  fl_open: 'نمایش در مدیر فایل', fl_copy: 'کپی مسیر', fl_copied: 'مسیر کپی شد', fl_free: '{f} آزاد از {t}', fl_unavailable: 'در دسترس نیست',
+  fl_unavailableHint: 'وصل نیست یا پیدا نشد. ویدیوهایش در کتابخانه می‌مانند و اسکن آن را رد می‌کند.', fl_readOnly: 'امکان نوشتن در اینجا نیست',
+  fl_loadFailed: 'فهرست پوشه‌ها بارگذاری نشد.', fl_retry: 'تلاش دوباره', fl_changed: 'فهرست پوشه‌ها جای دیگری تغییر کرده و دوباره بارگذاری شد. لطفاً دوباره امتحان کنید.',
+  fl_list: 'پوشه‌های کتابخانه', fl_removed: 'پوشه از کتابخانه حذف شد. فایل‌های آن پاک نشدند.', fl_confirmRemove: 'این پوشه از کتابخانه حذف شود؟',
+  fl_e_folder_relative: 'مسیر کامل را وارد کنید، برای نمونه C:\\Videos', fl_e_folder_missing: 'این پوشه وجود ندارد', fl_e_folder_not_dir: 'این مسیر یک فایل است نه پوشه',
+  fl_e_folder_unreadable: 'Oly نمی‌تواند این پوشه را بخواند', fl_e_folder_not_writable: 'Oly نمی‌تواند در این پوشه بنویسد', fl_e_folder_nested: 'این پوشه درون پوشهٔ دیگری از کتابخانه است یا آن را در بر دارد',
+  fl_e_folder_duplicate: 'این پوشه از قبل در فهرست است', fl_e_folder_too_many: 'حداکثر ۱۶ پوشه', fl_e_download_not_listed: 'پوشهٔ دانلود باید یکی از پوشه‌های فهرست باشد',
+  fl_e_folder_empty: 'دست‌کم یک پوشه باید بماند', fl_e_scan_running: 'یک اسکن در حال اجراست', fl_e_storage_unavailable: 'پوشهٔ دانلود در دسترس نیست. درایو را وصل کنید یا پوشهٔ دانلود دیگری انتخاب کنید.',
+}

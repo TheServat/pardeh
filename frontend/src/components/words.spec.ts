@@ -44,7 +44,7 @@ describe('status colouring', () => {
 describe('known word button and comprehension badge', () => {
   it('the popover emits known once the meaning is ready', async () => {
     const pick = { word: 'hello', sentence: '', sentenceFa: '', time: 0, x: 1, y: 1 }
-    const w = mount(WordPopover, { props: { pick, state: 'loading', meaning: '', saved: false, saving: false } })
+    const w = mount(WordPopover, { props: { pick, state: 'loading', meaning: '', saved: false, saving: false }, global: { stubs: { teleport: true } } })
     expect(w.find('[data-testid=known-word]').attributes('disabled')).toBeDefined()
     await w.setProps({ state: 'ready', meaning: 'سلام' })
     await w.find('[data-testid=known-word]').trigger('click')

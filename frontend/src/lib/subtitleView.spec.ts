@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clampPrefs, defaultPrefs, flatten, isolateLtr, visibleLines } from './subtitleView'
+import { clampPrefs, defaultPrefs, flatten, isolateLtr, modeFlags, subMode, visibleLines } from './subtitleView'
 
 const fa = [{ start: 0, end: 5, text: 'سلام دنیا' }]
 const en = [{ start: 0, end: 5, text: 'Hello world' }]
@@ -35,5 +35,15 @@ describe('Persian lines with English inside', () => {
   })
   it('joins the stored line split into one paragraph', () => {
     expect(flatten('دو ورودی را x1\nو x2 می نامیم')).toBe('دو ورودی را x1 و x2 می نامیم')
+  })
+})
+
+describe('subtitle modes and look', () => {
+  it('maps the toggles to a mode and back', () => {
+    for (const m of ['dual', 'en', 'fa', 'off'] as const) expect(subMode(modeFlags(m))).toBe(m)
+  })
+  it('keeps only known looks', () => {
+    expect(clampPrefs({ look: 'shadow' }).look).toBe('shadow')
+    expect(clampPrefs({ look: 'neon' as never }).look).toBe('box')
   })
 })

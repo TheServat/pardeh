@@ -2,13 +2,23 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod app;
+mod applog;
 mod backend;
 mod data_dir;
+mod firewall;
 mod job;
+mod speech;
 mod tray;
-#[cfg(feature = "updater")]
+mod update_machine;
+mod watchdog;
+#[cfg(windows)]
+mod webview_guard;
 mod updater;
 
 fn main() {
+    // The elevated copy started by the "allow Oly on my network" button: change the firewall, show no window, exit.
+    if let Some(code) = firewall::run_fix_mode_if_requested() {
+        std::process::exit(code);
+    }
     app::run();
 }

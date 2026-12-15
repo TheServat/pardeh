@@ -29,6 +29,8 @@
     "targets": "all",
     "publisher": "Sajjad Servatjoo",
     "copyright": "Copyright (c) 2026 Sajjad Servatjoo",
+    "license": "GPL-3.0-or-later",
+    "licenseFile": "../../LICENSE",
     "category": "Video",
     "shortDescription": "Local video library with Persian and English subtitles",
     "longDescription": "Oly downloads videos with yt-dlp, creates or fetches subtitles, translates them and plays Persian and English subtitles together. Everything runs on your computer.",
@@ -40,16 +42,21 @@
       "icons/icon.ico"
     ],
     "resources": {
-      "binaries/pardeh-backend/": "pardeh-backend/"
+      "binaries/pardeh-backend/": "pardeh-backend/",
+      "../../extension/": "extension/"
     },
     "windows": {
       "nsis": {
         "installMode": "currentUser",
+        "installerHooks": "installer/hooks.nsh",
         "installerIcon": "icons/icon.ico",
         "headerImage": "installer/nsis-header.bmp",
         "sidebarImage": "installer/nsis-sidebar.bmp",
         "displayLanguageSelector": true,
-        "languages": ["English", "Farsi"]
+        "languages": [
+          "English",
+          "Farsi"
+        ]
       },
       "wix": {
         "language": "en-US"
@@ -62,6 +69,18 @@
     "linux": {
       "deb": {
         "section": "video"
+      }
+    },
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEE1MDhDM0ZENzA1MjY5RjAKUldUd2FWSncvY01JcFdhWFQ3djQzRS9YbzJWTkdYMUNESzlEWElFVFJCV2kxRHNKLzRSVlZBengK",
+      "endpoints": [
+        "https://github.com/TheServat/pardeh/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
       }
     }
   }

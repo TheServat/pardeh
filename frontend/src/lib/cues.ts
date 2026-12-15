@@ -48,3 +48,10 @@ export function formatBytes(n: number): string {
   while (n >= 1024 && i < u.length - 1) { n /= 1024; i++ }
   return `${n.toFixed(i ? 1 : 0)} ${u[i]}`
 }
+
+/** Start of the previous or next line relative to t (for line-by-line jumps). A short grace keeps "previous" from sticking to the current line. */
+export function cueJump(cues: Cue[], t: number, dir: 1 | -1): number | null {
+  if (dir > 0) { const c = cues.find((x) => x.start > t + 0.05); return c ? c.start : null }
+  for (let i = cues.length - 1; i >= 0; i--) if (cues[i].start < t - 0.6) return cues[i].start
+  return null
+}

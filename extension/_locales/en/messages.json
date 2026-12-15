@@ -1,0 +1,16 @@
+{
+  "extName": { "message": "Oly cookies" },
+  "extDescription": { "message": "Sends your YouTube cookies to the Oly app on this computer (127.0.0.1 only) so downloads work." },
+  "title": { "message": "Oly" },
+  "paired": { "message": "Connected to Oly." },
+  "notPaired": { "message": "Not connected yet. In Oly, open Settings and press \"Connect automatically\"." },
+  "tokenLabel": { "message": "Pairing token (only if automatic connecting does not work)" },
+  "portLabel": { "message": "Oly port" },
+  "send": { "message": "Send YouTube cookies" },
+  "sent": { "message": "Sent $COUNT$ cookies.", "placeholders": { "count": { "content": "$1" } } },
+  "enterToken": { "message": "Connect from Oly first, or enter the token and a valid port." },
+  "wrongToken": { "message": "Wrong token. Connect again from Oly." },
+  "tooMany": { "message": "Too many attempts. Wait a minute." },
+  "error": { "message": "Error $CODE$.", "placeholders": { "code": { "content": "$1" } } },
+  "notFound": { "message": "Oly not found. Open the Oly app first, then connect from Settings." }
+}

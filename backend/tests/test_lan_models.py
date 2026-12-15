@@ -44,7 +44,7 @@ def test_lan_token_flow_cookie_and_rotation(lan_app):
     app, local = lan_app
     assert local.put("/api/settings", json={"lan_access": True}).status_code == 200
     info = local.get("/api/lan").json()
-    assert info["enabled"] and info["link"].startswith("http://192.168.1.10:8765/#lan=")
+    assert info["enabled"] and info["link"].startswith("http://192.168.1.10:47865/#lan=")
     token = info["link"].split("#lan=")[1]
     c = remote(app)
     r = c.get("/api/videos")

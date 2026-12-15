@@ -1,10 +1,15 @@
 {
   "manifest_version": 3,
-  "name": "Oly cookies",
-  "version": "0.1.0",
-  "description": "Sends your YouTube cookies to your local Oly app (127.0.0.1 only).",
+  "name": "__MSG_extName__",
+  "version": "0.2.0",
+  "default_locale": "en",
+  "description": "__MSG_extDescription__",
   "permissions": ["cookies", "storage"],
-  "host_permissions": ["*://*.youtube.com/*", "*://*.google.com/*", "http://127.0.0.1/*"],
-  "action": { "default_popup": "popup.html", "default_title": "Oly cookies" },
-  "browser_specific_settings": { "gecko": { "id": "pardeh-cookies@localhost", "strict_min_version": "115.0" } }
+  "host_permissions": ["https://*.youtube.com/*", "https://*.google.com/*", "http://127.0.0.1/*"],
+  "background": { "service_worker": "background.js", "scripts": ["background.js"], "type": "module" },
+  "content_scripts": [
+    { "matches": ["http://127.0.0.1/oly-pair"], "js": ["pair-content.js"], "run_at": "document_start" }
+  ],
+  "action": { "default_popup": "popup.html", "default_title": "__MSG_extName__" },
+  "browser_specific_settings": { "gecko": { "id": "cookies@oly.ir", "strict_min_version": "115.0" } }
 }

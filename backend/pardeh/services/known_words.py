@@ -29,6 +29,13 @@ class KnownWords:
             c.execute("DELETE FROM known_words WHERE lemma=?", (key,))
         return key
 
+    def list(self, q: str = "", limit: int = 200, offset: int = 0) -> list[str]:
+        """Known lemmas, alphabetical (optionally those containing `q`)."""
+        esc = q.strip().lower().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        with self.db.connect() as c:
+            return [r["lemma"] for r in c.execute("SELECT lemma FROM known_words WHERE lemma LIKE ? ESCAPE '\\' ORDER BY lemma LIMIT ? OFFSET ?",
+                                                  (f"%{esc}%", min(max(limit, 1), 1000), max(offset, 0)))]
+
     def count(self) -> int:
         with self.db.connect() as c:
             return c.execute("SELECT COUNT(*) n FROM known_words").fetchone()["n"]

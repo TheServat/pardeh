@@ -5,33 +5,36 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Oly</title>
   <style>
-    :root { color-scheme: dark; --ink: #0b0a0f; --paper: #f2ede4; --amber: #f0a24a; --coral: #ef6a5b; }
+    :root { color-scheme: dark; --ink: #0e0c24; --paper: #f6f5ff; --amber: #f59a4e; --indigo: #6a62f0; --coral: #ff8a7a; }
     * { box-sizing: border-box; }
     html, body { height: 100%; margin: 0; }
     body {
       display: grid; place-items: center; text-align: center; color: var(--paper);
       font-family: "Segoe UI", "Vazirmatn", system-ui, -apple-system, sans-serif;
-      background: radial-gradient(ellipse at 50% 42%, #3a2a1a 0%, #1a1720 55%, var(--ink) 100%);
+      background: radial-gradient(ellipse at 50% 40%, rgba(106, 98, 240, .32) 0%, #171437 52%, var(--ink) 100%);
     }
     main { display: grid; gap: 1.1rem; justify-items: center; padding: 2rem; max-width: 34rem; }
-    img { width: 112px; height: 112px; filter: drop-shadow(0 12px 28px rgba(0, 0, 0, .55)); }
+    img { width: 112px; height: 112px; border-radius: 26px; box-shadow: 0 18px 44px -12px rgba(106, 98, 240, .55); }
     h1 { margin: 0; font-size: 1.6rem; font-weight: 600; letter-spacing: .01em; }
     p { margin: 0; opacity: .82; line-height: 1.6; }
     .fa { direction: rtl; font-family: "Vazirmatn", "Segoe UI", Tahoma, sans-serif; }
-    .bar { width: 168px; height: 4px; border-radius: 4px; background: rgba(242, 237, 228, .14); overflow: hidden; }
-    .bar::after { content: ""; display: block; width: 40%; height: 100%; border-radius: 4px; background: var(--amber);
+    .bar { width: 168px; height: 4px; border-radius: 4px; background: rgba(246, 245, 255, .14); overflow: hidden; }
+    .bar::after { content: ""; display: block; width: 40%; height: 100%; border-radius: 4px; background: var(--indigo);
                   animation: slide 1.3s ease-in-out infinite; }
     @keyframes slide { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
     @media (prefers-reduced-motion: reduce) { .bar::after { animation: none; width: 100%; opacity: .6; } }
     .error { display: none; gap: 1rem; justify-items: center; }
     body[data-state="failed"] .loading { display: none; }
     body[data-state="failed"] .error { display: grid; }
+    .hint { display: none; gap: .35rem; text-align: start; font-size: .92rem; }
+    .hint.on { display: grid; }
+    .hint p { opacity: .92; }
     #detail { font-size: .9rem; padding: .6rem .9rem; border-radius: 8px; background: rgba(0, 0, 0, .35);
-              border: 1px solid rgba(239, 106, 91, .45); user-select: text; word-break: break-word; }
+              border: 1px solid rgba(255, 138, 122, .5); user-select: text; word-break: break-word; }
     .actions { display: flex; gap: .7rem; flex-wrap: wrap; justify-content: center; }
     button { font: inherit; padding: .55rem 1.1rem; border-radius: 8px; cursor: pointer; color: var(--paper);
-             background: rgba(242, 237, 228, .08); border: 1px solid rgba(242, 237, 228, .25); }
-    button.primary { background: var(--amber); border-color: var(--amber); color: #2a1a08; font-weight: 600; }
+             background: rgba(246, 245, 255, .08); border: 1px solid rgba(246, 245, 255, .28); }
+    button.primary { background: var(--amber); border-color: var(--amber); color: #1b1206; font-weight: 700; }
     button:hover { filter: brightness(1.12); }
     button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
     button:disabled { opacity: .5; cursor: default; }
@@ -49,6 +52,7 @@
     <section class="error" role="alert">
       <h1>Oly could not start</h1>
       <p class="fa">راه‌اندازی انجام نشد</p>
+      <div id="hint" class="hint" aria-live="polite"><p id="hint-en"></p><p id="hint-fa" class="fa"></p></div>
       <p id="detail"></p>
       <div class="actions">
         <button id="retry" class="primary" type="button">Try again · تلاش دوباره</button>
@@ -64,9 +68,42 @@
     const detail = document.getElementById("detail");
     const retry = document.getElementById("retry");
 
+    // What the user should do, per failure code (see BackendError::code in backend.rs). Unknown codes show only the message.
+    const HINTS = {
+      loopback_blocked: {
+        en: "Oly's engine started, but something on this computer blocks the connection to it. This is almost always antivirus or firewall software. Allow Oly (and its pardeh-backend program) in your antivirus, then press Try again.",
+        fa: "موتور Oly اجرا شد، اما چیزی روی این رایانه اتصال به آن را مسدود می‌کند. معمولاً آنتی‌ویروس یا فایروال است. Oly (و برنامهٔ pardeh-backend) را در آنتی‌ویروس مجاز کنید و «تلاش دوباره» را بزنید.",
+      },
+      port_unavailable: {
+        en: "Oly could not open a local port. Another program, or Windows itself (ports reserved for Hyper-V, WSL or Docker), is using them. Close VPN or virtual-machine tools, or restart the computer, then press Try again.",
+        fa: "Oly نتوانست پورت محلی باز کند. برنامهٔ دیگری یا خود ویندوز (پورت‌های رزروشده برای Hyper-V، WSL یا Docker) آن‌ها را گرفته است. ابزارهای VPN یا ماشین مجازی را ببندید یا رایانه را راه‌اندازی دوباره کنید، سپس «تلاش دوباره» را بزنید.",
+      },
+      already_running: {
+        en: "Another Oly engine is already using your data folder. Close it from the Task Manager, then press Try again.",
+        fa: "موتور Oly دیگری از پوشهٔ داده‌های شما استفاده می‌کند. آن را از Task Manager ببندید و «تلاش دوباره» را بزنید.",
+      },
+      timeout: {
+        en: "Oly took too long to start. Antivirus scans can slow the first start; wait a minute and press Try again. If it keeps happening, allow Oly in your antivirus.",
+        fa: "راه‌اندازی Oly بیش از حد طول کشید. بررسی آنتی‌ویروس می‌تواند اولین اجرا را کند کند؛ یک دقیقه صبر کنید و «تلاش دوباره» را بزنید. اگر تکرار شد، Oly را در آنتی‌ویروس مجاز کنید.",
+      },
+      exited: {
+        en: "The engine stopped right after it started. Antivirus software sometimes removes or blocks it; open the logs to see why, and allow Oly in your antivirus.",
+        fa: "موتور بلافاصله پس از شروع متوقف شد. گاهی آنتی‌ویروس آن را حذف یا مسدود می‌کند؛ دلیل را در گزارش‌ها ببینید و Oly را در آنتی‌ویروس مجاز کنید.",
+      },
+      stopped: {
+        en: "The engine stopped and Oly could not restart it automatically (it was restarted several times within ten minutes). Press Try again. If it keeps happening, open the logs (backend.log and desktop.log) to see why, and check that antivirus software or an installer is not closing it.",
+        fa: "موتور متوقف شد و Oly نتوانست آن را خودکار دوباره راه‌اندازی کند (در ده دقیقه چند بار راه‌اندازی شد). «تلاش دوباره» را بزنید. اگر تکرار شد، گزارش‌ها (backend.log و desktop.log) را ببینید و مطمئن شوید آنتی‌ویروس یا یک نصب‌کننده آن را نمی‌بندد.",
+      },
+    };
+    const hint = document.getElementById("hint");
+
     function render(status) {
       document.body.dataset.state = status.state;
       detail.textContent = status.message || "";
+      const h = HINTS[status.code];
+      hint.classList.toggle("on", Boolean(h));
+      document.getElementById("hint-en").textContent = h ? h.en : "";
+      document.getElementById("hint-fa").textContent = h ? h.fa : "";
       retry.disabled = status.state !== "failed";
     }
 

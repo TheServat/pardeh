@@ -1,25 +1,28 @@
-import { toNetscape } from './netscape.js'
+import { findEngine, sendCookies } from './oly.js'
 
 const api = globalThis.browser ?? globalThis.chrome
 const $ = (id) => document.getElementById(id)
+const tr = (key, sub) => api.i18n.getMessage(key, sub)
 const say = (text, cls) => { $('msg').textContent = text; $('msg').className = cls || '' }
+for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = tr(el.dataset.i18n)
 
-const saved = await api.storage.local.get(['token', 'port'])
+const saved = await api.storage.local.get(['token', 'port', 'preferred'])
 if (saved.token) $('token').value = saved.token
 if (saved.port) $('port').value = saved.port
+$('state').textContent = saved.token ? tr('paired') : tr('notPaired')
 
 $('send').addEventListener('click', async () => {
   const token = $('token').value.trim()
   const port = Number($('port').value)
-  if (!token || !(port > 0 && port < 65536)) return say('Enter the token and a valid port', 'err')
+  if (!token || !(port > 0 && port < 65536)) return say(tr('enterToken'), 'err')
   $('send').disabled = true
   try {
-    await api.storage.local.set({ token, port })
-    const all = [...(await api.cookies.getAll({ domain: 'youtube.com' })), ...(await api.cookies.getAll({ domain: 'google.com' }))]
-    const res = await fetch(`http://127.0.0.1:${port}/api/cookies`, {
-      method: 'POST', headers: { 'Content-Type': 'text/plain', 'X-Pardeh-Token': token }, body: toNetscape(all),
-    })
-    if (res.ok) say(`Sent ${(await res.json()).count} cookies.`, 'ok')
-    else say(res.status === 403 ? 'Wrong token' : res.status === 429 ? 'Too many attempts, wait a minute' : `Error ${res.status}`, 'err')
-  } catch { say('Cannot reach Oly on 127.0.0.1', 'err') } finally { $('send').disabled = false }
+    const engine = await findEngine(api, fetch, { port, preferred: saved.preferred })  // survives an Oly restart on another port
+    if (!engine) return say(tr('notFound'), 'err')
+    await api.storage.local.set({ token })
+    $('port').value = engine.port
+    say(tr('sent', String(await sendCookies(api, fetch, engine.port, token))), 'ok')
+  } catch (e) {
+    say(e.message === 'forbidden' ? tr('wrongToken') : e.message === 'throttled' ? tr('tooMany') : e.message.startsWith('http') ? tr('error', e.message.slice(4)) : tr('notFound'), 'err')
+  } finally { $('send').disabled = false }
 })

@@ -15,6 +15,21 @@ class MediaError(RuntimeError):
     pass
 
 
+PROTOCOL_WHITELIST = ["-protocol_whitelist", "file,pipe"]
+
+
+def local_inputs_only(args: list[str]) -> list[str]:
+    """Restrict every input (`-i X`) of an ffmpeg command to local files: no http, tcp, concat or subfile protocol,
+    so a crafted media or playlist file cannot make ffmpeg read other files over the network (SSRF) or via a
+    protocol URL. The option is an input option, so it must precede each `-i`."""
+    out: list[str] = []
+    for a in args:
+        if a == "-i":
+            out += PROTOCOL_WHITELIST
+        out.append(a)
+    return out
+
+
 def _last_seconds(progress_file: Path) -> float:
     """Newest `out_time_us` value of an ffmpeg `-progress` file (0 when there is none yet)."""
     try:
@@ -32,7 +47,7 @@ def run_ffmpeg(args: list[str], timeout: float, cancel: threading.Event | None =
     with tempfile.TemporaryDirectory(prefix="pardeh-ff-", ignore_cleanup_errors=True) as tmp:
         prog = Path(tmp) / "progress.txt"
         err = Path(tmp) / "stderr.txt"
-        argv = ["ffmpeg", "-y", "-v", "error", "-nostdin", "-progress", str(prog), "-nostats", *args]
+        argv = ["ffmpeg", "-y", "-v", "error", "-nostdin", "-progress", str(prog), "-nostats", *local_inputs_only(args)]
         with err.open("wb") as ef:
             proc = subprocess.Popen(argv, stdout=subprocess.DEVNULL, stderr=ef)
             deadline = time.monotonic() + timeout

@@ -5,10 +5,7 @@ description = "Desktop shell for Oly: starts the local engine and shows it in a 
 edition = "2021"
 rust-version = "1.80"
 publish = false
-
-[features]
-# Self-update through latest.json; enabled by the release workflow only when an updater signing key exists.
-updater = ["dep:tauri-plugin-updater"]
+license = "GPL-3.0-or-later"
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
@@ -17,16 +14,32 @@ tauri-build = { version = "2", features = [] }
 getrandom = { version = "0.2", features = ["std"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+sha2 = "0.11"
 tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-dialog = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-single-instance = "2"
-tauri-plugin-updater = { version = "2", optional = true }
+tauri-plugin-updater = "2"
 tauri-plugin-window-state = "2"
 thiserror = "2"
+tokio = { version = "1", features = ["rt", "time"] }
 ureq = "2"
 
 [target.'cfg(windows)'.dependencies]
 win32job = "2"
+# WebView2 ProcessFailed handler (webview_guard.rs); same version as the one Tauri uses.
+webview2-com = "0.39"
+# Windows Firewall policy (COM) and the elevated "allow Oly on my network" step; see src/firewall/windows.rs.
+windows = { version = "0.62", features = [
+  "Win32_Foundation",
+  "Win32_NetworkManagement_WindowsFirewall",
+  "Win32_System_Com",
+  "Win32_System_Ole",
+  "Win32_System_Variant",
+  "Win32_System_Threading",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+] }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"

@@ -1,76 +1,118 @@
-// Oly landing: progressive enhancement only. Without this script the page is complete and readable.
+// Oly landing: progressive enhancement only. Without this script (or with reduced motion) the page is complete and shows the
+// final state of every animation. Everything here is paused while off screen or while the tab is hidden.
 const root = document.documentElement
 root.classList.add('js')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches
+if (!reduced) root.classList.add('motion')
 
-// Scroll reveal for blocks below the fold only. The hero is never hidden, so the product shot is visible whatever happens here.
-const io = 'IntersectionObserver' in window
-  ? new IntersectionObserver((entries) => {
-    for (const en of entries) if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target) }
-  }, { rootMargin: '0px 0px -6% 0px', threshold: 0.05 })
-  : null
-for (const el of document.querySelectorAll('.reveal')) if (io && !reduced) io.observe(el); else el.classList.add('in')
-// Failsafe: whatever the observer did, nothing stays hidden after a few seconds.
-setTimeout(() => { for (const el of document.querySelectorAll('.reveal:not(.in)')) el.classList.add('in') }, 4000)
+// Animated blocks run only while they are on screen (CSS pauses `[data-live]:not(.inview)`), and everything pauses in a hidden tab.
+const live = [...document.querySelectorAll('[data-live]')]
+if ('IntersectionObserver' in window) {
+  const seen = new IntersectionObserver((entries) => {
+    for (const en of entries) en.target.classList.toggle('inview', en.isIntersecting)
+  }, { rootMargin: '60px 0px' })
+  for (const el of live) seen.observe(el)
+} else for (const el of live) el.classList.add('inview')
+document.addEventListener('visibilitychange', () => root.classList.toggle('paused', document.hidden))
 
-// Header turns solid once the page scrolls.
-const top = document.getElementById('top')
+// Header turns solid once the page scrolls; subtle parallax for the few decorative layers (transform only, visible ones only).
+const header = document.getElementById('top')
+const layers = [...document.querySelectorAll('.px[data-depth]')]
+const onScreen = new Set()
+if (layers.length && 'IntersectionObserver' in window && !reduced) {
+  const io = new IntersectionObserver((entries) => {
+    for (const en of entries) en.isIntersecting ? onScreen.add(en.target) : onScreen.delete(en.target)
+    paint()
+  }, { rootMargin: '120px 0px' })
+  for (const el of layers) io.observe(el)
+}
+function paint() {
+  const vh = innerHeight
+  for (const el of onScreen) {
+    const r = (el.parentElement || el).getBoundingClientRect()
+    const off = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / vh))
+    el.style.setProperty("--py", `${Math.max(-48, Math.min(48, off * 900 * Number(el.dataset.depth))).toFixed(1)}px`)
+  }
+}
 let ticking = false
 addEventListener('scroll', () => {
   if (ticking) return
   ticking = true
-  requestAnimationFrame(() => { top.classList.toggle('solid', scrollY > 10); ticking = false })
+  requestAnimationFrame(() => { header.classList.toggle('solid', scrollY > 10); paint(); ticking = false })
 }, { passive: true })
+header.classList.toggle('solid', scrollY > 10)
 
-// Hero background: drifting soft light and waveform lines on a canvas. Capped at 1.5x pixel ratio and 30 fps, paused while the hero is off
-// screen or the tab is hidden, drawn once (static) with reduced motion. The CSS gradient underneath is the no-JS fallback.
-const cvs = document.querySelector('canvas.bg')
-const g = cvs?.getContext('2d')
-if (cvs && g) {
-  const hero = cvs.parentElement
-  let w = 0, h = 0, dpr = 1, raf = 0, last = 0, visible = true
-  const blobs = [[0.12, 0.15, 0.5, '122,109,240', 0.2, 0.00011, 0], [0.9, 0.85, 0.42, '245,154,78', 0.2, 0.00009, 2], [0.55, 0.05, 0.36, '170,160,245', 0.26, 0.00013, 4]]
-  const size = () => {
-    dpr = Math.min(devicePixelRatio || 1, 1.5)
-    w = hero.clientWidth; h = hero.clientHeight
-    cvs.width = Math.round(w * dpr); cvs.height = Math.round(h * dpr)
-    g.setTransform(dpr, 0, 0, dpr, 0, 0)
+// Hero player demo: subtitles appear word by word, a word is tapped, its card pops, the word is saved, next scene.
+// One async script with a gate: it waits (without drifting) whenever the demo is off screen or the tab is hidden.
+const demo = document.querySelector('[data-demo]')
+if (demo && !reduced) {
+  const scenes = [...demo.querySelectorAll('.scene')]
+  const bar = demo.querySelector('[data-progress]')
+  let visible = true, wake = null
+  const active = () => visible && !document.hidden
+  const gate = () => (active() ? Promise.resolve() : new Promise((r) => { wake = r }))
+  const resume = () => { if (active() && wake) { const w = wake; wake = null; w() } }
+  new IntersectionObserver((en) => { visible = en[0].isIntersecting; resume() }, { threshold: 0.2 }).observe(demo)
+  document.addEventListener('visibilitychange', resume)
+  const wait = async (ms) => {
+    for (let left = ms; left > 0; left -= 100) { await gate(); await new Promise((r) => setTimeout(r, Math.min(left, 100))) }
   }
-  const draw = (t) => {
-    g.clearRect(0, 0, w, h)
-    for (const [bx, by, br, rgb, a, sp, ph] of blobs) {
-      const x = (bx + Math.sin(t * sp + ph) * 0.08) * w, y = (by + Math.cos(t * sp * 1.3 + ph) * 0.1) * h, r = br * Math.max(w, h) * 0.6
-      const grad = g.createRadialGradient(x, y, 0, x, y, r)
-      grad.addColorStop(0, `rgba(${rgb},${a})`); grad.addColorStop(1, `rgba(${rgb},0)`)
-      g.fillStyle = grad; g.fillRect(0, 0, w, h)
+  const reset = (sc) => {
+    sc.classList.remove('on', 'hit', 'showcard', 'cur', 'click', 'saved')
+    for (const w of sc.querySelectorAll('.w')) w.classList.remove('on')
+  }
+  demo.classList.add('live')
+  for (const sc of scenes) reset(sc)
+
+  const play = async (sc, k) => {
+    const en = [...sc.querySelectorAll('.en .w')], fa = [...sc.querySelectorAll('.fa .w')]
+    const subs = sc.querySelector('.subs'), cursor = sc.querySelector('.cursor'), dict = sc.querySelector('.dict')
+    const target = sc.querySelector('.en .w[data-hit]')
+    const total = 8600
+    if (bar) {
+      bar.style.transition = 'none'; bar.style.transform = `scaleX(${k / scenes.length})`
+      void bar.offsetWidth
+      bar.style.transition = `transform ${total}ms linear`; bar.style.transform = `scaleX(${(k + 1) / scenes.length})`
     }
-    g.lineWidth = 1.5
-    for (let k = 0; k < 5; k++) {
-      g.beginPath()
-      g.strokeStyle = `rgba(79,70,216,${0.1 - k * 0.012})`
-      const base = h * (0.62 + k * 0.07), amp = 14 + k * 5
-      for (let x = 0; x <= w; x += 12) {
-        const y = base + Math.sin(x * 0.006 + t * 0.0006 * (1 + k * 0.25) + k) * amp + Math.sin(x * 0.017 - t * 0.0009 + k * 2) * amp * 0.35
-        x ? g.lineTo(x, y) : g.moveTo(x, y)
-      }
-      g.stroke()
+    sc.classList.add('on')
+    await wait(700)
+    let shown = 0
+    for (let i = 0; i < en.length; i++) {
+      en[i].classList.add('on')
+      // The Persian line keeps pace with the English one (it has a different number of words).
+      const until = Math.round(((i + 1) / en.length) * fa.length)
+      for (; shown < until; shown++) fa[shown].classList.add('on')
+      await wait(230)
     }
+    await wait(700)
+    if (target) {
+      const line = target.offsetParent
+      const x = line.offsetLeft + target.offsetLeft + target.offsetWidth * 0.5
+      const y = line.offsetTop + target.offsetTop + target.offsetHeight * 0.55
+      cursor.style.transition = 'none'
+      cursor.style.setProperty('--x', `${x + 70}px`); cursor.style.setProperty('--y', `${y + 80}px`)
+      void cursor.offsetWidth
+      cursor.style.transition = ''
+      sc.classList.add('cur')
+      cursor.style.setProperty('--x', `${x}px`); cursor.style.setProperty('--y', `${y}px`)
+      await wait(950)
+      sc.classList.add('click', 'hit')
+      await wait(160)
+      const half = dict.offsetWidth / 2
+      dict.style.left = `${Math.max(half + 6, Math.min(subs.clientWidth - half - 6, x))}px`
+      sc.classList.add('showcard')
+      await wait(2300)
+      sc.classList.add('saved')
+      await wait(1500)
+    } else await wait(2500)
+    sc.classList.remove('on', 'cur', 'click')
+    await wait(700)
+    reset(sc)
   }
-  const loop = (t) => {
-    raf = 0
-    if (!visible || document.hidden) return
-    if (t - last > 33) { last = t; draw(t) }
-    raf = requestAnimationFrame(loop)
-  }
-  const start = () => { if (!raf && visible && !document.hidden && !reduced) raf = requestAnimationFrame(loop) }
-  size(); draw(2000)
-  new ResizeObserver(() => { size(); draw(performance.now()) }).observe(hero)
-  if (!reduced) {
-    new IntersectionObserver((en) => { visible = en[0].isIntersecting; start() }).observe(hero)
-    document.addEventListener('visibilitychange', start)
-    start()
-  }
+  ;(async () => {
+    for (let k = 0; ; k = (k + 1) % scenes.length) await play(scenes[k], k)
+  })()
 }
 
 // Mobile menu: accessible disclosure (button state, Escape returns focus, closes on link, outside click or desktop width).
@@ -79,7 +121,7 @@ const nav = document.getElementById('nav')
 function setMenu(open, focus) {
   menuBtn.setAttribute('aria-expanded', String(open))
   nav.classList.toggle('open', open)
-  top.classList.toggle('menu-open', open)
+  header.classList.toggle('menu-open', open)
   if (!open && focus) menuBtn.focus()
 }
 if (menuBtn && nav) {
@@ -87,24 +129,21 @@ if (menuBtn && nav) {
   nav.addEventListener('click', (ev) => { if (ev.target.closest('a')) setMenu(false, false) })
   addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && nav.classList.contains('open')) setMenu(false, true) })
   document.addEventListener('click', (ev) => { if (nav.classList.contains('open') && !ev.target.closest('#top')) setMenu(false, false) })
-  matchMedia('(min-width: 1041px)').addEventListener('change', (m) => { if (m.matches) setMenu(false, false) })
+  matchMedia('(min-width: 1101px)').addEventListener('change', (m) => { if (m.matches) setMenu(false, false) })
 }
 
-// Hero window: drop the 3D tilt (plain flat frame) if the screenshot cannot be decoded, and follow the mouse otherwise.
-const stage = document.querySelector('[data-tilt]')
-const win = stage?.querySelector('.win')
-const shot = win?.querySelector('img')
-if (stage && shot) shot.decode().catch(() => stage.classList.add('flat'))
-if (stage && win && finePointer && !reduced) {
-  const rtl = root.dir === 'rtl'
-  stage.addEventListener('pointermove', (ev) => {
-    const r = stage.getBoundingClientRect()
+// Hero player follows the pointer a little (fine pointers only).
+const wrap = document.querySelector('[data-tilt]')
+const stage = wrap?.querySelector('.stage')
+if (wrap && stage && finePointer && !reduced) {
+  wrap.addEventListener('pointermove', (ev) => {
+    const r = wrap.getBoundingClientRect()
     const x = (ev.clientX - r.left) / r.width - 0.5
     const y = (ev.clientY - r.top) / r.height - 0.5
-    win.style.setProperty('--ry', `${(rtl ? 9 : -9) + x * 10}deg`)
-    win.style.setProperty('--rx', `${5 - y * 8}deg`)
+    stage.style.setProperty('--ry', `${(x * 8).toFixed(2)}deg`)
+    stage.style.setProperty('--rx', `${(-y * 6).toFixed(2)}deg`)
   })
-  stage.addEventListener('pointerleave', () => { win.style.removeProperty('--ry'); win.style.removeProperty('--rx') })
+  wrap.addEventListener('pointerleave', () => { stage.style.removeProperty('--ry'); stage.style.removeProperty('--rx') })
 }
 
 // Screenshot tabs (WAI-ARIA tabs: click, arrows, Home/End).
@@ -128,6 +167,17 @@ for (const t of tabs) {
       : ev.key === 'Home' ? tabs[0] : ev.key === 'End' ? tabs[tabs.length - 1] : null
     if (next) { ev.preventDefault(); select(next, true) }
   })
+}
+
+// Models: "where does translation run" switch (shows what changes: badge, connector, note).
+const route = document.querySelector('.route')
+if (route) {
+  for (const b of route.querySelectorAll('[data-mode]')) {
+    b.addEventListener('click', () => {
+      route.dataset.route = b.dataset.mode
+      for (const o of route.querySelectorAll('[data-mode]')) o.setAttribute('aria-pressed', String(o === b))
+    })
+  }
 }
 
 // Downloads: highlight this visitor's system and, when a release exists, link the right file directly.

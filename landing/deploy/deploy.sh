@@ -3,7 +3,10 @@
 # Usage (Git Bash, WSL, Linux or macOS), from anywhere in the repository:   bash landing/deploy/deploy.sh
 # Uses your normal ssh login (it asks for the password once, or uses your own key). Nothing secret is stored.
 set -euo pipefail
-HOST="${OLY_HOST:-root@156.255.1.214}"
+# The server address is not kept in the repository: set OLY_HOST (user@host) or create the untracked hub/deploy/deploy.local.env.
+ENV_FILE="${OLY_DEPLOY_ENV:-$(dirname "$0")/../../hub/deploy/deploy.local.env}"
+[ -f "$ENV_FILE" ] && . "$ENV_FILE"
+HOST="${OLY_HOST:?set OLY_HOST (user@server) or create hub/deploy/deploy.local.env}"
 BASE=/opt/oly/landing
 KEEP=5
 cd "$(dirname "$0")/../.."

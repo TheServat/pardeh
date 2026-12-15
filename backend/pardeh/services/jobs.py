@@ -75,7 +75,7 @@ Handler = Callable[[JobContext], None]
 
 class JobQueue:
     LANE_OF = {"resolve": "net", "download": "net", "subtitles": "net", "transcribe": "gpu", "translate": "gpu",
-               "summarize": "net", "chapters": "net", "subcheck": "net"}
+               "summarize": "net", "chapters": "net", "subcheck": "net", "hubsync": "hub"}  # hubsync has its own lane: a long download queue must not delay sync (and vice versa)
 
     def __init__(self, db: Database, bus: EventBus, lane_limits: Callable[[], dict[str, int]]) -> None:
         self.db, self.bus, self._limits = db, bus, lane_limits
@@ -111,15 +111,22 @@ class JobQueue:
     def enqueue(self, kind: str, dedupe_key: str, payload: dict[str, Any], title: str = "") -> tuple[dict[str, Any], bool]:
         """Idempotent: an active job with the same key is returned instead of a duplicate."""
         lane = self.LANE_OF[kind]
-        try:
-            with self.db.tx() as c:
-                jid = c.execute("INSERT INTO jobs(kind,lane,dedupe_key,payload,title) VALUES(?,?,?,?,?)",
-                                (kind, lane, dedupe_key, json.dumps(payload), title)).lastrowid
-            created = True
-        except sqlite3.IntegrityError:
-            with self.db.connect() as c:
-                jid = c.execute("SELECT id FROM jobs WHERE dedupe_key=? AND status IN ('queued','running')", (dedupe_key,)).fetchone()["id"]
-            created = False
+        jid, created = None, False
+        for _ in range(3):  # the active twin may finish between our insert and our lookup: then the insert simply succeeds
+            try:
+                with self.db.tx() as c:
+                    jid = c.execute("INSERT INTO jobs(kind,lane,dedupe_key,payload,title) VALUES(?,?,?,?,?)",
+                                    (kind, lane, dedupe_key, json.dumps(payload), title)).lastrowid
+                created = True
+                break
+            except sqlite3.IntegrityError:
+                with self.db.connect() as c:
+                    row = c.execute("SELECT id FROM jobs WHERE dedupe_key=? AND status IN ('queued','running')", (dedupe_key,)).fetchone()
+                if row is not None:
+                    jid = row["id"]  # idempotent: hand back the existing job
+                    break
+        if jid is None:
+            raise RuntimeError("Could not enqueue the job")  # three lost races in a row: report instead of returning nothing
         job = self.get(jid)
         if created:
             self.bus.publish({"type": "job", "job": job})

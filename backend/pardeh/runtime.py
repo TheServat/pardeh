@@ -28,12 +28,12 @@ def bundle_dir() -> Path:
 
 
 def bundled_tool_dirs() -> list[Path]:
-    """Directories searched before PATH: PARDEH_FFMPEG_DIR, <bundle>/ffmpeg and <bundle>/tools (deno)."""
+    """Directories searched before PATH: PARDEH_FFMPEG_DIR, <bundle>/ffmpeg, <bundle>/tools (deno), <bundle>/llama (llama-server) and <bundle>/tinyasr (speech helper)."""
     dirs: list[Path] = []
     if override := env("FFMPEG_DIR"):
         dirs.append(Path(override))
     root = bundle_dir()
-    dirs += [root / "ffmpeg", root / "tools", root]
+    dirs += [root / "ffmpeg", root / "tools", root / "llama", root / "tinyasr", root]
     return [d for d in dirs if d.is_dir()]
 
 

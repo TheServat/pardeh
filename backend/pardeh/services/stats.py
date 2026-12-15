@@ -43,9 +43,11 @@ class Stats:
         first = today - timedelta(days=DAYS - 1)
         since_ts = int(datetime.combine(first, datetime.min.time()).timestamp())
         with self.db.connect() as c:
+            # Watch time of this computer plus what the user's other devices synced through the Hub (hub_remote_watch).
             per_day = {r["day"]: r["s"] for r in c.execute(
-                "SELECT day, SUM(seconds) s FROM watch_days WHERE day>=? GROUP BY day", (first.isoformat(),))}
-            watch_total = c.execute("SELECT COALESCE(SUM(seconds),0) s FROM watch_days").fetchone()["s"]
+                "SELECT day, SUM(seconds) s FROM (SELECT day, seconds FROM watch_days UNION ALL SELECT day, seconds FROM hub_remote_watch) "
+                "WHERE day>=? GROUP BY day", (first.isoformat(),))}
+            watch_total = c.execute("SELECT (SELECT COALESCE(SUM(seconds),0) FROM watch_days) + (SELECT COALESCE(SUM(seconds),0) FROM hub_remote_watch) s").fetchone()["s"]
             vocab = c.execute("SELECT COUNT(*) n, COALESCE(SUM(created_at>=datetime(?,'unixepoch')),0) recent FROM vocabulary", (since_ts,)).fetchone()
             rev = c.execute("SELECT COUNT(*) n, COALESCE(SUM(at>=?),0) recent FROM review_log", (since_ts,)).fetchone()
             review_days = {r["d"] for r in c.execute("SELECT DISTINCT date(at,'unixepoch','localtime') d FROM review_log")}

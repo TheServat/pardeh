@@ -10,5 +10,7 @@ export interface WordCard {
 export interface VocabularyPage { items: WordCard[]; total: number; due: number }
 export interface Lookup { word: string; meaning: string; cached: boolean }
 /** A word the user clicked in a subtitle line or the transcript. */
-export interface WordPick { word: string; sentence: string; sentenceFa: string; time: number; x: number; y: number }
+export interface WordPick { word: string; sentence: string; sentenceFa: string; time: number; x: number; y: number
+  /** Bottom edge of the clicked word (client px); lets the card sit above or below the word without covering it. */
+  y2?: number }
 export type Offsets = Record<string, number>

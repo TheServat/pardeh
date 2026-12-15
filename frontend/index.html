@@ -9,8 +9,18 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>Oly</title>
+      <style>#splash{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:#0e0c24;color:#f6f5ff}#splash .sp{display:grid;justify-items:center;gap:1rem}#splash .sp-word{font:800 1.7rem/1 system-ui,sans-serif}#splash .sp-lines{display:grid;gap:.45rem;width:9rem}#splash .sp-lines i{display:block;height:6px;border-radius:6px;background:rgba(255,255,255,.14)}</style>
   </head>
   <body>
+        <div id="splash" aria-hidden="true">
+      <div class="sp">
+        <svg viewBox="0 0 100 100" width="84" height="84"><defs><linearGradient id="spr" gradientUnits="userSpaceOnUse" x1="24" y1="16" x2="76" y2="84"><stop offset="0" stop-color="#ffd08a"/><stop offset=".45" stop-color="#f59a4e"/><stop offset="1" stop-color="#e0503f"/></linearGradient></defs>
+          <g fill="url(#spr)" stroke="url(#spr)" stroke-width="2" stroke-linejoin="round"><circle cx="52" cy="48" r="30"/><path d="M38 75 L22 82 L26 60 Z"/></g>
+          <circle cx="52" cy="48" r="20" fill="#17143a"/><path d="M47 38 L61 47 L47 56 Z" fill="#f6efe4" stroke="#f6efe4" stroke-width="4" stroke-linejoin="round"/></svg>
+        <span class="sp-word" dir="ltr">Oly</span>
+        <span class="sp-lines"><i></i><i></i></span>
+      </div>
+    </div>
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

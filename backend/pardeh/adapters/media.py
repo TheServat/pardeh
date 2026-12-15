@@ -5,10 +5,12 @@ import json
 import subprocess
 from pathlib import Path
 
+from .ffrun import PROTOCOL_WHITELIST, local_inputs_only
+
 
 def probe_duration(path: Path) -> float:
     try:
-        out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "json", str(path)],
+        out = subprocess.run(["ffprobe", "-v", "error", *PROTOCOL_WHITELIST, "-show_entries", "format=duration", "-of", "json", str(path)],
                              capture_output=True, text=True, timeout=30, check=True).stdout
         return float(json.loads(out)["format"]["duration"])
     except (subprocess.SubprocessError, KeyError, ValueError, OSError):
@@ -18,8 +20,8 @@ def probe_duration(path: Path) -> float:
 def make_thumbnail(video: Path, out: Path, at: float) -> bool:
     out.parent.mkdir(parents=True, exist_ok=True)
     try:
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{at:.2f}", "-i", str(video), "-frames:v", "1",
-                        "-vf", "scale=480:-2", str(out)], capture_output=True, timeout=60, check=True)
+        subprocess.run(["ffmpeg", *local_inputs_only(["-y", "-v", "error", "-ss", f"{at:.2f}", "-i", str(video), "-frames:v", "1",
+                        "-vf", "scale=480:-2", str(out)])], capture_output=True, timeout=60, check=True)
         return out.exists()
     except (subprocess.SubprocessError, OSError):
         return False
@@ -45,8 +47,8 @@ def make_sprite(video: Path, out: Path, interval: int, rows: int) -> bool:
     vf = (f"fps=1/{interval},scale={SPRITE_W}:{SPRITE_H}:force_original_aspect_ratio=decrease,"
           f"pad={SPRITE_W}:{SPRITE_H}:(ow-iw)/2:(oh-ih)/2,tpad=stop={SPRITE_COLS},tile={SPRITE_COLS}x{rows}")
     try:
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-skip_frame", "nokey", "-i", str(video), "-an", "-vf", vf,
-                        "-frames:v", "1", "-q:v", "6", str(tmp)], capture_output=True, timeout=900, check=True)
+        subprocess.run(["ffmpeg", *local_inputs_only(["-y", "-v", "error", "-skip_frame", "nokey", "-i", str(video), "-an", "-vf", vf,
+                        "-frames:v", "1", "-q:v", "6", str(tmp)])], capture_output=True, timeout=900, check=True)
         if not tmp.exists():
             return False
         tmp.replace(out)  # atomic: readers never see a half-written file

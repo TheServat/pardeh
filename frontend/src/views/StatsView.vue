@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { req } from '../api'
 import BarChart from '../components/BarChart.vue'
-import EmptyState from '../components/EmptyState.vue'
+import BrandLoader from '../components/BrandLoader.vue'
 import { locale, t } from '../i18n'
 import { formatDuration } from '../lib/chart'
 import { toastError } from '../toasts'
@@ -29,7 +29,7 @@ onBeforeUnmount(() => ctl?.abort())
 <template>
   <div class="stats">
     <h1>{{ t('st_title') }}</h1>
-    <EmptyState v-if="!stats" :title="t('loading')" />
+    <BrandLoader v-if="!stats" :label="t('loading')" />
     <template v-else>
       <section class="tiles">
         <div class="tile"><strong>{{ dur(last30) }}</strong><span class="muted small">{{ t('st_watch30') }}</span></div>

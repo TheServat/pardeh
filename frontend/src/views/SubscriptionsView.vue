@@ -1,16 +1,19 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { api } from '../api'
 import { t } from '../i18n'
-import { guard, toastError } from '../toasts'
+import OfflineNote from '../components/OfflineNote.vue'
+import { engineRecoveries, internet, internetRecoveries } from '../lib/connection'
+import { guard, quietError } from '../toasts'
 import { onJobFinished } from '../stores'
 import type { Subscription } from '../types'
 
 const subs = ref<Subscription[]>([])
 const form = ref({ url: '', max_height: 720, auto_subs: true, translate: false, backfill: 3 })
 const busy = ref(false)
-async function load(): Promise<void> { try { subs.value = await api.subscriptions() } catch (e) { toastError(e, () => { void load() }) } }
+async function load(): Promise<void> { try { subs.value = await api.subscriptions() } catch (e) { quietError(e) } }  // background load: the status icon explains, the list stays
 onMounted(load)
+watch([engineRecoveries, internetRecoveries], () => { void load() })  // retry by itself when the engine or the internet is back
 const off = onJobFinished(() => { void load() })  // refresh "last checked" when a check job finishes
 onBeforeUnmount(off)
 
@@ -38,8 +41,9 @@ const when = (epoch: number | null) => (epoch ? new Date(epoch * 1000).toLocaleS
       <label>{{ t('subAutoSubs') }}</label><input v-model="form.auto_subs" type="checkbox" />
       <label>{{ t('subTranslate') }}</label><input v-model="form.translate" type="checkbox" />
       <label>{{ t('subBackfill') }}</label><input v-model.number="form.backfill" type="number" min="0" max="50" />
-      <span /><span><button class="primary" :disabled="busy || !form.url.trim()">{{ t('subFollow') }}</button></span>
+      <span /><span><button class="primary" :disabled="busy || !form.url.trim() || internet === 'offline'">{{ t('subFollow') }}</button></span>
     </form>
+    <OfflineNote />
     <p class="small muted">{{ t('subIntervalNote') }}</p>
     <p v-if="!subs.length" class="muted">{{ t('subEmpty') }}</p>
     <ul class="sublist">

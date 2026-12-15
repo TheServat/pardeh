@@ -1,0 +1,31 @@
+/** Strings of the browser extension section in Settings (`ext_*`). */
+export const extensionEn: Record<string, string> = {
+  ext_title: 'Connect your browser', ext_install: 'Install browser extension', ext_browser: 'Browser',
+  ext_hint: 'Oly cannot read your YouTube sign-in by itself. A small extension in your browser sends it to Oly, only on this computer.',
+  ext_storeOpen: 'Open the extension page in {b}', ext_xpiOpen: 'Add the extension to {b}', ext_missing: 'This version of Oly does not include the extension. Update Oly, then try again.',
+  ext_noBrowser: 'No supported browser was found. Install Chrome, Edge, Brave or Firefox first.',
+  ext_openFolder: 'Show the extension folder', ext_copyPage: 'Copy the extensions address', ext_copied: 'Copied. Paste it in the address bar.', ext_openBrowser: 'Open {b}',
+  ext_s1: 'Press "Show the extension folder". A window opens with the folder.', ext_s2: 'Open the extensions page in {b}: press "Open {b}", or copy the address and paste it in the address bar.',
+  ext_s3c: 'Turn on "Developer mode" (top of the page), press "Load unpacked" and choose this folder:', ext_s3f: 'Press "Load Temporary Add-on" and choose the file "manifest.json" in this folder:',
+  ext_s4: 'Come back here and press "Connect automatically".', ext_fxTemp: 'In Firefox this lasts until the browser closes. The signed version has no such limit.',
+  ext_folderIs: 'Folder', ext_connect: 'Connect automatically', ext_connectHint: 'Opens a page in your browser that links the extension to Oly and sends your cookies.',
+  ext_connecting: 'Opened in your browser. Come back here when it says it is connected.',
+  ext_stNone: 'The extension is not connected yet.', ext_stPaired: 'Extension connected. No cookies received yet.', ext_stSent: 'Extension connected. Last cookies received: {t}',
+  ext_manual: 'Connect by hand instead', ext_manualHint: 'Only if automatic connecting does not work: copy this code into the extension.',
+  ext_notDesktop: 'Install and connecting work in the Oly desktop app.', ext_failed: 'Could not do that. Check that the browser is installed.',
+}
+export const extensionFa: Record<string, string> = {
+  ext_title: 'اتصال مرورگر', ext_install: 'نصب افزونهٔ مرورگر', ext_browser: 'مرورگر',
+  ext_hint: 'Oly خودش نمی‌تواند به ورود شما در یوتیوب دسترسی پیدا کند. یک افزونهٔ کوچک در مرورگر آن را فقط روی همین رایانه به Oly می‌دهد.',
+  ext_storeOpen: 'باز کردن صفحهٔ افزونه در {b}', ext_xpiOpen: 'افزودن افزونه به {b}', ext_missing: 'این نسخهٔ Oly افزونه را همراه ندارد. Oly را به‌روز کنید و دوباره امتحان کنید.',
+  ext_noBrowser: 'مرورگر پشتیبانی‌شده‌ای پیدا نشد. اول Chrome، Edge، Brave یا Firefox را نصب کنید.',
+  ext_openFolder: 'نمایش پوشهٔ افزونه', ext_copyPage: 'کپی نشانی صفحهٔ افزونه‌ها', ext_copied: 'کپی شد. آن را در نوار نشانی بچسبانید.', ext_openBrowser: 'باز کردن {b}',
+  ext_s1: 'روی «نمایش پوشهٔ افزونه» بزنید. پنجره‌ای با همان پوشه باز می‌شود.', ext_s2: 'صفحهٔ افزونه‌ها را در {b} باز کنید: «باز کردن {b}» را بزنید، یا نشانی را کپی کنید و در نوار نشانی بچسبانید.',
+  ext_s3c: '«Developer mode» (بالای صفحه) را روشن کنید، «Load unpacked» را بزنید و این پوشه را انتخاب کنید:', ext_s3f: '«Load Temporary Add-on» را بزنید و فایل «manifest.json» این پوشه را انتخاب کنید:',
+  ext_s4: 'به اینجا برگردید و «اتصال خودکار» را بزنید.', ext_fxTemp: 'در Firefox این تا بسته شدن مرورگر می‌ماند. نسخهٔ امضاشده چنین محدودیتی ندارد.',
+  ext_folderIs: 'پوشه', ext_connect: 'اتصال خودکار', ext_connectHint: 'صفحه‌ای در مرورگر شما باز می‌شود که افزونه را به Oly وصل می‌کند و کوکی‌ها را می‌فرستد.',
+  ext_connecting: 'در مرورگر شما باز شد. وقتی نوشت وصل شد، به اینجا برگردید.',
+  ext_stNone: 'افزونه هنوز وصل نیست.', ext_stPaired: 'افزونه وصل است. هنوز کوکی‌ای نرسیده.', ext_stSent: 'افزونه وصل است. آخرین دریافت کوکی: {t}',
+  ext_manual: 'اتصال دستی', ext_manualHint: 'فقط اگر اتصال خودکار کار نکرد: این کد را در افزونه بچسبانید.',
+  ext_notDesktop: 'نصب و اتصال در برنامهٔ رومیزی Oly کار می‌کند.', ext_failed: 'انجام نشد. مطمئن شوید مرورگر نصب است.',
+}

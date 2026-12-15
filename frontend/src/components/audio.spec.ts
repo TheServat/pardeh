@@ -41,6 +41,7 @@ describe('VideoPlayer audio-only and sleep', () => {
   it('hides the picture and remembers the choice', async () => {
     const w = mount(VideoPlayer, { props: base })
     expect(w.find('[data-testid=audio-cover]').exists()).toBe(false)
+    await w.find('[data-testid=more-btn]').trigger('click')
     await w.find('[data-testid=audio-btn]').trigger('click')
     expect(w.find('.player').classes()).toContain('audio-only')
     expect(w.find('[data-testid=audio-cover]').text()).toBe('My video')
@@ -49,6 +50,7 @@ describe('VideoPlayer audio-only and sleep', () => {
   })
   it('offers 15/30/60 min and end of video, and "end" swallows the ended event', async () => {
     const w = mount(VideoPlayer, { props: base })
+    await w.find('[data-testid=more-btn]').trigger('click')
     await w.find('[data-testid=sleep-btn]').trigger('click')
     expect(w.findAll('[data-testid=sleep-menu] button').map((b) => b.text())).toEqual(['15m', '30m', '60m', expect.any(String)])
     await w.findAll('[data-testid=sleep-menu] button')[3].trigger('click')

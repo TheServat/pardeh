@@ -2,8 +2,9 @@
 
     python scripts/make_latest_json.py --assets release-assets --repo OWNER/REPO --tag v1.2.3 > latest.json
 
-Only platforms that have a .sig next to their updater artifact are listed. Prints nothing and exits 3 when no artifact
-was signed (the release then simply has no auto-update manifest).
+Strict by default: every platform needs its updater artifact and a .sig next to it, otherwise nothing is printed and
+the exit code is 3 (an incomplete manifest would silently leave some users without updates). `--allow-partial` lists
+only the signed platforms. Every URL points at this repository's GitHub release over HTTPS.
 """
 from __future__ import annotations
 
@@ -28,21 +29,29 @@ def main() -> int:
     ap.add_argument("--repo", required=True)
     ap.add_argument("--tag", required=True)
     ap.add_argument("--notes", default="")
+    ap.add_argument("--notes-file", type=Path, help="release notes text (a file, so the shell never has to quote it)")
+    ap.add_argument("--allow-partial", action="store_true")
     args = ap.parse_args()
 
     version = args.tag.removeprefix("v")
+    notes = args.notes_file.read_text("utf-8").strip() if args.notes_file and args.notes_file.is_file() else args.notes
     platforms = {}
+    missing = []
     for key, (target, suffix) in PLATFORMS.items():
         name = f"Oly_{version}_{target}{suffix}"
         sig = args.assets / f"{name}.sig"
         if sig.is_file():
             url = f"https://github.com/{args.repo}/releases/download/{args.tag}/{name}"
             platforms[key] = {"signature": sig.read_text("utf-8").strip(), "url": url}
-    if not platforms:
+        else:
+            missing.append(key)
+    if not platforms or (missing and not args.allow_partial):
+        if missing:
+            print(f"missing signed updater artifact for: {', '.join(missing)}", file=sys.stderr)
         return 3
     manifest = {
         "version": version,
-        "notes": args.notes,
+        "notes": notes,
         "pub_date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "platforms": platforms,
     }

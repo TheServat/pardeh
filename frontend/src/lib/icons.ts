@@ -6,6 +6,10 @@ const c = (cx: number, cy: number, r = 1.1) => `<circle cx="${cx}" cy="${cy}" r=
 
 export const ICONS = {
   play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+  'cue-prev': '<path d="M11 8l-4 4 4 4M7 12h9.5M20 7v10"/>',
+  'cue-next': '<path d="M13 8l4 4-4 4M17 12H7.5M4 7v10"/>',
+  'ab-loop': '<path d="M5 8h14M5 16h14M8 8v8M16 8v8"/>',
+  sheet: '<path d="M5 15l7-7 7 7"/>',
   pause: '<path d="M8.5 5.5v13M15.5 5.5v13"/>',
   'skip-next': '<path d="M6 6l9 6-9 6zM18 6v12"/>',
   'skip-prev': '<path d="M18 6l-9 6 9 6zM6 6v12"/>',
@@ -64,6 +68,10 @@ export const ICONS = {
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   headphones: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3.5" y="14" width="4" height="6" rx="1.5"/><rect x="16.5" y="14" width="4" height="6" rx="1.5"/>',
   stats: '<path d="M5 20V11M10 20V5M15 20v-7M20 20V9"/>',
+  'wifi-off': '<path d="M3 3l18 18M8.5 16.2a5 5 0 0 1 7 0M5 12.6a9.5 9.5 0 0 1 3.2-2M19 12.6a9.5 9.5 0 0 0-5.7-2.4M12 20h.01"/>',
+  moon: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
+  monitor: '<rect x="3.5" y="4.5" width="17" height="11.5" rx="2.5"/><path d="M9 20h6M12 16v4"/>',
+  'check-circle': '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.3l2.5 2.5 4.5-5"/>',
   flag: '<path d="M6 20V5M6 5h11l-2 3.5 2 3.5H6"/>',
 } as const
 

@@ -18,7 +18,7 @@ const panel = (extra: Record<string, unknown> = {}) => mount(TranscriptPanel, {
 })
 
 describe('TranscriptPanel', () => {
-  beforeEach(() => { Element.prototype.scrollIntoView = vi.fn() })
+  beforeEach(() => { Element.prototype.scrollTo = vi.fn() as never })
   it('renders bilingual rows and seeks on a time click', async () => {
     const w = panel()
     expect(w.findAll('.tr-row')).toHaveLength(2)
@@ -33,15 +33,15 @@ describe('TranscriptPanel', () => {
     await w.setProps({ time: 0.5 })
     await tick()
     expect(w.findAll('.tr-row')[0].classes()).toContain('now')
-    expect(Element.prototype.scrollIntoView).toHaveBeenCalled()
+    expect(Element.prototype.scrollTo).toHaveBeenCalled()
   })
   it('does not follow while the user scrolls', async () => {
     const w = panel({ time: 0.5 })
     await w.find('.tr-list').trigger('wheel')
-    ;(Element.prototype.scrollIntoView as ReturnType<typeof vi.fn>).mockClear()
+    ;(Element.prototype.scrollTo as ReturnType<typeof vi.fn>).mockClear()
     await w.setProps({ time: 2.5 })
     await tick()
-    expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled()
+    expect(Element.prototype.scrollTo).not.toHaveBeenCalled()
     expect(w.find('.follow-btn').exists()).toBe(true)
   })
   it('filters by search text in either language', async () => {
@@ -80,7 +80,7 @@ describe('TranscriptPanel', () => {
 describe('WordPopover', () => {
   const pick = { word: 'hello', sentence: 'Hello there', sentenceFa: 'سلام', time: 1, x: 100, y: 100 }
   it('shows loading, meaning and error states and disables save until ready', async () => {
-    const w = mount(WordPopover, { props: { pick, state: 'loading', meaning: '', saved: false, saving: false } })
+    const w = mount(WordPopover, { props: { pick, state: 'loading', meaning: '', saved: false, saving: false }, global: { stubs: { teleport: true } } })
     expect(w.find('[data-testid=save-word]').attributes('disabled')).toBeDefined()
     await w.setProps({ state: 'ready', meaning: 'سلام' })
     expect(w.find('[data-testid=meaning]').text()).toBe('سلام')

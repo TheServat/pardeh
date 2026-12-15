@@ -1,0 +1,12 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 6
+    treatPhpDocTypesAsCertain: false
+    paths:
+        - app
+    ignoreErrors:
+        # Array shapes are documented with PHPDoc on the public domain APIs; deep generics on every helper
+        # would only add noise at this level.
+        - identifier: missingType.iterableValue

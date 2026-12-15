@@ -1,0 +1,288 @@
+{
+  "@@locale": "en",
+  "appName": "Oly",
+  "signInTitle": "Your videos, your subtitles",
+  "signInSubtitle": "Sign in with your Oly account to see the videos you subtitled on the desktop app.",
+  "signInButton": "Sign in with Oly",
+  "signInGoogleHint": "You can also sign in with Google, Telegram or Bale.",
+  "signInWaitingTitle": "Approve this device",
+  "signInInstructions": "A browser page opened. Sign in there (email, Google, Telegram or Bale) and approve the code below. If it did not open, tap the button and enter the code.",
+  "signInCodeLabel": "Your code",
+  "signInOpenBrowser": "Open the sign-in page",
+  "signInCancel": "Cancel",
+  "signInDenied": "The request was denied in the browser.",
+  "signInExpired": "The code expired. Start again.",
+  "signInFailed": "Sign-in could not be completed. Check your connection and try again.",
+  "myVideos": "My videos",
+  "emptyTitle": "No videos yet",
+  "emptyBody": "Generate subtitles for a YouTube video in the Oly desktop app and sign in there with the same account. It will show up here.",
+  "offlineBanner": "You are offline. Showing saved videos.",
+  "offlineEmpty": "You are offline and nothing is saved yet. Connect once to load your videos.",
+  "errorTitle": "Something went wrong",
+  "retry": "Try again",
+  "percentValue": "{n}%",
+  "@percentValue": {
+    "placeholders": {
+      "n": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "progressPercent": "{percent}% watched",
+  "@progressPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "durationHm": "{hours}h {minutes}m",
+  "@durationHm": {
+    "placeholders": {
+      "hours": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "minutes": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "durationMin": "{minutes} min",
+  "@durationMin": {
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "videoSemantics": "{title}, {duration}, {progress}",
+  "@videoSemantics": {
+    "placeholders": {
+      "title": {},
+      "duration": {},
+      "progress": {}
+    }
+  },
+  "subtitlesDual": "English and Persian",
+  "subtitlesEn": "English",
+  "subtitlesFa": "Persian",
+  "subtitlesOff": "Off",
+  "subtitleSettings": "Subtitle settings",
+  "subtitleMode": "Subtitles",
+  "textSize": "Text size",
+  "subtitlePosition": "Position",
+  "positionLow": "Low",
+  "positionHigh": "High",
+  "fullscreen": "Full screen",
+  "exitFullscreen": "Exit full screen",
+  "communitySubtitles": "Community subtitles",
+  "communityBody": "Subtitles shared by other people for this video.",
+  "communityEmpty": "No community subtitles for this video.",
+  "communityUse": "Use these subtitles",
+  "ownSubtitles": "My subtitles",
+  "noSubtitles": "No subtitles for this video yet.",
+  "subtitlesLoading": "Loading subtitles",
+  "subtitlesFailed": "Subtitles could not be loaded.",
+  "subtitlesFromCommunity": "Community subtitles",
+  "wordCardTitle": "Word",
+  "wordCardTranslation": "Line translation",
+  "wordCardNone": "No translation available for this line.",
+  "close": "Close",
+  "playerUnavailable": "This video cannot be played in the app.",
+  "openInYouTube": "Open on YouTube",
+  "back": "Back",
+  "settings": "Settings",
+  "language": "Language",
+  "persian": "Persian",
+  "english": "English",
+  "theme": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "signOut": "Sign out",
+  "signOutConfirm": "Sign out of this device? Saved videos stay on the phone.",
+  "cancel": "Cancel",
+  "about": "About",
+  "versionLabel": "Version {version}",
+  "@versionLabel": {
+    "placeholders": {
+      "version": {}
+    }
+  },
+  "signedInAs": "Signed in as {name}",
+  "@signedInAs": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "errNetwork": "No connection to the Oly server.",
+  "errTimeout": "The server took too long to answer.",
+  "errServer": "The server had a problem. Try again later.",
+  "errRateLimited": "Too many requests. Wait a moment.",
+  "errInvalid": "The server sent data the app could not read.",
+  "errTooLarge": "The subtitle file is too large.",
+  "errNotFound": "Not found.",
+  "errUnknown": "Unexpected error.",
+  "play": "Play",
+  "pause": "Pause",
+  "seekBack10": "Back 10 seconds",
+  "seekForward10": "Forward 10 seconds",
+  "loopLine": "Loop this line",
+  "stopLoop": "Stop looping",
+  "loopOn": "Looping this line",
+  "transcript": "Transcript",
+  "transcriptEmpty": "There is no transcript for this video.",
+  "subtitleStyle": "Style",
+  "styleBox": "Box",
+  "styleShadow": "Shadow",
+  "previousLine": "Previous line",
+  "nextLine": "Next line",
+  "videoPosition": "Video position",
+  "settingsHint": "Swipe the subtitles left or right to jump between lines. Double-tap the video to skip 10 seconds.",
+  "signInScanHint": "Scan with your phone, sign in there and approve this TV. Or open oly.ir/device and type the code.",
+  "modeDualShort": "EN + FA",
+  "styleSoft": "Soft",
+  "unlockControls": "Unlock controls",
+  "lockControls": "Lock controls",
+  "playerTools": "More",
+  "playbackSpeed": "Speed",
+  "abSetA": "A-B repeat: set A",
+  "abSetB": "A-B repeat: set B",
+  "abClear": "Clear A-B repeat",
+  "transcriptNow": "Now",
+  "searchVideos": "Search my videos",
+  "filterAll": "All",
+  "filterInProgress": "In progress",
+  "filterWatched": "Watched",
+  "openGuide": "How to get your first videos",
+  "replayIntro": "Show the introduction again",
+  "replayIntroBody": "Five short pages about what Oly does and how to start.",
+  "noMatches": "Nothing found",
+  "noMatchesBody": "Try another word or clear the filters.",
+  "continueWatching": "Continue watching",
+  "timeLeft": "{time} left",
+  "@timeLeft": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "guideTitle": "Help and guide",
+  "searchGuide": "Search the guide",
+  "skip": "Skip",
+  "next": "Next",
+  "getStarted": "Get started",
+  "howItWorks": "How does Oly work?",
+  "appearance": "Appearance",
+  "account": "Account",
+  "help": "Help",
+  "guideHint": "What Oly is, how to make subtitles, sign in, use the player, troubleshooting.",
+  "subtitleSettingsHint": "Mode, style, size and position of the subtitles.",
+  "community": "Community",
+  "learn": "Learn",
+  "searchCommunity": "Search shared subtitles",
+  "tabForYou": "For you",
+  "tabLatest": "Latest",
+  "tabTop": "Top",
+  "tabFollowing": "Following",
+  "followingEmpty": "Nobody followed yet",
+  "followingEmptyBody": "Follow contributors and their new subtitles appear here.",
+  "topContributors": "Top contributors",
+  "communityMember": "Oly member",
+  "openPost": "Open",
+  "star": "Star",
+  "comments": "Comments",
+  "save": "Save",
+  "share": "Share",
+  "actionFailed": "That did not work. Check your connection and try again.",
+  "timeNow": "now",
+  "timeMinutes": "{n} min ago",
+  "@timeMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "timeHours": "{n} h ago",
+  "@timeHours": {
+    "placeholders": {
+      "n": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "timeDays": "{n} d ago",
+  "@timeDays": {
+    "placeholders": {
+      "n": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "officialRoadmap": "Official",
+  "communityRoadmap": "Community",
+  "report": "Report",
+  "reportBody": "Tell us what is wrong. The Oly team reviews every report.",
+  "reportNote": "Add a note (optional)",
+  "reportSend": "Send report",
+  "reportThanks": "Thank you. We will review it.",
+  "reportWrong": "Wrong or poor translation",
+  "reportIrrelevant": "Not related to the video",
+  "reportPolitical": "Political content",
+  "reportAdult": "Adult content",
+  "reportSpam": "Spam or advertising",
+  "reportCopyright": "Copyright",
+  "reportOther": "Something else",
+  "playWithSubtitles": "Play with these subtitles",
+  "cannotPlayShared": "This video cannot be played in the app yet.",
+  "subtitleTracks": "Subtitle tracks",
+  "follow": "Follow",
+  "following": "Following",
+  "followers": "Followers",
+  "sharedItems": "Shared",
+  "points": "Points",
+  "noComments": "No comments yet. Be the first.",
+  "addComment": "Write a comment",
+  "send": "Send",
+  "learnSoon": "Learning paths are coming soon",
+  "learnSoonBody": "Ordered video courses on programming, science, design, music, business and more, each lesson with Persian subtitles.",
+  "searchRoadmaps": "Search courses and subjects",
+  "lessonsCount": "{n} lessons",
+  "@lessonsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "lessonsDone": "{done} of {total} lessons done",
+  "@lessonsDone": {
+    "placeholders": {
+      "done": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "lessonDone": "done",
+  "markDone": "Mark as done",
+  "markNotDone": "Mark as not done",
+  "startRoadmap": "Start lesson 1",
+  "continueRoadmap": "Continue",
+  "watchAgain": "Watch again",
+  "pickVideo": "Pick a video",
+  "pickVideoBody": "Choose a video from the list to watch it here with its subtitles."
+}

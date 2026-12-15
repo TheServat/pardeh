@@ -4,7 +4,9 @@ import { learningApi } from '../learningApi'
 import { t } from '../i18n'
 import type { WordCard } from '../learningTypes'
 import { toastError } from '../toasts'
+import { registerLineSource } from '../lib/speakTarget'
 import Button from './Button.vue'
+import SpeakButton from './SpeakButton.vue'
 
 const props = defineProps<{ cards: WordCard[] }>()
 const emit = defineEmits<{ done: [answered: number] }>()
@@ -34,16 +36,17 @@ function onKey(e: KeyboardEvent): void {
   if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); shown.value = true }
   else if (['1', '2', '3', '4'].includes(e.key)) void answer(Number(e.key) - 1)
 }
-onMounted(() => window.addEventListener('keydown', onKey))
-onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+let unregister = (): void => undefined
+onMounted(() => { window.addEventListener('keydown', onKey); unregister = registerLineSource(() => card.value?.word ?? null) })  // the S shortcut says the card's word
+onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); unregister() })
 </script>
 
 <template>
   <div v-if="card" class="flash" data-testid="flashcard">
     <p class="muted small">{{ queue.length }} {{ t('ln_left') }}</p>
     <div class="flash-card">
-      <strong class="flash-word" dir="ltr">{{ card.word }}</strong>
-      <p class="muted" dir="ltr">{{ card.sentence }}</p>
+      <strong class="flash-word" dir="ltr">{{ card.word }}</strong> <SpeakButton :text="card.word" size="md" />
+      <p class="muted" dir="ltr">{{ card.sentence }} <SpeakButton v-if="card.sentence" :text="card.sentence" /></p>
       <template v-if="shown">
         <p class="meaning" dir="rtl" data-testid="flash-meaning">{{ card.meaning }}</p>
         <p v-if="card.sentence_fa" class="muted small" dir="rtl">{{ card.sentence_fa }}</p>

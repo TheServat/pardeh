@@ -16,11 +16,14 @@ describe('VideoPlayer dual subtitles', () => {
     const lines = w.findAll('.subs .line')
     expect(lines.map((l) => [l.text(), l.attributes('dir')])).toEqual([['سلام دنیا', 'rtl'], ['Hello world', 'ltr']])
     await w.find('button[aria-expanded]').trigger('click')            // open the CC menu
-    const [fa, en] = w.findAll('[data-testid="subs-menu"] input[type=checkbox]')
-    await fa.setValue(false)
+    await w.find('[data-testid=mode-en]').trigger('click')
     expect(w.findAll('.subs .line').map((l) => l.text())).toEqual(['Hello world'])
-    await en.setValue(false)
+    await w.find('[data-testid=mode-fa]').trigger('click')
+    expect(w.findAll('.subs .line').map((l) => l.text())).toEqual(['سلام دنیا'])
+    await w.find('[data-testid=mode-off]').trigger('click')
     expect(w.findAll('.subs .line')).toHaveLength(0)
+    await w.find('[data-testid=look-shadow]').trigger('click')
+    expect(w.find('.player').classes()).toContain('look-shadow')
     w.unmount()
   })
 
@@ -52,6 +55,29 @@ describe('VideoPlayer extras', () => {
     window.dispatchEvent(new KeyboardEvent('keydown', { key: '?' }))
     await tick()
     expect(w.find('[data-testid="help"]').exists()).toBe(true)
+    w.unmount()
+  })
+})
+
+describe('VideoPlayer practice tools', () => {
+  it('marks chapters on the seek bar and sets an A-B section with V', async () => {
+    localStorage.clear()
+    const w = mount(VideoPlayer, { props: { ...base, chapters: [{ start: 0, title: 'Intro' }, { start: 20, title: 'Main' }] }, attachTo: document.body })
+    await tick()
+    Object.defineProperty(w.find('video').element, 'duration', { value: 60, configurable: true })
+    await w.find('video').trigger('loadedmetadata')
+    expect(w.findAll('[data-testid=chapter-mark]')).toHaveLength(1)  // the chapter at 0 needs no divider
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'v' }))
+    await tick()
+    expect(w.find('[data-testid=ab-btn]').classes()).toContain('on')
+    w.unmount()
+  })
+  it('remembers speed per device', async () => {
+    localStorage.clear()
+    const w = mount(VideoPlayer, { props: base, attachTo: document.body })
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: '>' }))
+    await tick()
+    expect(JSON.parse(localStorage.getItem('oly.player')!).rate).toBe(1.25)
     w.unmount()
   })
 })

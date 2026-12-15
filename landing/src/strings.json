@@ -1,256 +1,696 @@
 {
-  "fa": {
-    "lang": "fa",
-    "dir": "rtl",
-    "path": "/",
-    "other": "/en/",
-    "otherLabel": "English",
-    "title": "Oly | ویدیوهایتان با زیرنویس دوزبانه",
-    "description": "Oly کتابخانه و پخش‌کنندهٔ ویدیوی شخصی است: دانلود از یوتیوب، ساخت زیرنویس با هوش مصنوعی روی دستگاه خودتان، ترجمهٔ فارسی، زیرنویس هم‌زمان فارسی و انگلیسی و یادگیری زبان با فلش‌کارت. رایگان برای ویندوز، مک و لینوکس.",
-    "nav": [
-      "امکانات",
-      "چطور کار می‌کند",
-      "تصاویر",
-      "دانلود",
-      "پرسش‌ها"
+ "fa": {
+  "lang": "fa",
+  "dir": "rtl",
+  "path": "/",
+  "other": "/en/",
+  "otherLabel": "English",
+  "title": "Oly | ویدیو ببینید، انگلیسی یاد بگیرید",
+  "description": "Oly برنامهٔ رایگان دسکتاپ برای یادگیری انگلیسی با ویدیو است: زیرنویس با هوش مصنوعی روی دستگاه خودتان، با تشخیص گفتار فارسی سریع و دقیق که مدل سبکش روی رایانهٔ ضعیف هم اجرا می‌شود، ترجمهٔ فارسی، زیرنویس دوزبانه، معنی واژه با یک کلیک و مرور با فلش‌کارت. آفلاین کار می‌کند؛ برای ویندوز، مک و لینوکس.",
+  "nav": [
+   "امکانات",
+   "چطور کار می‌کند",
+   "مدل‌ها",
+   "هاب",
+   "دانلود",
+   "پرسش‌ها"
+  ],
+  "navIds": [
+   "features",
+   "how",
+   "models",
+   "hub",
+   "download",
+   "faq"
+  ],
+  "h1a": "ویدیو ببینید،",
+  "h1b": "انگلیسی یاد بگیرید.",
+  "h1sub": "Watch anything. Learn English from it.",
+  "h1subLang": "en",
+  "lead": "لینک یوتیوب یا فایل خودتان را بدهید. Oly زیرنویس انگلیسی می‌سازد، به فارسی ترجمه می‌کند و هر دو را کنار هم نشان می‌دهد. روی هر واژه بزنید، معنی‌اش را ببینید و برای مرور ذخیره‌اش کنید.",
+  "ctaDownload": "دانلود رایگان",
+  "ctaHow": "ببینید چطور کار می‌کند",
+  "ctaSource": "کد منبع در GitHub",
+  "forOs": "برای",
+  "trust": [
+   "رایگان",
+   "آفلاین",
+   "بدون ردیابی"
+  ],
+  "demoLabel": "نمونهٔ پخش‌کننده Oly: زیرنویس انگلیسی و فارسی واژه‌به‌واژه ظاهر می‌شود و با کلیک روی یک واژه، معنی آن نشان داده می‌شود.",
+  "demoBar": "Oly — watch",
+  "dictSave": "ذخیره",
+  "dictSaved": "ذخیره شد",
+  "chipLocal": "تشخیص گفتار، روی دستگاه شما",
+  "chipWords": "واژه‌ها برای مرور ذخیره می‌شوند",
+  "scenes": [
+   {
+    "art": "planet",
+    "en": "The brightest point is often a planet, not a star.",
+    "fa": "درخشان‌ترین نقطه اغلب یک سیاره است، نه ستاره.",
+    "hit": 7,
+    "word": "planet",
+    "ipa": "/ˈplænɪt/",
+    "pos": "noun",
+    "mean": "سیاره",
+    "dur": "۰:۱۴"
+   },
+   {
+    "art": "sunrise",
+    "en": "Good habits grow quietly, one day at a time.",
+    "fa": "عادت‌های خوب آرام رشد می‌کنند، هر بار یک روز.",
+    "hit": 1,
+    "word": "habits",
+    "ipa": "/ˈhæbɪts/",
+    "pos": "noun",
+    "mean": "عادت‌ها",
+    "dur": "۱:۰۲"
+   },
+   {
+    "art": "city",
+    "en": "She spoke so softly that the room leaned in.",
+    "fa": "آن‌قدر آرام حرف زد که همهٔ اتاق به‌سمتش خم شد.",
+    "hit": 7,
+    "word": "leaned",
+    "ipa": "/liːnd/",
+    "pos": "verb",
+    "mean": "خم شد، تکیه کرد",
+    "dur": "۲:۳۸"
+   }
+  ],
+  "howTitle": "از لینک تا یادگیری، در سه قدم",
+  "howLead": "بقیهٔ کار را Oly در پس‌زمینه انجام می‌دهد؛ شما فقط تماشا می‌کنید.",
+  "how": [
+   [
+    "ویدیو را اضافه کنید",
+    "لینک یوتیوب، فهرست پخش یا فایلی از کامپیوتر خودتان."
+   ],
+   [
+    "Oly زیرنویس می‌سازد",
+    "گفتار را روی همین دستگاه به متن تبدیل می‌کند و جمله‌به‌جمله به فارسی ترجمه می‌کند."
+   ],
+   [
+    "ببینید و یاد بگیرید",
+    "دو زبان کنار هم. روی واژه بزنید، ذخیره کنید و بعداً با فلش‌کارت مرور کنید."
+   ]
+  ],
+  "mock": {
+   "url": "youtube.com/watch?v=oly-demo",
+   "add": "افزودن",
+   "added": "به کتابخانه اضافه شد",
+   "stages": [
+    "دانلود",
+    "گفتار به متن",
+    "ترجمه به فارسی"
+   ],
+   "pairs": [
+    [
+     "Nobody expected it to work.",
+     "هیچ‌کس انتظار نداشت کار کند."
     ],
-    "h1a": "ویدیوهایتان،",
-    "h1b": "با زیرنویس دوزبانه.",
-    "lead": "لینک ویدیو را بدهید؛ Oly دانلودش می‌کند، اگر زیرنویس نداشت با هوش مصنوعیِ روی همین دستگاه می‌سازد، به فارسی ترجمه می‌کند و هر دو زبان را هم‌زمان نشان می‌دهد. روی هر واژه بزنید تا معنی‌اش را ببینید.",
-    "ctaDownload": "دانلود رایگان",
-    "ctaSource": "کد منبع در GitHub",
-    "forOs": "برای",
-    "subFa": "درخشان‌ترین نقطه اغلب یک سیاره است، نه ستاره.",
-    "subEn": "The brightest point is often a planet, not a star.",
-    "featuresTitle": "هر چیزی که برای تماشا و یادگیری لازم دارید",
-    "featuresLead": "یک برنامه به‌جای چند ابزار پراکنده: کتابخانه، پخش‌کننده، مترجم و دفتر واژگان.",
-    "features": [
-      [
-        "subtitles",
-        "زیرنویس هم‌زمان",
-        "فارسی راست‌به‌چپ و انگلیسی با هم، با تنظیم اندازه، فاصله و همگام‌سازی زمانی."
-      ],
-      [
-        "sparkle",
-        "زیرنویس با هوش مصنوعی",
-        "اگر ویدیو زیرنویس نداشت، Whisper روی همین دستگاه از گفتار متن می‌سازد."
-      ],
-      [
-        "translate",
-        "ترجمهٔ روان فارسی",
-        "ترجمه با توجه به متن و واژه‌نامهٔ شما؛ رایگان یا با مدل دلخواه."
-      ],
-      [
-        "book",
-        "یادگیری زبان",
-        "معنی هر واژه با یک کلیک، فلش‌کارت با تکرار فاصله‌دار، خروجی Anki و درصد درک هر ویدیو."
-      ],
-      [
-        "doc",
-        "خلاصه و فصل‌بندی",
-        "خلاصهٔ مقاله‌ای با زمان‌های قابل کلیک و جستجو در گفتارِ همهٔ ویدیوها."
-      ],
-      [
-        "lock",
-        "خصوصی و محلی",
-        "کتابخانه، واژه‌ها و تاریخچه روی کامپیوتر خودتان می‌ماند؛ هیچ حساب کاربری لازم نیست."
-      ]
-    ],
-    "howTitle": "در سه قدم",
-    "how": [
-      [
-        "لینک را بچسبانید",
-        "ویدیو یا فهرست پخش یوتیوب؛ یا فایل خودتان."
-      ],
-      [
-        "Oly آماده می‌کند",
-        "دانلود، ساخت زیرنویس انگلیسی و ترجمهٔ فارسی در پس‌زمینه."
-      ],
-      [
-        "تماشا کنید و یاد بگیرید",
-        "دو زبان هم‌زمان، واژه‌ها را ذخیره و مرور کنید."
-      ]
-    ],
-    "shotsTitle": "از نزدیک ببینید",
-    "shots": [
-      "کتابخانه",
-      "تماشا",
-      "واژگان",
-      "آمار",
-      "تنظیمات"
-    ],
-    "downloadTitle": "Oly را نصب کنید",
-    "downloadLead": "رایگان برای ویندوز، مک و لینوکس. نصب‌کننده همه‌چیز را همراه دارد.",
-    "dlWindows": "ویندوز ۱۰ و ۱۱",
-    "dlMacArm": "مک (Apple Silicon)",
-    "dlMacIntel": "مک (Intel)",
-    "dlLinux": "لینوکس",
-    "dlSoon": "نخستین نسخه به‌زودی منتشر می‌شود. تا آن زمان می‌توانید از سورس اجرا کنید.",
-    "dlAll": "همهٔ نسخه‌ها در GitHub",
-    "dlVersion": "نسخهٔ",
-    "faqTitle": "پرسش‌های رایج",
-    "faq": [
-      [
-        "Oly رایگان است؟",
-        "بله. Oly رایگان است و برای استفاده به حساب کاربری نیاز ندارد."
-      ],
-      [
-        "اطلاعات من کجا ذخیره می‌شود؟",
-        "همه‌چیز روی کامپیوتر خودتان: ویدیوها، زیرنویس‌ها، واژه‌ها و تاریخچهٔ تماشا. فقط اگر سرویس ترجمهٔ آنلاین را انتخاب کنید، متن زیرنویس برای ترجمه فرستاده می‌شود."
-      ],
-      [
-        "برای ساخت زیرنویس اینترنت لازم است؟",
-        "نه. تشخیص گفتار با مدل Whisper روی همین دستگاه انجام می‌شود. برای ترجمه می‌توانید از سرویس رایگان، مدل آنلاین یا مدل محلی (Ollama) استفاده کنید."
-      ],
-      [
-        "روی گوشی هم کار می‌کند؟",
-        "Oly را از سورس اجرا کنید و دسترسی شبکهٔ محلی را روشن کنید تا با اسکن کد QR روی گوشی هم تماشا کنید. اپلیکیشن موبایل در راه است."
-      ],
-      [
-        "کدام ویدیوها را می‌توانم دانلود کنم؟",
-        "فقط محتوایی که حق دانلودش را دارید. Oly برای یادگیری و تماشای شخصی ساخته شده است."
-      ]
-    ],
-    "closingTitle": "زبان را با چیزهایی که دوست دارید یاد بگیرید.",
-    "closingLead": "Oly را نصب کنید و اولین ویدیو را در کمتر از یک دقیقه اضافه کنید.",
-    "footer": "© ۲۰۲۶ Sajjad Servatjoo. همهٔ حقوق محفوظ است.",
-    "skip": "رفتن به محتوا",
-    "notFound": "این صفحه پیدا نشد.",
-    "home": "بازگشت به صفحهٔ اصلی",
-    "trust": [
-      "رایگان",
-      "روی کامپیوتر خودتان",
-      "بدون ردیابی"
-    ],
-    "cardWord": "planet",
-    "cardMean": "سیاره",
-    "menu": "منو"
+    [
+     "But the first test was perfect.",
+     "اما آزمایش اول بی‌نقص بود."
+    ]
+   ],
+   "tap": "روی واژه بزنید",
+   "tapWord": "perfect",
+   "tapMean": "بی‌نقص"
   },
-  "en": {
-    "lang": "en",
-    "dir": "ltr",
-    "path": "/en/",
-    "other": "/",
-    "otherLabel": "فارسی",
-    "title": "Oly | Your videos, with bilingual subtitles",
-    "description": "Oly is a private video library and player: download from YouTube, generate subtitles with on-device AI, translate to Persian, watch with Persian and English subtitles at once, and learn words with flashcards. Free for Windows, macOS and Linux.",
-    "nav": [
-      "Features",
-      "How it works",
-      "Screens",
-      "Download",
-      "FAQ"
+  "featuresTitle": "هر چیزی که برای تماشا و یادگیری لازم دارید",
+  "featuresLead": "یک برنامه به‌جای چند ابزار پراکنده: پخش‌کننده، مترجم، واژه‌نامه و دفتر مرور.",
+  "features": [
+   [
+    "subtitles",
+    "زیرنویس دوزبانه",
+    "فارسی و انگلیسی هم‌زمان، با اندازه، رنگ و زمان‌بندی قابل تنظیم."
+   ],
+   [
+    "book",
+    "معنی واژه با یک کلیک",
+    "روی هر واژه بزنید تا معنی، تلفظ و مثال را ببینید و به دفتر واژگانتان اضافه کنید."
+   ],
+   [
+    "cards",
+    "فلش‌کارت و مرور فاصله‌دار",
+    "واژه‌ها درست وقتی دارید فراموششان می‌کنید دوباره جلوی چشمتان می‌آیند. خروجی Anki هم دارد."
+   ],
+   [
+    "doc",
+    "خلاصه و فصل‌بندی",
+    "خلاصهٔ مقاله‌مانند با زمان‌های قابل کلیک، و جستجو در گفتار همهٔ ویدیوهایتان."
+   ],
+   [
+    "library",
+    "کتابخانهٔ شخصی",
+    "ویدیوها، فهرست‌ها و پیشرفت تماشا یک‌جا، با درصد درک هر ویدیو."
+   ]
+  ],
+  "fx": {
+   "cardWord": "habit",
+   "cardMean": "عادت",
+   "grades": [
+    "دوباره",
+    "سخت",
+    "خوب",
+    "آسان"
+   ],
+   "chapters": [
+    "مقدمه",
+    "اولین آزمایش",
+    "نتیجه"
+   ],
+   "summary": "خلاصه",
+   "understood": "درک",
+   "videos": [
+    "یادداشت‌های فضا",
+    "آشپزی ساده",
+    "سخنرانی"
+   ],
+   "subSize": "اندازه",
+   "subSync": "همگام‌سازی"
+  },
+  "shotsTitle": "از نزدیک ببینید",
+  "shots": [
+   "کتابخانه",
+   "تماشا",
+   "واژگان",
+   "آمار",
+   "تنظیمات"
+  ],
+  "privacyTitle": "همه‌چیز روی کامپیوتر خودتان می‌ماند",
+  "privacyLead": "Oly را برای تماشای شخصی ساخته‌ایم، نه برای جمع‌کردن داده. بعد از دانلود مدل‌ها، ساخت زیرنویس و ترجمه بدون اینترنت هم کار می‌کند.",
+  "privacy": [
+   [
+    "ویدیو، زیرنویس و واژه‌ها فقط روی دیسک شماست.",
+    ""
+   ],
+   [
+    "حساب کاربری لازم نیست و ردیابی وجود ندارد.",
+    ""
+   ],
+   [
+    "فقط اگر ترجمهٔ آنلاین را خودتان انتخاب کنید، متن زیرنویس به آن سرویس فرستاده می‌شود.",
+    ""
+   ]
+  ],
+  "privacyArt": {
+   "you": "کامپیوتر شما",
+   "cloud": "اینترنت",
+   "items": [
+    "ویدیوها",
+    "زیرنویس‌ها",
+    "واژه‌ها"
+   ],
+   "stay": "داده بیرون نمی‌رود"
+  },
+  "modelsTitle": "مدل‌های هوشمند، روی دستگاه شما و رایگان",
+  "modelsLead": "هیچ اشتراکی در کار نیست. مدل‌ها را یک بار دانلود می‌کنید و برای همیشه مال خودتان است. مدل پیش‌فرض فارسی فقط ۳۵ مگابایت است.",
+  "models": [
+   [
+    "tinyasr",
+    "گفتار فارسی (پیش‌فرض)",
+    "تشخیص گفتار سریع و دقیق برای فارسی با مدلی سبک و ۳۵ مگابایتی که روی رایانهٔ ضعیف هم اجرا می‌شود.",
+    "محلی"
+   ],
+   [
+    "Whisper",
+    "گفتار انگلیسی و زبان‌های دیگر",
+    "دقیق‌ترین گزینه برای زیرنویس انگلیسی از صدای ویدیو.",
+    "محلی"
+   ],
+   [
+    "Nava",
+    "فارسی گفتگویی (اختیاری)",
+    "دقت بیشتر برای فارسی محاوره‌ای، برای رایانه‌های قوی.",
+    "محلی"
+   ],
+   [
+    "TranslateGemma",
+    "ترجمه",
+    "ترجمهٔ جمله‌به‌جمله به فارسی، روی همین دستگاه.",
+    "محلی"
+   ],
+   [
+    "سرویس‌های آنلاین",
+    "ترجمهٔ اختیاری",
+    "اگر سرعت یا کیفیت دیگری می‌خواهید، سرویس دلخواهتان را وصل کنید.",
+    "اختیاری"
+   ]
+  ],
+  "route": {
+   "title": "ترجمه کجا انجام شود؟",
+   "local": "روی دستگاه",
+   "online": "سرویس آنلاین",
+   "nodes": [
+    "ویدیو",
+    "گفتار به متن",
+    "ترجمه",
+    "زیرنویس دوزبانه"
+   ],
+   "badgeLocal": "روی دستگاه شما",
+   "badgeOnline": "سرویس آنلاین",
+   "noteLocal": "هیچ متنی از کامپیوتر شما بیرون نمی‌رود.",
+   "noteOnline": "فقط متن زیرنویس برای ترجمه فرستاده می‌شود؛ ویدیو و صدا هرگز."
+  },
+  "hubTitle": "هاب Oly: زیرنویس را با جامعه به اشتراک بگذارید",
+  "hubLead": "با یک حساب اختیاری در oly.ir، کتابخانه و واژه‌هایتان بین دستگاه‌ها همگام می‌شود. برای ویدیویی که می‌بینید زیرنویس‌های آمادهٔ دیگران را پیدا می‌کنید، یا زیرنویس خودتان را منتشر می‌کنید.",
+  "hub": [
+   [
+    "همگام‌سازی",
+    "کتابخانه، واژه‌ها و پیشرفت شما روی همهٔ دستگاه‌ها."
+   ],
+   [
+    "زیرنویس اشتراکی",
+    "ترجمه‌ای که یک نفر ویراسته، برای همه آماده است."
+   ],
+   [
+    "اختیاری",
+    "Oly بدون هاب هم کامل کار می‌کند."
+   ]
+  ],
+  "hubMock": {
+   "video": "Space Documentary: Episode 1",
+   "find": "زیرنویس‌های جامعه",
+   "use": "استفاده",
+   "using": "در حال استفاده",
+   "rows": [
+    [
+     "ترجمهٔ روان",
+     "فارسی",
+     "ویراستاری‌شده"
     ],
-    "h1a": "Your videos,",
-    "h1b": "with bilingual subtitles.",
-    "lead": "Paste a link: Oly downloads the video, generates subtitles with on-device AI when there are none, translates them to Persian and shows both languages at once. Tap any word to see what it means.",
-    "ctaDownload": "Download free",
-    "ctaSource": "Source on GitHub",
-    "forOs": "for",
-    "subFa": "درخشان‌ترین نقطه اغلب یک سیاره است، نه ستاره.",
-    "subEn": "The brightest point is often a planet, not a star.",
-    "featuresTitle": "Everything you need to watch and learn",
-    "featuresLead": "One app instead of scattered tools: library, player, translator and word book.",
-    "features": [
-      [
-        "subtitles",
-        "Dual subtitles",
-        "Right-to-left Persian and English together, with size, spacing and timing controls."
-      ],
-      [
-        "sparkle",
-        "AI subtitles",
-        "No subtitles? Whisper turns the speech into text, right on this device."
-      ],
-      [
-        "translate",
-        "Fluent Persian",
-        "Context-aware translation with your own glossary, free or with the model you choose."
-      ],
-      [
-        "book",
-        "Language learning",
-        "One-tap word meanings, spaced-repetition flashcards, Anki export and a comprehension score per video."
-      ],
-      [
-        "doc",
-        "Summaries and chapters",
-        "Article-style summaries with clickable timestamps, and search across everything that was said."
-      ],
-      [
-        "lock",
-        "Private and local",
-        "Your library, words and history stay on your computer. No account needed."
-      ]
+    [
+     "ترجمهٔ ساده برای مبتدی",
+     "فارسی",
+     "ساده"
     ],
-    "howTitle": "Three steps",
-    "how": [
-      [
-        "Paste a link",
-        "A YouTube video or playlist, or your own file."
-      ],
-      [
-        "Oly prepares it",
-        "Download, English subtitles and the Persian translation, in the background."
-      ],
-      [
-        "Watch and learn",
-        "Both languages at once; save words and review them."
-      ]
+    [
+     "Closed captions",
+     "English",
+     "رسمی"
+    ]
+   ]
+  },
+  "mobileTitle": "Oly در جیب شما، به‌زودی",
+  "mobileLead": "اپلیکیشن موبایل در راه است: همان کتابخانه، همان زیرنویس دوزبانه و واژه‌ها. در مسیر ببینید، در چند دقیقهٔ آزاد مرور کنید.",
+  "mobileBadge": "به‌زودی",
+  "mobileNote": "تا آن زمان می‌توانید Oly را روی کامپیوتر اجرا کنید و با کد QR روی گوشی هم تماشا کنید.",
+  "downloadTitle": "Oly را نصب کنید",
+  "downloadLead": "رایگان برای ویندوز، مک و لینوکس. نصب‌کننده همه‌چیز را همراه دارد.",
+  "dlWindows": "ویندوز ۱۰ و ۱۱",
+  "dlMacArm": "مک (Apple Silicon)",
+  "dlMacIntel": "مک (Intel)",
+  "dlLinux": "لینوکس",
+  "dlSoon": "نخستین نسخه به‌زودی منتشر می‌شود. تا آن زمان می‌توانید از سورس اجرا کنید.",
+  "dlAll": "همهٔ نسخه‌ها در GitHub",
+  "dlVersion": "نسخهٔ",
+  "faqTitle": "پرسش‌های رایج",
+  "faq": [
+   [
+    "Oly رایگان است؟",
+    "بله. Oly رایگان است و برای استفاده به حساب کاربری نیاز ندارد."
+   ],
+   [
+    "اطلاعات من کجا ذخیره می‌شود؟",
+    "همه‌چیز روی کامپیوتر خودتان: ویدیوها، زیرنویس‌ها، واژه‌ها و تاریخچهٔ تماشا. فقط اگر ترجمهٔ آنلاین را انتخاب کنید، متن زیرنویس برای ترجمه فرستاده می‌شود، و اگر حساب هاب بسازید، همگام‌سازی از طریق آن انجام می‌شود."
+   ],
+   [
+    "برای ساخت زیرنویس اینترنت لازم است؟",
+    "نه. تشخیص گفتار (برای فارسی با tinyasr، برای انگلیسی با Whisper) و ترجمه با TranslateGemma روی همین دستگاه انجام می‌شود. فقط دانلود ویدیو و مدل‌ها به اینترنت نیاز دارد."
+   ],
+   [
+    "روی کامپیوتر ضعیف هم کار می‌کند؟",
+    "بله. مدل پیش‌فرض فارسی (tinyasr) فقط ۳۵ مگابایت است و حدود ۱۴۰ مگابایت رم می‌خواهد؛ در آزمایش ما یک ساعت صدا در حدود یک دقیقه روی پردازندهٔ معمولی (بدون کارت گرافیک) متن شد. اگر رایانه‌تان قوی است، مدل‌های سنگین‌تر Whisper و Nava را هم می‌توانید اختیاری نصب کنید."
+   ],
+   [
+    "روی گوشی هم کار می‌کند؟",
+    "اپلیکیشن موبایل در راه است. تا آن زمان Oly را روی کامپیوتر اجرا کنید و دسترسی شبکهٔ محلی را روشن کنید تا با اسکن کد QR روی گوشی هم تماشا کنید."
+   ],
+   [
+    "هاب چیست و لازم است؟",
+    "هاب سرویس اختیاری oly.ir است برای حساب کاربری، همگام‌سازی و اشتراک‌گذاری زیرنویس. بدون آن هم همه‌چیز کار می‌کند."
+   ],
+   [
+    "کدام ویدیوها را می‌توانم دانلود کنم؟",
+    "فقط محتوایی که حق دانلودش را دارید. Oly برای یادگیری و تماشای شخصی ساخته شده است."
+   ]
+  ],
+  "footer": "© ۲۰۲۶ Sajjad Servatjoo. نرم‌افزار آزاد با مجوز GPL-3.0-or-later.",
+  "consentText": "برای اینکه بدانیم چند نفر از این سایت دیدن می‌کنند، با اجازه شما از Google Analytics استفاده می‌کنیم. هویت شما ناشناس می‌ماند و هیچ داده‌ای برای تبلیغات به کار نمی‌رود.",
+  "consentAccept": "قبول",
+  "consentReject": "نه، ممنون",
+  "consentSettings": "تنظیمات کوکی",
+  "skip": "رفتن به محتوا",
+  "notFound": "این صفحه پیدا نشد.",
+  "home": "بازگشت به صفحهٔ اصلی",
+  "menu": "منو"
+ },
+ "en": {
+  "lang": "en",
+  "dir": "ltr",
+  "path": "/en/",
+  "other": "/",
+  "otherLabel": "فارسی",
+  "title": "Oly | Watch videos, learn English",
+  "description": "Oly is a free desktop app for learning English from video: subtitles made by on-device AI, with fast, accurate Persian speech recognition from a light model that runs on weak computers too, Persian translation, dual subtitles, one-click word meanings and spaced-repetition review. Works offline on Windows, macOS and Linux.",
+  "nav": [
+   "Features",
+   "How it works",
+   "Models",
+   "Hub",
+   "Download",
+   "FAQ"
+  ],
+  "navIds": [
+   "features",
+   "how",
+   "models",
+   "hub",
+   "download",
+   "faq"
+  ],
+  "h1a": "Watch anything.",
+  "h1b": "Learn English from it.",
+  "h1sub": "ویدیو ببینید، انگلیسی یاد بگیرید.",
+  "h1subLang": "fa",
+  "lead": "Paste a YouTube link or add your own file. Oly writes the English subtitles, translates them to Persian and shows both side by side. Tap any word to see what it means and save it for review.",
+  "ctaDownload": "Download free",
+  "ctaHow": "See how it works",
+  "ctaSource": "Source on GitHub",
+  "forOs": "for",
+  "trust": [
+   "Free",
+   "Works offline",
+   "No tracking"
+  ],
+  "demoLabel": "A sample of the Oly player: English and Persian subtitles appear word by word, and tapping a word shows its meaning.",
+  "demoBar": "Oly — watch",
+  "dictSave": "Save",
+  "dictSaved": "Saved",
+  "chipLocal": "Speech recognition, on your device",
+  "chipWords": "Words are saved for review",
+  "scenes": [
+   {
+    "art": "planet",
+    "en": "The brightest point is often a planet, not a star.",
+    "fa": "درخشان‌ترین نقطه اغلب یک سیاره است، نه ستاره.",
+    "hit": 7,
+    "word": "planet",
+    "ipa": "/ˈplænɪt/",
+    "pos": "noun",
+    "mean": "سیاره",
+    "dur": "0:14"
+   },
+   {
+    "art": "sunrise",
+    "en": "Good habits grow quietly, one day at a time.",
+    "fa": "عادت‌های خوب آرام رشد می‌کنند، هر بار یک روز.",
+    "hit": 1,
+    "word": "habits",
+    "ipa": "/ˈhæbɪts/",
+    "pos": "noun",
+    "mean": "عادت‌ها",
+    "dur": "1:02"
+   },
+   {
+    "art": "city",
+    "en": "She spoke so softly that the room leaned in.",
+    "fa": "آن‌قدر آرام حرف زد که همهٔ اتاق به‌سمتش خم شد.",
+    "hit": 7,
+    "word": "leaned",
+    "ipa": "/liːnd/",
+    "pos": "verb",
+    "mean": "خم شد، تکیه کرد",
+    "dur": "2:38"
+   }
+  ],
+  "howTitle": "From link to learning in three steps",
+  "howLead": "Oly does the rest in the background. You just watch.",
+  "how": [
+   [
+    "Add a video",
+    "A YouTube link, a playlist or a file from your computer."
+   ],
+   [
+    "Oly writes the subtitles",
+    "It turns speech into text on this device, then translates it to Persian sentence by sentence."
+   ],
+   [
+    "Watch and learn",
+    "Two languages side by side. Tap a word, save it, review it later with flashcards."
+   ]
+  ],
+  "mock": {
+   "url": "youtube.com/watch?v=oly-demo",
+   "add": "Add",
+   "added": "Added to your library",
+   "stages": [
+    "Download",
+    "Speech to text",
+    "Translate to Persian"
+   ],
+   "pairs": [
+    [
+     "Nobody expected it to work.",
+     "هیچ‌کس انتظار نداشت کار کند."
     ],
-    "shotsTitle": "Take a closer look",
-    "shots": [
-      "Library",
-      "Watch",
-      "Vocabulary",
-      "Stats",
-      "Settings"
+    [
+     "But the first test was perfect.",
+     "اما آزمایش اول بی‌نقص بود."
+    ]
+   ],
+   "tap": "Tap a word",
+   "tapWord": "perfect",
+   "tapMean": "بی‌نقص"
+  },
+  "featuresTitle": "Everything you need to watch and learn",
+  "featuresLead": "One app instead of scattered tools: player, translator, dictionary and review deck.",
+  "features": [
+   [
+    "subtitles",
+    "Dual subtitles",
+    "Persian and English at once, with size, colour and timing you can adjust."
+   ],
+   [
+    "book",
+    "One-tap word meanings",
+    "Tap any word for its meaning, pronunciation and examples, then add it to your word book."
+   ],
+   [
+    "cards",
+    "Flashcards with spaced review",
+    "Words come back just as you are about to forget them. Anki export included."
+   ],
+   [
+    "doc",
+    "Summaries and chapters",
+    "Article-style summaries with clickable timestamps, and search across everything said in every video."
+   ],
+   [
+    "library",
+    "A personal library",
+    "Videos, playlists and watch progress in one place, with a comprehension score per video."
+   ]
+  ],
+  "fx": {
+   "cardWord": "habit",
+   "cardMean": "عادت",
+   "grades": [
+    "Again",
+    "Hard",
+    "Good",
+    "Easy"
+   ],
+   "chapters": [
+    "Intro",
+    "First test",
+    "Result"
+   ],
+   "summary": "Summary",
+   "understood": "Understood",
+   "videos": [
+    "Space notes",
+    "Easy cooking",
+    "A talk"
+   ],
+   "subSize": "Size",
+   "subSync": "Sync"
+  },
+  "shotsTitle": "Take a closer look",
+  "shots": [
+   "Library",
+   "Watch",
+   "Vocabulary",
+   "Stats",
+   "Settings"
+  ],
+  "privacyTitle": "Everything stays on your computer",
+  "privacyLead": "Oly is built for personal viewing, not for collecting data. Once the models are downloaded, subtitles and translation work without the internet too.",
+  "privacy": [
+   [
+    "Your videos, subtitles and words live only on your disk.",
+    ""
+   ],
+   [
+    "No account needed and no tracking.",
+    ""
+   ],
+   [
+    "Subtitle text is sent to a service only if you choose online translation yourself.",
+    ""
+   ]
+  ],
+  "privacyArt": {
+   "you": "Your computer",
+   "cloud": "Internet",
+   "items": [
+    "Videos",
+    "Subtitles",
+    "Words"
+   ],
+   "stay": "Nothing leaves"
+  },
+  "modelsTitle": "Smart models, on your device and free",
+  "modelsLead": "There is no subscription. You download a model once and it is yours for good. The default Persian model is only 35 MB.",
+  "models": [
+   [
+    "tinyasr",
+    "Persian speech (default)",
+    "Fast, accurate speech recognition for Persian from a light 35 MB model that also runs on weak computers.",
+    "Local"
+   ],
+   [
+    "Whisper",
+    "English and other languages",
+    "The most accurate choice for English subtitles from the sound of the video.",
+    "Local"
+   ],
+   [
+    "Nava",
+    "Conversational Persian (optional)",
+    "Higher accuracy for everyday spoken Persian, for strong computers.",
+    "Local"
+   ],
+   [
+    "TranslateGemma",
+    "Translation",
+    "Sentence-by-sentence Persian translation, on this device.",
+    "Local"
+   ],
+   [
+    "Online services",
+    "Optional translation",
+    "Want a different speed or quality? Connect the service you prefer.",
+    "Optional"
+   ]
+  ],
+  "route": {
+   "title": "Where should translation run?",
+   "local": "On device",
+   "online": "Online service",
+   "nodes": [
+    "Video",
+    "Speech to text",
+    "Translation",
+    "Dual subtitles"
+   ],
+   "badgeLocal": "On your device",
+   "badgeOnline": "Online service",
+   "noteLocal": "No text leaves your computer.",
+   "noteOnline": "Only the subtitle text is sent for translation, never the video or audio."
+  },
+  "hubTitle": "The Oly Hub: share subtitles with the community",
+  "hubLead": "With an optional oly.ir account, your library and words sync between devices. For the video you are watching you can find ready-made subtitles from others, or publish your own.",
+  "hub": [
+   [
+    "Sync",
+    "Your library, words and progress on every device."
+   ],
+   [
+    "Shared subtitles",
+    "A translation one person polished is ready for everyone."
+   ],
+   [
+    "Optional",
+    "Oly works fully without the Hub."
+   ]
+  ],
+  "hubMock": {
+   "video": "Space Documentary: Episode 1",
+   "find": "Community subtitles",
+   "use": "Use",
+   "using": "In use",
+   "rows": [
+    [
+     "Fluent translation",
+     "Persian",
+     "Edited"
     ],
-    "downloadTitle": "Install Oly",
-    "downloadLead": "Free for Windows, macOS and Linux. The installer brings everything it needs.",
-    "dlWindows": "Windows 10 and 11",
-    "dlMacArm": "macOS (Apple silicon)",
-    "dlMacIntel": "macOS (Intel)",
-    "dlLinux": "Linux",
-    "dlSoon": "The first release is coming soon. Until then you can run it from source.",
-    "dlAll": "All releases on GitHub",
-    "dlVersion": "Version",
-    "faqTitle": "Questions",
-    "faq": [
-      [
-        "Is Oly free?",
-        "Yes. Oly is free and needs no account."
-      ],
-      [
-        "Where is my data stored?",
-        "On your own computer: videos, subtitles, words and watch history. Subtitle text leaves it only if you choose an online translation service."
-      ],
-      [
-        "Do I need the internet to make subtitles?",
-        "No. Speech recognition runs on this device with Whisper. For translation you can use a free service, an online model or a local model (Ollama)."
-      ],
-      [
-        "Does it work on my phone?",
-        "Run Oly from source and turn on local network access, then scan the QR code to watch on your phone. A mobile app is on the way."
-      ],
-      [
-        "Which videos may I download?",
-        "Only content you have the right to download. Oly is made for learning and personal viewing."
-      ]
+    [
+     "Simple, for beginners",
+     "Persian",
+     "Simple"
     ],
-    "closingTitle": "Learn a language with things you love.",
-    "closingLead": "Install Oly and add your first video in under a minute.",
-    "footer": "© 2026 Sajjad Servatjoo. All rights reserved.",
-    "skip": "Skip to content",
-    "notFound": "This page was not found.",
-    "home": "Back to the home page",
-    "trust": [
-      "Free",
-      "On your own computer",
-      "No tracking"
-    ],
-    "cardWord": "planet",
-    "cardMean": "سیاره",
-    "menu": "Menu"
-  }
+    [
+     "Closed captions",
+     "English",
+     "Official"
+    ]
+   ]
+  },
+  "mobileTitle": "Oly in your pocket, coming soon",
+  "mobileLead": "The mobile app is on its way: the same library, the same dual subtitles and words. Watch on the move, review in spare minutes.",
+  "mobileBadge": "Coming soon",
+  "mobileNote": "Until then, run Oly on your computer and scan the QR code to watch on your phone.",
+  "downloadTitle": "Install Oly",
+  "downloadLead": "Free for Windows, macOS and Linux. The installer brings everything it needs.",
+  "dlWindows": "Windows 10 and 11",
+  "dlMacArm": "macOS (Apple silicon)",
+  "dlMacIntel": "macOS (Intel)",
+  "dlLinux": "Linux",
+  "dlSoon": "The first release is coming soon. Until then you can run it from source.",
+  "dlAll": "All releases on GitHub",
+  "dlVersion": "Version",
+  "faqTitle": "Questions",
+  "faq": [
+   [
+    "Is Oly free?",
+    "Yes. Oly is free and needs no account."
+   ],
+   [
+    "Where is my data stored?",
+    "On your own computer: videos, subtitles, words and watch history. Subtitle text leaves it only if you choose online translation, and sync goes through the Hub only if you create an account."
+   ],
+   [
+    "Do I need the internet to make subtitles?",
+    "No. Speech recognition (tinyasr for Persian, Whisper for English) and translation with TranslateGemma run on this device. Only downloading videos and models needs the internet."
+   ],
+   [
+    "Does it work on a weak computer?",
+    "Yes. The default Persian model (tinyasr) is only 35 MB and needs about 140 MB of RAM; in our tests an hour of audio took about a minute on an ordinary CPU, with no graphics card. If your computer is strong you can also install the heavier Whisper and Nava models, optionally."
+   ],
+   [
+    "Does it work on my phone?",
+    "The mobile app is on its way. Until then, run Oly on your computer and turn on local network access, then scan the QR code to watch on your phone."
+   ],
+   [
+    "What is the Hub and do I need it?",
+    "The Hub is the optional oly.ir service for an account, sync and sharing subtitles. Everything works without it."
+   ],
+   [
+    "Which videos may I download?",
+    "Only content you have the right to download. Oly is made for learning and personal viewing."
+   ]
+  ],
+  "footer": "© 2026 Sajjad Servatjoo. Free software under the GPL-3.0-or-later.",
+  "consentText": "With your permission we use Google Analytics to see how many people visit this site. You stay anonymous and nothing is used for advertising.",
+  "consentAccept": "Accept",
+  "consentReject": "No, thanks",
+  "consentSettings": "Cookie settings",
+  "skip": "Skip to content",
+  "notFound": "This page was not found.",
+  "home": "Back to the home page",
+  "menu": "Menu"
+ }
 }

@@ -1,0 +1,46 @@
+# Oly Hub (oly.ir). Replaces the temporary static `oly-web` upstream of the landing. Imported by the existing Caddyfile or
+# pasted into it (see docs/hub.md, "Existing server"). The upstream name `oly-hub` is the Hub's web container alias.
+oly.ir, http://oly.ir {
+	# HTTPS only (see landing/deploy/oly.caddy): plain-http visitors are redirected, read from Cloudflare's Cf-Visitor
+	# so a "Flexible" origin connection never loops.
+	@insecure {
+		protocol http
+		not header_regexp Cf-Visitor "https"
+	}
+	redir @insecure https://oly.ir{uri} 308
+
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+		-X-Powered-By
+	}
+	reverse_proxy oly-hub:80 {
+		# Caddy sets X-Forwarded-* from its own peer. Behind Cloudflare that peer is the Cloudflare edge, so the app trusts
+		# X-Forwarded-* only from Caddy's docker subnet (HUB_TRUSTED_PROXIES) and, when the forwarded hop is a Cloudflare
+		# address, takes the visitor from CF-Connecting-IP (App\Http\Middleware\ResolveClientIp). Nothing else is needed here.
+		health_uri /up
+		health_interval 30s
+	}
+}
+
+# Optional, Caddy-side alternative (NOT needed: the app already handles Cloudflare). `trusted_proxies` cannot go inside a site
+# block. It is a GLOBAL option and belongs in the single global options block at the very top of the shared Caddyfile
+# (the first block, without a site address):
+#
+#   {
+#   	servers {
+#   		trusted_proxies static 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32
+#   		client_ip_headers CF-Connecting-IP
+#   	}
+#   }
+#
+# WARNING: this changes how Caddy treats X-Forwarded-* for EVERY site served by that Caddy (other stacks on this server), and
+# the list must be refreshed from https://www.cloudflare.com/ips-v4 and ips-v6 when Cloudflare changes it. Prefer the app-side
+# fix; use this only if you also own and have checked all the other sites. With it, Caddy forwards the real visitor in
+# X-Forwarded-For and the app needs no change.
+
+# Optional, only if www.oly.ir has a DNS record:
+# www.oly.ir {
+# 	redir https://oly.ir{uri} permanent
+# }

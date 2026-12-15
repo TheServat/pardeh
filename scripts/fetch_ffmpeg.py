@@ -2,9 +2,10 @@
 
     python scripts/fetch_ffmpeg.py [--target windows-x64] [--out .cache/ffmpeg]
 
-Sources and checksums live in packaging/ffmpeg-manifest.json. Windows and Linux use pinned static builds; macOS has no
+Sources and checksums live in packaging/ffmpeg-manifest.json. Windows uses a pinned shared build (two small executables
+plus one set of libav*.dll, about 100 MB smaller installed than two static executables), Linux a pinned static build; macOS has no
 trustworthy LGPL static build, so the pinned ffmpeg and LAME source tarballs are verified and compiled here
-(--disable-gpl --disable-nonfree, static LAME for MP3 export). Prints the folder holding ffmpeg and ffprobe.
+(--disable-gpl --disable-nonfree, static LAME for MP3 export). Prints the folder holding ffmpeg, ffprobe and, for a shared build, the libav*.dll they load.
 """
 from __future__ import annotations
 
@@ -78,6 +79,11 @@ def from_archive(spec: dict, work: Path, out: Path) -> None:
         if found is None:
             raise SystemExit(f"{tool}{EXE} not found in the downloaded archive")
         shutil.copy2(found, out / f"{tool}{EXE}")
+        if spec.get("shared"):
+            # Shared build: ffmpeg and ffprobe are small launchers over one set of libav*.dll, so the codecs are stored once,
+            # not twice as in a static build (ffplay and the import libraries are left out).
+            for lib in found.parent.glob("*.dll"):
+                shutil.copy2(lib, out / lib.name)
 
 
 def from_source(spec: dict, work: Path, out: Path) -> None:

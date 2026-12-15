@@ -98,6 +98,6 @@ const tokens = computed(() => (info.value?.input_tokens ?? 0) + (info.value?.out
 .terms { list-style: none; padding: 0; margin: 0.5rem 0; display: grid; gap: 0.4rem; }
 .terms input:not([type='checkbox']) { flex: 1; min-width: 0; }
 .info { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.75rem; margin: 0.5rem 0 0; font-size: 0.85rem; }
-.info dt { color: var(--muted, #888); }
+.info dt { color: var(--muted); }
 .info dd { margin: 0; }
 </style>

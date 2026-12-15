@@ -1,0 +1,83 @@
+/*
+ * Oly design tokens. One system for app and site: deep indigo "night" and light "paper" surfaces, the brand indigo for
+ * selection and focus, and amber (from the app icon) reserved for the primary call to action.
+ * Contrast (WCAG 2.2 AA), dark: text on bg 16.3, muted on bg 7.6, amber-text on bg 9.0, on-cta on cta 9.4.
+ * Contrast, light: text on bg 15.9, muted on bg 6.4, amber-text on bg 5.3, indigo on surface 6.2.
+ * Theme: `data-theme="light|dark"` on <html> forces one; without it the system preference decides (see lib/theme.ts).
+ */
+:root {
+  color-scheme: dark;
+  /* surfaces */
+  --bg: #0e0c24; --surface: #171437; --surface-2: #211d4a; --surface-3: #2a2660;
+  --line: #34306b; --line-soft: rgba(255, 255, 255, .07);
+  --text: #f6f5ff; --muted: #aca7d6;
+  --hover: rgba(255, 255, 255, .07); --hover-2: rgba(255, 255, 255, .12);
+  --scrim: rgba(8, 6, 24, .62); --glass: rgba(14, 12, 36, .8);
+  /* brand */
+  --indigo: #8d85f7; --indigo-solid: #5b52e6; --on-indigo: #fff; --indigo-soft: rgba(141, 133, 247, .16);
+  --cta: #f59a4e; --cta-hover: #ffb978; --on-cta: #1b1206;
+  --amber: #f59a4e; --amber-d: #d9812f; --amber-soft: rgba(245, 154, 78, .14);
+  --danger: #ff8a7a; --danger-bg: rgba(255, 138, 122, .14); --ok: #6fd69a; --ok-bg: rgba(111, 214, 154, .14); --info: #86b9ff;
+  --focus: #b3adff;
+  /* background motif ink (r, g, b): the word field reads these */
+  --wf-ink: 141, 133, 247; --wf-amber: 245, 154, 78;
+  /* elevation */
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .35);
+  --shadow-2: 0 10px 24px -12px rgba(0, 0, 0, .6);
+  --shadow-3: 0 24px 56px -14px rgba(0, 0, 0, .7);
+  /* legacy names still used by older component styles: they follow the semantic tokens */
+  --ink: var(--bg); --stage: var(--surface); --raise: var(--surface-2); --bone: var(--text); --mute: var(--muted); --ember: var(--danger);
+  /* type: Vazirmatn carries both scripts; a 1.2 ratio from 15px */
+  --font: 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fs-xs: .78rem; --fs-sm: .875rem; --fs-md: 1rem; --fs-lg: 1.15rem; --fs-xl: 1.4rem; --fs-2xl: clamp(1.5rem, 2.6vw, 2rem); --fs-3xl: clamp(1.8rem, 4vw, 3rem);
+  --lh-tight: 1.35; --lh-body: 1.75;
+  /* space (4px base), radius, motion */
+  --s-1: .25rem; --s-2: .5rem; --s-3: .75rem; --s-4: 1rem; --s-5: 1.5rem; --s-6: 2rem; --s-7: 3rem;
+  --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 22px; --r: var(--r-md);
+  --ease: cubic-bezier(.2, .7, .2, 1); --spring: cubic-bezier(.34, 1.56, .64, 1);
+  --dur-1: .12s; --dur-2: .2s; --dur-3: .35s; --dur-4: .6s; --ease-in: cubic-bezier(.4, 0, 1, 1);
+  --header-h: 64px; --tabbar-h: 62px;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f3fa; --surface: #fff; --surface-2: #ecebf8; --surface-3: #e1dff3;
+  --line: #d6d3ea; --line-soft: rgba(21, 18, 46, .07);
+  --text: #15122e; --muted: #5a5675;
+  --hover: rgba(21, 18, 46, .06); --hover-2: rgba(21, 18, 46, .1);
+  --scrim: rgba(21, 18, 46, .45); --glass: rgba(244, 243, 250, .85);
+  --indigo: #4f46d8; --indigo-solid: #4f46d8; --indigo-soft: rgba(79, 70, 216, .1);
+  --amber: #a34a04; --amber-d: #8a3d02; --amber-soft: rgba(245, 154, 78, .2);
+  --danger: #c4301f; --danger-bg: rgba(196, 48, 31, .09); --ok: #17763f; --ok-bg: rgba(23, 118, 63, .1); --info: #1d5fc4;
+  --focus: #4f46d8;
+  --wf-ink: 79, 70, 216; --wf-amber: 196, 98, 14;
+  --shadow-1: 0 1px 2px rgba(21, 18, 46, .08);
+  --shadow-2: 0 10px 24px -14px rgba(21, 18, 46, .28);
+  --shadow-3: 0 24px 56px -16px rgba(21, 18, 46, .36);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --bg: #f4f3fa; --surface: #fff; --surface-2: #ecebf8; --surface-3: #e1dff3;
+    --line: #d6d3ea; --line-soft: rgba(21, 18, 46, .07);
+    --text: #15122e; --muted: #5a5675;
+    --hover: rgba(21, 18, 46, .06); --hover-2: rgba(21, 18, 46, .1);
+    --scrim: rgba(21, 18, 46, .45); --glass: rgba(244, 243, 250, .85);
+    --indigo: #4f46d8; --indigo-solid: #4f46d8; --indigo-soft: rgba(79, 70, 216, .1);
+    --amber: #a34a04; --amber-d: #8a3d02; --amber-soft: rgba(245, 154, 78, .2);
+    --danger: #c4301f; --danger-bg: rgba(196, 48, 31, .09); --ok: #17763f; --ok-bg: rgba(23, 118, 63, .1); --info: #1d5fc4;
+    --focus: #4f46d8;
+    --wf-ink: 79, 70, 216; --wf-amber: 196, 98, 14;
+    --shadow-1: 0 1px 2px rgba(21, 18, 46, .08);
+    --shadow-2: 0 10px 24px -14px rgba(21, 18, 46, .28);
+    --shadow-3: 0 24px 56px -16px rgba(21, 18, 46, .36);
+  }
+}
+
+/* Always-dark scope: the video stage, the hero over a poster and the cinema popovers keep dark tokens in both themes. */
+.on-dark {
+  color-scheme: dark; color: var(--text);
+  --surface: #171437; --surface-2: #211d4a; --line: #34306b; --text: #f6f5ff; --muted: #b7b2dd; --bg: #0e0c24;
+  --hover: rgba(255, 255, 255, .1); --hover-2: rgba(255, 255, 255, .16); --amber: #f59a4e; --amber-d: #d9812f; --indigo: #a8a1ff;
+  --danger: #ff8a7a; --ok: #6fd69a; --focus: #b3adff; --glass: rgba(14, 12, 36, .88);
+  --bone: var(--text); --mute: var(--muted); --stage: var(--surface); --raise: var(--surface-2); --ember: var(--danger); --ink: var(--bg);
+}

@@ -20,8 +20,8 @@ from .summaries import SummaryService
 
 class DiscoverServices:
     def __init__(self, cfg: AppConfig, db: Database, lib: Library, settings: SettingsStore, queue: JobQueue,
-                 pipes: Pipelines, dl: Downloader, cookies: CookieStore) -> None:
-        self.llms = LlmFactory(settings)
+                 pipes: Pipelines, dl: Downloader, cookies: CookieStore, providers=None) -> None:
+        self.llms = LlmFactory(settings, providers)
         self.summaries = SummaryService(db, lib, queue, self.llms)
         self.chapters = ChapterService(db, lib, queue, self.llms)
         self.search = SearchIndex(db, lambda vid, lang: lib.load_subtitle(vid, lang))

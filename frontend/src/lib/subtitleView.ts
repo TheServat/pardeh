@@ -3,8 +3,17 @@ import { activeCues, type Cue } from './cues'
 export interface SubtitlePrefs {
   showFa: boolean; showEn: boolean; size: number /* percent of base */; bottom: number /* percent from bottom */
   faFirst: boolean
+  /** Legibility treatment: a dark box behind each line, a soft outline shadow only, or the box at low strength. */
+  look: SubtitleLook
 }
-export const defaultPrefs = (): SubtitlePrefs => ({ showFa: true, showEn: true, size: 100, bottom: 8, faFirst: true })
+export type SubtitleLook = 'box' | 'shadow' | 'soft'
+export const LOOKS: readonly SubtitleLook[] = ['box', 'soft', 'shadow']
+export const defaultPrefs = (): SubtitlePrefs => ({ showFa: true, showEn: true, size: 100, bottom: 8, faFirst: true, look: 'box' })
+
+/** The four subtitle modes the player menu offers; the two flags stay the stored truth. */
+export type SubMode = 'dual' | 'en' | 'fa' | 'off'
+export const subMode = (p: Pick<SubtitlePrefs, 'showFa' | 'showEn'>): SubMode => (p.showFa && p.showEn ? 'dual' : p.showEn ? 'en' : p.showFa ? 'fa' : 'off')
+export const modeFlags = (m: SubMode): Pick<SubtitlePrefs, 'showFa' | 'showEn'> => ({ showFa: m === 'dual' || m === 'fa', showEn: m === 'dual' || m === 'en' })
 
 export interface Line { lang: 'fa' | 'en'; text: string; dir: 'rtl' | 'ltr' }
 
@@ -39,5 +48,6 @@ export function clampPrefs(p: Partial<SubtitlePrefs>): SubtitlePrefs {
   return {
     showFa: typeof p.showFa === 'boolean' ? p.showFa : d.showFa, showEn: typeof p.showEn === 'boolean' ? p.showEn : d.showEn,
     size: n(p.size, 50, 250, d.size), bottom: n(p.bottom, 0, 70, d.bottom), faFirst: typeof p.faFirst === 'boolean' ? p.faFirst : d.faFirst,
+    look: LOOKS.includes(p.look as SubtitleLook) ? (p.look as SubtitleLook) : d.look,
   }
 }

@@ -1,0 +1,31 @@
+/** Strings of the downloader (yt-dlp) card in Settings > System: version chips, check, update progress and its failure reasons (`ytd_*`). */
+export const downloaderEn: Record<string, string> = {
+  ytd_builtin: 'built in', ytd_updated: 'updated', ytd_source: 'source install',
+  ytd_check: 'Check for update', ytd_checking: 'Checking…', ytd_revert: 'Use the built-in version',
+  ytd_latest: 'Latest version: {v}', ytd_upToDate: 'The downloader is up to date.', ytd_available: 'Version {v} is available.',
+  ytd_phase_checking: 'Looking for the newest version…', ytd_phase_downloading: 'Downloading and verifying…', ytd_phase_installing: 'Installing…', ytd_phase_validating: 'Testing the new version…',
+  ytd_done_applied: 'Updated to {v}. It is used for the next download.', ytd_done_later: 'Version {v} is installed. It starts when the running downloads finish, or the next time Oly starts.',
+  ytd_done_current: 'Already the newest version.', ytd_pending: 'Version {v} is ready and starts when the running downloads finish, or the next time Oly starts.',
+  ytd_bad: 'The updated version {v} could not start, so Oly went back to the built-in downloader.',
+  ytd_offline: 'No internet connection. Connect and try again.', ytd_pypi_unreachable: 'The update server (PyPI) did not answer. Try again in a few minutes.',
+  ytd_hash_mismatch: 'The download did not match its checksum, so it was discarded. Nothing changed.',
+  ytd_validation_failed: 'The new version failed its self-test, so it was not installed. The current version keeps working.',
+  ytd_no_wheel: 'This release has no compatible package yet. Try again later.', ytd_too_large: 'The download was larger than expected and was discarded.',
+  ytd_bad_archive: 'The download was damaged or unsafe and was discarded.', ytd_python_incompatible: 'This release needs a newer Oly. Nothing changed.',
+  ytd_disk: 'Not enough disk space to update.', ytd_failed: 'The update did not complete. The current version keeps working.',
+}
+export const downloaderFa: Record<string, string> = {
+  ytd_builtin: 'همراه برنامه', ytd_updated: 'به‌روزشده', ytd_source: 'نصب از سورس',
+  ytd_check: 'بررسی نسخهٔ جدید', ytd_checking: 'در حال بررسی…', ytd_revert: 'بازگشت به نسخهٔ همراه برنامه',
+  ytd_latest: 'آخرین نسخه: {v}', ytd_upToDate: 'دانلودکننده به‌روز است.', ytd_available: 'نسخهٔ {v} موجود است.',
+  ytd_phase_checking: 'در جست‌وجوی جدیدترین نسخه…', ytd_phase_downloading: 'در حال دریافت و راستی‌آزمایی…', ytd_phase_installing: 'در حال نصب…', ytd_phase_validating: 'در حال آزمایش نسخهٔ جدید…',
+  ytd_done_applied: 'به نسخهٔ {v} به‌روز شد. برای دانلود بعدی به‌کار می‌رود.', ytd_done_later: 'نسخهٔ {v} نصب شد. پس از پایان دانلودهای در حال اجرا، یا در راه‌اندازی بعدی Oly شروع می‌شود.',
+  ytd_done_current: 'همین‌حالا جدیدترین نسخه نصب است.', ytd_pending: 'نسخهٔ {v} آماده است و پس از پایان دانلودهای در حال اجرا، یا در راه‌اندازی بعدی Oly شروع می‌شود.',
+  ytd_bad: 'نسخهٔ به‌روزشدهٔ {v} راه نیفتاد، پس Oly به دانلودکنندهٔ همراه برنامه برگشت.',
+  ytd_offline: 'اینترنت وصل نیست. وصل شوید و دوباره تلاش کنید.', ytd_pypi_unreachable: 'سرور به‌روزرسانی (PyPI) پاسخ نداد. چند دقیقهٔ دیگر دوباره تلاش کنید.',
+  ytd_hash_mismatch: 'فایل دریافتی با مجموع‌کنترلش نمی‌خواند و دور ریخته شد. چیزی تغییر نکرد.',
+  ytd_validation_failed: 'نسخهٔ جدید در آزمون خودکار قبول نشد و نصب نشد. نسخهٔ فعلی همچنان کار می‌کند.',
+  ytd_no_wheel: 'این نسخه هنوز بستهٔ سازگار ندارد. بعداً دوباره تلاش کنید.', ytd_too_large: 'حجم فایل بیش از انتظار بود و دور ریخته شد.',
+  ytd_bad_archive: 'فایل دریافتی خراب یا ناایمن بود و دور ریخته شد.', ytd_python_incompatible: 'این نسخه به Oly جدیدتری نیاز دارد. چیزی تغییر نکرد.',
+  ytd_disk: 'فضای دیسک برای به‌روزرسانی کافی نیست.', ytd_failed: 'به‌روزرسانی کامل نشد. نسخهٔ فعلی همچنان کار می‌کند.',
+}

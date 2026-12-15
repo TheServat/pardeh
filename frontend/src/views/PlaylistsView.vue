@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { api } from '../api'
 import EmptyState from '../components/EmptyState.vue'
@@ -10,8 +10,9 @@ import Button from '../components/Button.vue'
 import Menu from '../components/Menu.vue'
 import ProgressButton from '../components/ProgressButton.vue'
 import type { MenuItem } from '../lib/menu'
+import { engineRecoveries } from '../lib/connection'
 import { onJobFinished, useJobs } from '../stores'
-import { guard, toastError } from '../toasts'
+import { guard, quietError, toastError } from '../toasts'
 import type { PlaylistDetail } from '../types'
 
 const props = defineProps<{ pid?: string }>()
@@ -27,7 +28,8 @@ async function load(): Promise<void> {
 }
 const detail = computed(() => (props.pid ? all.value.find((p) => p.id === Number(props.pid)) : undefined))
 const off = onJobFinished(() => { void load() })
-onMounted(() => { void load().catch((e) => { toastError(e); loading.value = false }) })
+watch(engineRecoveries, () => { void load().catch((e) => { quietError(e) }) })
+onMounted(() => { void load().catch((e) => { quietError(e); loading.value = false }) })
 onBeforeUnmount(off)
 
 const run = (fn: () => Promise<unknown>) => guard(fn)
@@ -68,7 +70,7 @@ const first = computed(() => detail.value?.videos.find((v) => v.playable))
     <div v-else class="grid">
       <div v-for="p in all" :key="p.id" class="vcard">
         <router-link :to="`/playlists/${p.id}`" class="poster-card">
-          <span class="mosaic" :class="'n' + covers(p).length"><i v-for="v in covers(p)" :key="v.id" :style="{ backgroundImage: `url(/api/videos/${v.id}/thumb)` }" /></span>
+          <span class="mosaic" :class="['n' + covers(p).length, { nothumb: !covers(p).length }]"><i v-for="v in covers(p)" :key="v.id" :style="{ backgroundImage: `url(/api/videos/${v.id}/thumb)` }" /></span>
           <span class="meta"><span class="title">{{ p.name }}</span><span class="muted">{{ p.videos.length }} · {{ humanDuration(totalDuration(p.videos), t('h'), t('min')) }}</span></span>
         </router-link>
         <span class="vcard-menu"><Menu :items="listItems(p)" :label="t('menu_more')" size="sm" @select="onList(p, $event)" /></span>
@@ -78,7 +80,7 @@ const first = computed(() => detail.value?.videos.find((v) => v.playable))
 
   <template v-else-if="detail">
     <section class="album">
-      <span class="mosaic big" :class="'n' + covers(detail).length"><i v-for="v in covers(detail)" :key="v.id" :style="{ backgroundImage: `url(/api/videos/${v.id}/thumb)` }" /></span>
+      <span class="mosaic big" :class="['n' + covers(detail).length, { nothumb: !covers(detail).length }]"><i v-for="v in covers(detail)" :key="v.id" :style="{ backgroundImage: `url(/api/videos/${v.id}/thumb)` }" /></span>
       <div class="album-info">
         <router-link to="/playlists" class="muted">{{ t('playlists') }}</router-link>
         <h1>{{ detail.name }}</h1>
@@ -96,7 +98,7 @@ const first = computed(() => detail.value?.videos.find((v) => v.playable))
       <li v-for="(v, i) in detail.videos" :key="v.id">
         <router-link :to="{ path: `/watch/${v.id}`, query: { pl: detail.id } }" class="track">
           <span class="num">{{ i + 1 }}</span>
-          <span class="thumb-s" :style="v.has_thumb ? { backgroundImage: `url(/api/videos/${v.id}/thumb)` } : {}" />
+          <span class="thumb-s" :class="{ nothumb: !v.has_thumb }" :style="v.has_thumb ? { backgroundImage: `url(/api/videos/${v.id}/thumb)` } : {}" />
           <span class="t-title">{{ v.title }}</span>
           <span class="chips"><span v-for="s in v.subtitles" :key="s.lang" class="chip" :class="s.kind">{{ s.lang.toUpperCase() }}</span></span>
           <span class="t-dur">{{ v.duration ? formatTime(v.duration) : '' }}</span>

@@ -136,9 +136,17 @@ class SummaryService:
         article = llm.complete(final_system, user, max_tokens=detail["final_tokens"], cancel=ctx.cancel)
         if ctx.cancel.is_set():
             raise Cancelled()
+        self.store(vid, lang, length, llm.provider, llm.model, article, digest)
+        ctx.progress(1.0, "done")
+
+    def store(self, vid: int, lang: str, length: str, provider: str, model: str, article: str, digest: str | None = None) -> str:
+        """Validate and save a finished article (from the job above or written by an agent). Returns the stored Markdown."""
+        self._check(lang, length)
+        v = self.lib.raw_video(vid)
+        _, cues = load_transcript(self.lib, vid)
         md = clean_article(article, float(v["duration"] or 0))
         if len(md.strip()) < 40:
-            raise LlmError("llm_bad_response", "The model returned an empty article")
+            raise LlmError("llm_bad_response", "The article is empty")
         if not md.lstrip().startswith("#"):
             md = f"# {v['title']}\n\n{md}"
         with self.db.tx() as c:  # one transaction; the unique key makes concurrent finishes last-writer-wins, never duplicates
@@ -147,8 +155,8 @@ class SummaryService:
             c.execute("INSERT INTO summaries(video_id,lang,length,provider,model,transcript_hash,markdown) VALUES(?,?,?,?,?,?,?) "
                       "ON CONFLICT(video_id,lang,length) DO UPDATE SET provider=excluded.provider, model=excluded.model, "
                       "transcript_hash=excluded.transcript_hash, markdown=excluded.markdown, created_at=datetime('now')",
-                      (vid, lang, length, llm.provider, llm.model, digest, md))
-        ctx.progress(1.0, "done")
+                      (vid, lang, length, provider, model, digest or transcript_hash(cues), md))
+        return md
 
     def _map(self, ctx: JobContext, llm: LlmClient, chunks: list[Chunk], lang: str, length: str) -> str:
         detail = DETAIL[length]

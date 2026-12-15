@@ -1,0 +1,64 @@
+/* Layers above the page: toasts, jobs tray, command palette, dialogs, mini player, word popover. */
+.toasts { position: fixed; z-index: 90; inset-inline: 0; top: calc(var(--header-h) + .4rem); display: grid; justify-items: center; gap: .5rem; pointer-events: none; padding: 0 1rem; }
+.toast { pointer-events: auto; display: flex; gap: .7rem; align-items: flex-start; min-width: min(380px, 100%); max-width: 560px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: .65rem .8rem; box-shadow: var(--shadow-3); }
+.toast.error { border-color: var(--danger); } .toast.success { border-color: var(--ok); }
+.t-ico { flex: none; width: 1.6rem; height: 1.6rem; display: grid; place-items: center; border-radius: 50%; background: var(--surface-3); font-weight: 800; }
+.toast.error .t-ico { background: var(--danger); color: var(--bg); } .toast.success .t-ico { background: var(--ok); color: var(--bg); }
+.t-body { flex: 1; min-width: 0; } .t-body p { margin: 0; text-align: start; unicode-bidi: plaintext; }  /* a Persian toast with an English word, or a raw English one, reads in its own direction */ .t-body details { margin-top: .2rem; font-size: var(--fs-xs); color: var(--muted); } .t-body code { display: block; margin-top: .2rem; overflow-wrap: anywhere; }
+.toast-enter-active { transition: transform .5s var(--spring), opacity .25s; } .toast-leave-active { transition: transform .25s, opacity .25s; }
+.toast-enter-from { transform: translateY(-14px) scale(.96); opacity: 0; } .toast-leave-to { transform: translateY(-8px); opacity: 0; }
+
+/* jobs tray */
+.tray { position: fixed; inset-block-end: 1rem; inset-inline-start: 1rem; z-index: 60; display: grid; justify-items: start; gap: .5rem; }
+.tray-pill { display: flex; align-items: center; gap: .5rem; border-radius: 99px; background: var(--surface); box-shadow: var(--shadow-3); padding: .3rem 1rem .3rem .4rem; }
+.tray-card { width: min(400px, calc(100vw - 2rem)); max-height: 70vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-xl); padding: .9rem; box-shadow: var(--shadow-3); animation: pop .2s var(--ease); }
+.tray-card ul { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .3rem; }
+.tray-job { display: grid; grid-template-columns: auto 1fr auto; gap: .7rem; align-items: center; padding: .4rem; border-radius: var(--r-md); background: var(--surface-2); }
+.tj-title { font-weight: 600; font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.ring { transform: rotate(-90deg); } .ring-bg { fill: none; stroke: var(--line); stroke-width: 3; }
+.ring-fg { fill: none; stroke: var(--indigo); stroke-width: 3; stroke-linecap: round; transition: stroke-dasharray .3s; }
+.tray-job.done .ring-fg { stroke: var(--ok); } .tray-job.failed .ring-fg { stroke: var(--danger); }
+.ring-text { fill: var(--text); font-size: 10px; transform: rotate(90deg); transform-origin: 18px 18px; }
+@media (max-width: 720px) { .tray { inset-block-end: calc(var(--tabbar-h) + .6rem); inset-inline: .6rem; } }
+
+/* dialog and palette share one backdrop and panel */
+.dialog-backdrop, .palette-backdrop { position: fixed; inset: 0; z-index: 80; background: var(--scrim); backdrop-filter: blur(3px); display: grid; justify-items: center; }
+.palette-backdrop { align-content: start; padding-top: 14vh; }
+.dialog-backdrop { align-content: center; padding: 1rem; }
+.dialog, .palette { width: min(36rem, calc(100vw - 2rem)); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-xl); padding: .8rem; display: grid; gap: .5rem; box-shadow: var(--shadow-3); animation: pop .15s var(--ease); }
+.dialog { padding: 1.3rem; gap: .9rem; width: min(28rem, 100%); }
+.dialog h2 { font-size: var(--fs-lg); } .dialog-actions { display: flex; gap: .6rem; justify-content: flex-end; flex-wrap: wrap; }
+.palette input { border: 0; background: var(--surface-2); }
+.palette ul { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; display: grid; }
+.palette li { display: flex; gap: .7rem; align-items: center; padding: .5rem .6rem; border-radius: var(--r-md); cursor: pointer; }
+.palette li.cur { background: var(--indigo-soft); box-shadow: inset 3px 0 var(--indigo); }
+
+/* mini player and word popover */
+.mini { position: fixed; z-index: 60; inset-block-end: 1rem; inset-inline-end: 1rem; width: 320px; max-width: calc(100vw - 2rem); background: #000; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--shadow-3); }
+.mini video { width: 100%; display: block; }
+.mini-bar { display: flex; align-items: center; gap: .3rem; padding: .2rem .5rem; background: var(--surface); }
+.mini-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-sm); }
+@media (max-width: 720px) { .mini { inset-block-end: calc(var(--tabbar-h) + .6rem); width: 240px; } }
+/* word card: anchored to the word on desktop (arrow = the word), bottom sheet on narrow screens */
+.word-pop-backdrop { position: fixed; inset: 0; z-index: 70; }
+.word-pop-backdrop.sheet { background: var(--scrim); animation: fade-in .2s var(--ease); }
+.word-pop:focus { outline: none; }  /* focus lands on the card itself when it opens; its buttons keep their rings */
+.word-pop { position: fixed; z-index: 71; display: grid; gap: .55rem; padding: .85rem 1rem 1rem; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-xl);
+  box-shadow: var(--shadow-3), 0 0 0 1px var(--indigo-soft); transform-origin: var(--arrow, 50%) 100%; animation: card-in .22s var(--ease); }
+.word-pop:not(.above) { transform-origin: var(--arrow, 50%) 0; }
+.word-pop::before { content: ''; position: absolute; left: var(--arrow, 50%); width: 14px; height: 14px; margin-left: -7px; background: var(--surface); border: 1px solid var(--line); transform: rotate(45deg); }
+.word-pop.above::before { bottom: -8px; border-width: 0 1px 1px 0; }
+.word-pop:not(.above)::before { top: -8px; border-width: 1px 0 0 1px; }
+.word-pop.sheet::before { display: none; }
+.word-pop header, .word-pop footer { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.word-title { font-size: 1.45rem; font-weight: 800; letter-spacing: -.01em; margin: 0; }
+.word-pop .meaning { font-size: 1.2rem; font-weight: 600; margin: 0; line-height: 1.6; color: var(--text); }
+.word-pop .ctx { margin: 0; padding-inline-start: .7rem; border-inline-start: 2px solid var(--amber); line-height: 1.55; }
+.meaning-skel { display: grid; gap: .1rem; } .meaning-skel .skel.line { height: 1rem; width: 65%; margin: .3rem 0; } .meaning-skel .skel.short { width: 40%; }
+.word-pop.sheet { inset: auto 0 0 0 !important; width: auto !important; border-radius: var(--r-xl) var(--r-xl) 0 0; padding-bottom: calc(1.1rem + env(safe-area-inset-bottom)); animation: sheet-in .3s var(--ease);
+  transition: transform .2s var(--ease); max-height: 70vh; overflow-y: auto; }
+.sheet-grip { display: grid; place-items: center; height: 22px; margin: -.3rem 0 -.2rem; touch-action: none; cursor: grab; } .sheet-grip i { width: 38px; height: 4px; border-radius: 4px; background: var(--line); }
+@keyframes card-in { from { opacity: 0; transform: translateY(6px) scale(.96); } }
+@keyframes sheet-in { from { transform: translateY(100%); } }
+@keyframes fade-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .word-pop, .word-pop-backdrop.sheet { animation: none; } }

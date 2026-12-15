@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 import type { Router } from 'vue-router'
 import { api } from './api'
+import { openExternalUrl, safeHttpUrl } from './lib/safeUrl'
 import { t } from './i18n'
 import { learningApi } from './learningApi'
 import type { MenuItem } from './lib/menu'
@@ -33,7 +34,7 @@ export function videoMenuItems(v: Video, playlists: Playlist[], opts: { onWatchP
     items.push({ id: 'mkv', label: t('ln_exportMkv'), icon: 'video', disabled: !v.playable || !tracks.length })
   }
   items.push({ id: 'summary', label: t('menu_summary'), icon: 'summary' })
-  if (v.source_url) items.push({ id: 'source', label: t('menu_openSource'), icon: 'external', separatorBefore: true })
+  if (safeHttpUrl(v.source_url)) items.push({ id: 'source', label: t('menu_openSource'), icon: 'external', separatorBefore: true })
   if (v.playable) items.push({ id: 'reveal', label: t('menu_reveal'), icon: 'folder', separatorBefore: !v.source_url })
   items.push({ id: 'delete', label: t('menu_delete'), icon: 'delete', danger: true, confirm: true, separatorBefore: true })
   return items
@@ -50,7 +51,7 @@ export async function runVideoAction(id: string, v: Video, router: Router): Prom
     else if (id === 'refetch') { await api.fetchSubs(v.id); notify('success', t('menu_queued')) }
     else if (id === 'generate') { await api.generate(v.id); notify('success', t('menu_queued')) }
     else if (id === 'translate') { await api.translate(v.id); notify('success', t('menu_queued')) }
-    else if (id === 'source' && v.source_url) window.open(v.source_url, '_blank', 'noopener,noreferrer')
+    else if (id === 'source' && safeHttpUrl(v.source_url)) openExternalUrl(safeHttpUrl(v.source_url)!)
     else if (id === 'reveal') await learningApi.reveal(v.id)
     else if (id === 'delete') { await api.deleteVideo(v.id); videosChanged.value++; return 'deleted' }
   } catch (e) {

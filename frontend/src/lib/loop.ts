@@ -32,3 +32,13 @@ export function autoPauseStep(state: PauseState, active: Cue | null, t: number, 
   }
   return active ? { state: { armed: active }, pause: false } : { state, pause: false }
 }
+
+/** A-B practice section: first press sets A, second sets B (and loops), third clears. `a` without `b` is a pending marker. */
+export interface AbState { a: number | null; b: number | null }
+export const AB_EMPTY: AbState = { a: null, b: null }
+export function abPress(s: AbState, t: number): AbState {
+  if (s.a === null) return { a: t, b: null }
+  if (s.b === null) return t - s.a >= 0.5 ? { a: s.a, b: t } : { a: t, b: null }  // B must come after A
+  return AB_EMPTY
+}
+export const abLoop = (s: AbState): Loop | null => (s.a !== null && s.b !== null ? { start: s.a, end: s.b } : null)

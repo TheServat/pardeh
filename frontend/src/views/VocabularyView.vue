@@ -8,6 +8,7 @@ import { useExport } from '../exports'
 import Menu from '../components/Menu.vue'
 import type { MenuItem } from '../lib/menu'
 import Flashcards from '../components/Flashcards.vue'
+import SpeakButton from '../components/SpeakButton.vue'
 import { t } from '../i18n'
 import { learningApi } from '../learningApi'
 import type { WordCard } from '../learningTypes'
@@ -55,7 +56,7 @@ const when = (w: WordCard) => (w.due_at <= Date.now() / 1000 ? t('ln_dueNow') : 
 
 <template>
   <div class="vocab">
-    <header class="row">
+    <header class="page-head">
       <h1 class="grow">{{ t('ln_vocabulary') }} <span class="muted small">{{ total }}</span></h1>
       <ProgressButton icon="download" :label="t('ln_exportAnki')" :progress="anki.progress.value" :disabled="!total" @start="anki.start" />
       <Button variant="primary" icon="play" :disabled="!due" data-testid="start-review" @click="startReview">{{ t('ln_review') }} ({{ due }})</Button>
@@ -67,8 +68,8 @@ const when = (w: WordCard) => (w.due_at <= Date.now() / 1000 ? t('ln_dueNow') : 
       <EmptyState v-else-if="!items.length" :title="q ? t('noResults') : t('ln_emptyVocab')" :hint="q ? '' : t('ln_emptyVocabHint')" />
       <ul v-else class="vocab-list">
         <li v-for="w in items" :key="w.id" data-testid="word-row">
-          <div class="vw"><strong dir="ltr">{{ w.word }}</strong><span class="meaning" dir="rtl">{{ w.meaning }}</span></div>
-          <p v-if="w.sentence" class="muted small" dir="ltr">{{ w.sentence }}</p>
+          <div class="vw"><strong dir="ltr">{{ w.word }}</strong><SpeakButton :text="w.word" /><span class="meaning" dir="rtl">{{ w.meaning }}</span></div>
+          <p v-if="w.sentence" class="muted small" dir="ltr">{{ w.sentence }} <SpeakButton :text="w.sentence" /></p>
           <p v-if="w.sentence_fa" class="muted small" dir="rtl">{{ w.sentence_fa }}</p>
           <div class="row small">
             <router-link v-if="w.video_id" :to="{ path: `/watch/${w.video_id}`, query: { t: String(Math.floor(w.at)) } }">▶ {{ w.video_title }} · {{ formatTime(w.at) }}</router-link>

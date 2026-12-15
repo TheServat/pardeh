@@ -1,0 +1,1539 @@
+openapi: 3.1.0
+info:
+  title: Oly Hub API
+  version: 1.0.0
+  summary: Community subtitles, summaries, chapters and glossaries for videos, plus private per-user sync.
+  description: |
+    JSON REST API under `/api/v1`. Errors are `application/problem+json` (RFC 9457). Lists use opaque keyset cursors
+    (`next_cursor`, pass it back as `cursor`). Read endpoints return `ETag`; send `If-None-Match` to get `304`.
+    Write endpoints that create data require an `Idempotency-Key` header (1-64 chars) so retries are safe.
+
+    Authentication: personal access tokens (`Authorization: Bearer <token>`) obtained through the device-login flow:
+    the app calls `POST /device/code`, shows `user_code`, the user approves it at `/device` on the website, and the app
+    polls `POST /device/token` until it receives the token. Passwords are never entered in an app.
+
+    Privacy rule: everything a user shares is public, except videos the user marks private. A client MUST NOT send a
+    private video to the Hub; the server refuses uploads that say `private: true`.
+  license:
+    name: All rights reserved
+    identifier: LicenseRef-AllRightsReserved
+servers:
+  - url: https://oly.ir/api/v1
+    description: Production (default base URL of the apps)
+tags:
+  - name: Identity
+  - name: Content
+  - name: Discovery
+  - name: Auth
+  - name: Playlists
+  - name: Moderation
+  - name: Sync
+  - name: Roadmaps
+  - name: Community
+    description: Curated (official) and community learning roadmaps made of YouTube lessons with Hub subtitles. Hidden or unpublished content never appears.
+  - name: Library
+    description: The user's private library of subtitle tracks for YouTube videos (owner only, never public).
+security: []
+paths:
+  /lookup:
+    post:
+      tags: [Identity]
+      operationId: lookup
+      summary: Find videos from everything the client knows about a file.
+      description: |
+        Send any of: normalised-able URLs, the OpenSubtitles-style `oshash`, an IMDb id, and a Chromaprint
+        fingerprint (raw int array from `fpcalc -raw`, first ~180 s) with the duration in seconds. Confidence is 1.0 for
+        an exact `oshash`, 0.98 for a URL, the similarity (1 - bit error rate) for a fingerprint, 0.5 for IMDb alone.
+        `shift_s` is the number of seconds to ADD to the stored subtitle cue times so they fit the client's file.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LookupRequest' }
+            example:
+              urls: ['https://youtu.be/dQw4w9WgXcQ']
+              oshash: '0123456789abcdef'
+      responses:
+        '200':
+          description: Matches, best first; empty when nothing matched.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LookupResponse' }
+              example:
+                matches:
+                  - video: { id: 12, title: 'Intro to Rust', channel: 'Rustacean', duration_s: 612, platform: 1, has_subtitle: true, has_summary: false, created_at: '2026-12-01T10:00:00+00:00' }
+                    confidence: 0.98
+                    via: url
+                    shift_s: 0
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /videos/{video}:
+    get:
+      tags: [Content]
+      operationId: getVideo
+      summary: A video with its tracks (only tracks that have a default revision).
+      parameters:
+        - { $ref: '#/components/parameters/VideoId' }
+      responses:
+        '200':
+          description: The video.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VideoWithTracks' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /videos/{video}/downloads:
+    post:
+      tags: [Content]
+      operationId: countDownload
+      summary: Count one download (a single upsert into the daily aggregate).
+      parameters:
+        - { $ref: '#/components/parameters/VideoId' }
+      responses:
+        '202': { description: Counted. }
+        '404': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /tracks/{track}:
+    get:
+      tags: [Content]
+      operationId: getTrack
+      summary: A track and its fork tree.
+      parameters:
+        - { $ref: '#/components/parameters/TrackId' }
+      responses:
+        '200':
+          description: The track with every visible revision (a tree through `parent_id`).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TrackWithRevisions' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /tracks/{track}/content:
+    get:
+      tags: [Content]
+      operationId: getContent
+      summary: The default revision (or the caller's remembered pick, or `?revision=`) as plain content.
+      description: WebVTT for subtitles, Markdown for summaries (with [mm:ss] citations), text/JSON for chapters and glossaries.
+      parameters:
+        - { $ref: '#/components/parameters/TrackId' }
+        - { name: revision, in: query, required: false, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: The content. `X-Revision-Id` names the revision served; `ETag` is its content hash.
+          headers:
+            ETag: { schema: { type: string } }
+            X-Revision-Id: { schema: { type: string } }
+          content:
+            text/vtt: { schema: { type: string } }
+            text/markdown: { schema: { type: string } }
+            text/plain: { schema: { type: string } }
+        '304': { description: Not modified. }
+        '404': { $ref: '#/components/responses/Problem' }
+  /tracks/{track}/revisions:
+    post:
+      tags: [Content]
+      operationId: createRevision
+      summary: Upload a revision of a track; with `parent_id` it is a child (a fork when the parent is someone else's).
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/TrackId' }
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RevisionInput' }
+      responses:
+        '201':
+          description: Created (or `200` when identical content already exists in the track).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RevisionCreated' }
+        '200': { description: Identical content already existed; the existing revision is returned. }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /tracks/{track}/selection:
+    put:
+      tags: [Content]
+      operationId: selectRevision
+      summary: Remember which revision of a track this user wants.
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/TrackId' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [revision_id]
+              properties: { revision_id: { type: integer, minimum: 1 } }
+      responses:
+        '200': { description: Saved. }
+        '401': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /uploads:
+    post:
+      tags: [Content]
+      operationId: upload
+      summary: Resolve or create the video from its identifiers and store a revision, in one call.
+      description: |
+        If a confirmed match exists (oshash, URL or fingerprint above the threshold) the new identifiers are linked to
+        it idempotently; otherwise a new video is created. Requests with `private: true` are refused (422).
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UploadInput' }
+            example:
+              video: { title: 'Intro to Rust', urls: ['https://youtu.be/dQw4w9WgXcQ'], duration_s: 612 }
+              kind: subtitle
+              language: fa
+              content: "WEBVTT\n\n00:00:01.000 --> 00:00:03.000\nسلام\n"
+              meta: { model: 'gemini-2.5', provider: gemini, mode: translate, cost: 0.002 }
+      responses:
+        '201':
+          description: Stored.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UploadResult' }
+        '200': { description: Identical content already existed. }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /revisions/{revision}/votes:
+    post:
+      tags: [Content]
+      operationId: vote
+      summary: Rate a revision 1-5 stars; one vote per user, calling again updates it.
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: revision, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [stars]
+              properties: { stars: { type: integer, minimum: 1, maximum: 5 } }
+      responses:
+        '200':
+          description: The updated revision.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Revision' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /latest:
+    get:
+      tags: [Discovery]
+      operationId: latest
+      summary: Latest videos that have at least one subtitle (keyset pagination).
+      parameters:
+        - { $ref: '#/components/parameters/Cursor' }
+        - { $ref: '#/components/parameters/Limit' }
+        - { name: language, in: query, schema: { type: string, maxLength: 8 } }
+      responses:
+        '200':
+          description: A page of videos.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VideoPage' }
+  /trending:
+    get:
+      tags: [Discovery]
+      operationId: trending
+      summary: Trending by votes and downloads over the last 7 days.
+      parameters:
+        - { $ref: '#/components/parameters/Cursor' }
+        - { $ref: '#/components/parameters/Limit' }
+        - { name: language, in: query, schema: { type: string, maxLength: 8 } }
+      responses:
+        '200':
+          description: A page of videos.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VideoPage' }
+  /search:
+    get:
+      tags: [Discovery]
+      operationId: search
+      summary: Full-text search over titles and the default subtitle, summary and chapter text, grouped per video.
+      description: |
+        Persian letters (ي/ك), ZWNJ, diacritics and digits are normalised in the index and in the query. Ranking is
+        relevance x (1 + log popularity) x quality (Wilson score) x recency; see docs/hub.md. Each result may carry a
+        `moment`: the best matching cue with its start time so a client can jump there.
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string, maxLength: 200 } }
+        - { $ref: '#/components/parameters/Cursor' }
+        - { $ref: '#/components/parameters/Limit' }
+        - { name: language, in: query, schema: { type: string, maxLength: 8 } }
+        - { name: platform, in: query, schema: { type: integer, minimum: 0, maximum: 5 }, description: '0 other, 1 YouTube, 2 Aparat, 3 Vimeo, 4 Dailymotion, 5 local file' }
+        - { name: min_duration, in: query, schema: { type: integer, minimum: 0 } }
+        - { name: max_duration, in: query, schema: { type: integer, minimum: 0 } }
+        - { name: has_summary, in: query, schema: { type: boolean } }
+        - { name: sort, in: query, schema: { type: string, enum: [relevance, latest, top], default: relevance } }
+      responses:
+        '200':
+          description: Results.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SearchResponse' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /search/suggest:
+    get:
+      tags: [Discovery]
+      operationId: suggest
+      summary: Autocomplete from an indexed terms table (cached, rate limited).
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string, maxLength: 60 } }
+      responses:
+        '200':
+          description: Suggestions.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [suggestions]
+                properties: { suggestions: { type: array, items: { type: string } } }
+  /leaderboard:
+    get:
+      tags: [Discovery]
+      operationId: leaderboard
+      summary: Top producers on Tehran time (day, week, Solar Hijri month, all time).
+      description: Points are defined in config/social.php and documented in docs/hub.md. Banned users and hidden content never count.
+      parameters:
+        - { name: period, in: query, schema: { type: string, enum: [day, week, month, all], default: all } }
+      responses:
+        '200':
+          description: Ranking.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [period, items]
+                properties:
+                  period: { type: string }
+                  start: { type: string, format: date }
+                  end: { type: string, format: date }
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/LeaderboardRow' }
+  /me/leaderboard:
+    get:
+      tags: [Identity]
+      operationId: myLeaderboardRank
+      summary: The caller's own rank for a period (null until they earn points).
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: period, in: query, schema: { type: string, enum: [day, week, month, all], default: all } }
+      responses:
+        '200':
+          description: Own row.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [period, me]
+                properties:
+                  period: { type: string }
+                  me:
+                    oneOf:
+                      - { $ref: '#/components/schemas/LeaderboardRow' }
+                      - { type: 'null' }
+  /users/{username}/follow:
+    post:
+      tags: [Community]
+      operationId: followUser
+      summary: Follow a member. Idempotent (following twice is the same as once).
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: username, in: path, required: true, schema: { type: string, pattern: '^[A-Za-z][A-Za-z0-9_.]{2,19}$' }, description: 'Case, dots and underscores are ignored, like the uniqueness key.' }
+      responses:
+        '200': { description: 'The state after the call.', content: { application/json: { schema: { $ref: '#/components/schemas/FollowState' } } } }
+        '403': { description: 'Yourself, or an account that may not contribute.', content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+        '404': { description: 'Unknown, banned or hidden member.', content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+    delete:
+      tags: [Community]
+      operationId: unfollowUser
+      summary: Stop following a member. Idempotent.
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: username, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: 'The state after the call.', content: { application/json: { schema: { $ref: '#/components/schemas/FollowState' } } } }
+        '404': { description: 'Unknown, banned or hidden member.', content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+  /users/{username}/followers:
+    get:
+      tags: [Community]
+      operationId: listFollowers
+      summary: Followers of a member, newest first, with cursor pagination.
+      description: Banned members and hidden profiles are left out. `is_following` is relative to the caller when a bearer token is sent, false otherwise.
+      parameters:
+        - { name: username, in: path, required: true, schema: { type: string } }
+        - { name: cursor, in: query, schema: { type: string }, description: 'The next value of the previous page; an unknown value starts at the top.' }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 30 } }
+      responses:
+        '200': { description: 'One page.', content: { application/json: { schema: { $ref: '#/components/schemas/UserPage' } } } }
+        '404': { description: 'Unknown, banned or hidden member.', content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+  /users/{username}/following:
+    get:
+      tags: [Community]
+      operationId: listFollowing
+      summary: Members this member follows, newest first, with cursor pagination.
+      parameters:
+        - { name: username, in: path, required: true, schema: { type: string } }
+        - { name: cursor, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 30 } }
+      responses:
+        '200': { description: 'One page.', content: { application/json: { schema: { $ref: '#/components/schemas/UserPage' } } } }
+        '404': { description: 'Unknown, banned or hidden member.', content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+  /me/feed:
+    get:
+      tags: [Community]
+      operationId: myFeed
+      summary: The community feed of shared subtitles and summaries.
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: tab, in: query, schema: { type: string, enum: [foryou, latest, top, following], default: foryou } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 1 } }
+      responses:
+        '200':
+          description: One page of cards. Every `author` carries `is_following`.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, has_more]
+                properties:
+                  has_more: { type: boolean }
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: integer, description: 'Revision id.' }
+                        video_id: { type: integer }
+                        title: { type: string }
+                        channel: { type: [string, 'null'] }
+                        language: { type: string }
+                        kind: { type: integer, description: '1 subtitle, 2 summary.' }
+                        author: { oneOf: [{ $ref: '#/components/schemas/UserRef' }, { type: 'null' }] }
+                        created_at: { type: string }
+                        thumb: { type: [string, 'null'] }
+                        preview: { type: array, items: { type: string } }
+                        counts: { type: object, properties: { likes: { type: integer }, saves: { type: integer }, comments: { type: integer } } }
+                        liked: { type: boolean }
+                        saved: { type: boolean }
+                        url: { type: string }
+        '422': { description: 'Unknown tab.', content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+  /playlists:
+    get:
+      tags: [Playlists]
+      operationId: listPlaylists
+      summary: Published playlists, newest first.
+      parameters:
+        - { $ref: '#/components/parameters/Cursor' }
+        - { $ref: '#/components/parameters/Limit' }
+      responses:
+        '200':
+          description: A page.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, next_cursor]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/PlaylistSummary' } }
+                  next_cursor: { type: [string, 'null'] }
+    post:
+      tags: [Playlists]
+      operationId: publishPlaylist
+      summary: Publish a playlist (ordered video references with titles).
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PlaylistInput' }
+      responses:
+        '201': { description: Published. }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /playlists/{playlist}:
+    get:
+      tags: [Playlists]
+      operationId: getPlaylist
+      summary: A playlist with its items.
+      parameters:
+        - { name: playlist, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: The playlist.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PlaylistDetail' }
+        '404': { $ref: '#/components/responses/Problem' }
+    delete:
+      tags: [Playlists]
+      operationId: deletePlaylist
+      summary: Delete your own playlist (moderators may delete any).
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: playlist, in: path, required: true, schema: { type: integer } }
+      responses:
+        '204': { description: Deleted. }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+  /playlists/{playlist}/imports:
+    post:
+      tags: [Playlists]
+      operationId: importPlaylist
+      summary: Count an import and return the items to copy.
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: playlist, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: The items. }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /webhooks/bale/{secret}:
+    post:
+      tags: [Auth]
+      operationId: baleWebhook
+      summary: Bale bot webhook (server to server, not for apps). The path secret is the credential.
+      parameters:
+        - { name: secret, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, description: A Bale Bot API update. }
+      responses:
+        '200': { description: Accepted and queued. }
+        '404': { $ref: '#/components/responses/Problem' }
+  /device/code:
+    post:
+      tags: [Auth]
+      operationId: deviceCode
+      summary: Start a device login. Show `user_code` and send the user to `verification_uri`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, platform]
+              properties:
+                name: { type: string, maxLength: 80, examples: ['Sajjad laptop'] }
+                platform: { type: string, enum: [windows, macos, linux, android, ios, web, other] }
+      responses:
+        '201':
+          description: Codes. `device_code` is secret; poll no faster than `interval` seconds.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeviceCode' }
+              example: { device_code: 'x7Qm...48chars', user_code: 'BCDF-2345', expires_in: 900, interval: 5, verification_uri: 'https://oly.ir/device' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /device/token:
+    post:
+      tags: [Auth]
+      operationId: deviceToken
+      summary: Poll for the token. Returned exactly once after the user approved the code.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [device_code]
+              properties: { device_code: { type: string, minLength: 48, maxLength: 48 } }
+      responses:
+        '200':
+          description: Approved.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [access_token, token_type, device_id]
+                properties:
+                  access_token: { type: string }
+                  token_type: { type: string, const: Bearer }
+                  device_id: { type: integer }
+        '202':
+          description: 'Still waiting for the user (error: authorization_pending).'
+        '400': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /me/username:
+    put:
+      tags: [Auth]
+      operationId: setUsername
+      summary: Choose or change the username (3 to 20 chars, Latin letters, digits, "_" and "."; unique ignoring case and lookalikes; a change is allowed once per 30 days).
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [username], properties: { username: { type: string, minLength: 3, maxLength: 20 } } }
+      responses:
+        '200': { description: The updated profile (same body as GET /me). }
+        '422': { description: 'Not available. `error` is one of username_invalid, username_reserved, username_blocked, username_taken, username_cooldown.', content: { application/problem+json: { schema: { type: object } } } }
+  /me:
+    get:
+      tags: [Auth]
+      operationId: me
+      summary: The signed-in user.
+      security: [{ bearer: [] }]
+      responses:
+        '200':
+          description: The user.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, name, username, avatar_url, role, reputation]
+                properties:
+                  id: { type: integer }
+                  name: { type: string }
+                  username: { type: [string, 'null'], description: 'Null until the person chooses one. Until then every other authenticated call answers 403 with error "username_required" and a profile_url; send PUT /me/username or open the profile page.' }
+                  avatar_url: { type: string, description: 'Public image URL (preset SVG, approved upload as WebP, or generated initials).' }
+                  email: { type: string, nullable: true, description: Null for an account that signs in with Telegram or Bale only. }
+                  role: { type: string, enum: [user, moderator, admin] }
+                  reputation: { type: integer }
+        '401': { $ref: '#/components/responses/Problem' }
+    delete:
+      tags: [Sync]
+      operationId: deleteAccount
+      summary: Delete the account and all private data.
+      description: |
+        `mode` chooses what happens to public contributions. `anonymise` keeps them without an author (playlists move to a
+        placeholder user). `delete` removes playlists and every revision nobody else built on; revisions that other
+        people forked or that carry votes from others are kept anonymised, because forks are stored as patches against them.
+        The user's own votes are always retracted.
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mode, confirm]
+              properties:
+                mode: { type: string, enum: [anonymise, delete] }
+                confirm: { type: string, const: DELETE }
+      responses:
+        '204': { description: Deleted. }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /me/devices:
+    get:
+      tags: [Auth]
+      operationId: listDevices
+      summary: Devices signed in to this account.
+      security: [{ bearer: [] }]
+      responses:
+        '200':
+          description: Devices.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [devices]
+                properties: { devices: { type: array, items: { $ref: '#/components/schemas/Device' } } }
+        '401': { $ref: '#/components/responses/Problem' }
+  /me/devices/{device}:
+    delete:
+      tags: [Auth]
+      operationId: revokeDevice
+      summary: Revoke a device's token.
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: device, in: path, required: true, schema: { type: integer } }
+      responses:
+        '204': { description: Revoked. }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /me/logout:
+    post:
+      tags: [Auth]
+      operationId: logout
+      summary: Sign this device out (revokes the token in use).
+      security: [{ bearer: [] }]
+      responses:
+        '204': { description: Signed out. }
+        '401': { $ref: '#/components/responses/Problem' }
+  /reports:
+    post:
+      tags: [Moderation]
+      operationId: report
+      summary: Report a revision, video or playlist (one report per user per target).
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                revision_id: { type: integer }
+                video_id: { type: integer }
+                playlist_id: { type: integer }
+                reason: { type: string, enum: [spam, offensive, wrong, copyright, other] }
+                note: { type: string, maxLength: 500 }
+      responses:
+        '202': { description: Accepted. }
+        '401': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /me/export:
+    get:
+      tags: [Sync]
+      operationId: exportAccount
+      summary: Download everything the Hub holds about the signed-in user as JSON.
+      security: [{ bearer: [] }]
+      responses:
+        '200':
+          description: JSON document with profile, devices, votes, playlists, revisions metadata, reports and all sync records.
+          content:
+            application/json: { schema: { type: object } }
+        '401': { $ref: '#/components/responses/Problem' }
+  /sync/push:
+    post:
+      tags: [Sync]
+      operationId: syncPush
+      summary: Push a batch of record changes (private to the user).
+      description: |
+        One transaction per call; the user's counter row is locked so concurrent pushes from several devices never lose
+        or reorder changes. Per record, last-writer-wins by Hybrid Logical Clock, ties broken by `device_id`.
+        `hlc` is `<15-digit unix ms>.<5-digit counter>` (sortable as a string); stamps more than a day in the future are
+        rejected. Collections: vocabulary, known_words, review_log (append-only events; duplicates are no-ops and deletes are
+        refused), bookmarks, notes, positions, watch_time (one record per day and device; the client sums them), playlists,
+        sync_offsets, selected_forks, glossary_edits, subscriptions, settings. Never send API keys, cookies or the LAN token:
+        such keys are rejected. The request body may be gzip-compressed (`Content-Encoding: gzip`, at most 8 MB inflated).
+        Rejections are per item (`stale`, `invalid`, `invalid_hlc`, `too_large`, `quota_exceeded`, `immutable`,
+        `unknown_collection`); the rest of the batch is accepted.
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SyncPush' }
+            example:
+              device_id: laptop-7f3a
+              changes:
+                - collection: known_words
+                  record_id: 6f1c2f5e-9d9e-5a53-8f0e-0d0a5c1b7a10
+                  hlc: '001765700000000.00000'
+                  data: { word: serendipity, lang: en, known: true }
+                - collection: positions
+                  record_id: 0b8a3a52-3d0f-5e0d-a1c9-6a1f2f5a8e11
+                  hlc: '001765700000123.00001'
+                  data: { video_ref: 'yt:dQw4w9WgXcQ', position_s: 312.4, watched: false, duration_s: 612 }
+                - collection: notes
+                  record_id: 7c1e2a3b-1111-4a5b-9c9d-0e0f1a2b3c4d
+                  hlc: '001765700000200.00000'
+                  deleted: true
+                  data: null
+      responses:
+        '200':
+          description: Accepted and rejected items, and the new cursor (the highest server_seq).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SyncPushResult' }
+              example:
+                accepted: [{ collection: known_words, record_id: 6f1c2f5e-9d9e-5a53-8f0e-0d0a5c1b7a10, server_seq: 41 }]
+                rejected: [{ collection: notes, record_id: 7c1e2a3b-1111-4a5b-9c9d-0e0f1a2b3c4d, reason: stale, detail: A newer version exists; pull to receive it. }]
+                cursor: 41
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /sync/pull:
+    get:
+      tags: [Sync]
+      operationId: syncPull
+      summary: Changes after a cursor, oldest first, tombstones included (keyset on server_seq).
+      description: |
+        Start with `since=0`. Keep the returned `cursor` and repeat while `has_more`. If `full_resync_required` is true the
+        cursor is older than the tombstone compaction point (90 days): discard the local cursor, pull from 0 and merge.
+        Responses are gzip-compressed when `Accept-Encoding: gzip` is sent.
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: since, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 500, default: 200 } }
+      responses:
+        '200':
+          description: A page of changes.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SyncPull' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /sync/status:
+    get:
+      tags: [Sync]
+      operationId: syncStatus
+      summary: Cursor, storage use and quota.
+      security: [{ bearer: [] }]
+      responses:
+        '200':
+          description: Status.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [cursor, bytes, quota_bytes, compacted_seq]
+                properties:
+                  cursor: { type: integer }
+                  bytes: { type: integer }
+                  quota_bytes: { type: integer }
+                  compacted_seq: { type: integer }
+        '401': { $ref: '#/components/responses/Problem' }
+  /me/library:
+    get:
+      tags: [Library]
+      operationId: libraryPull
+      summary: Videos of the private library changed after a cursor, oldest change first, with their track summaries.
+      description: |
+        Start with `since=0`, keep the returned `cursor`, repeat while `has_more`. Tombstones are included
+        (`deleted: true`). A track write also bumps its video, so one cursor covers videos and tracks. If
+        `full_resync_required` is true the cursor is older than the tombstone compaction point: pull again from 0.
+        Only the caller's own rows exist for the caller. Responses are gzip-compressed when `Accept-Encoding: gzip` is sent.
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: since, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 100 } }
+      responses:
+        '200':
+          description: A page of videos.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LibraryPage' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /me/library/videos/{ytId}:
+    put:
+      tags: [Library]
+      operationId: libraryPutVideo
+      summary: Write the metadata of one YouTube video (or tombstone it with its tracks).
+      description: |
+        Last writer wins by `(hlc, device_id)`; the same `(hlc, device_id)` again is a `duplicate` no-op, an older write is
+        `stale` (the response names the winner). `deleted: true` tombstones the video and every track written before that
+        stamp. Idempotent; no Idempotency-Key needed. `hlc` format and the one-day-in-the-future rule are those of sync.
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/YtId' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LibraryVideoWrite' }
+            example:
+              device_id: laptop-7f3a
+              hlc: '001765700000000.00000'
+              video: { title: 'Intro to Rust', channel: Rustacean, duration_s: 612, thumbnail_url: 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg', languages: [en, fa], active: { fa: main }, position_s: 12.5, watched: false }
+      responses:
+        '200':
+          description: Outcome.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LibraryWriteResult' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /me/library/videos/{ytId}/tracks/{lang}/{trackId}:
+    put:
+      tags: [Library]
+      operationId: libraryPutTrack
+      summary: Write (or tombstone) one subtitle track of a video.
+      description: |
+        `content` is WebVTT or SRT, validated and stored as canonical WebVTT (at most 3 MB inflated). Creates a stub video
+        row when none exists. `meta` is a small object (at most 2 KB, no secret-looking keys). A track newer than the video's
+        tombstone brings the video back; an older one is `stale`. The stored size counts against the 100 MB private-library
+        quota (422, `error: quota_exceeded`). Idempotent like the video write.
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/YtId' }
+        - { $ref: '#/components/parameters/Lang' }
+        - { $ref: '#/components/parameters/LibraryTrackId' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LibraryTrackWrite' }
+      responses:
+        '200':
+          description: Outcome.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LibraryTrackWriteResult' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+    get:
+      tags: [Library]
+      operationId: libraryGetTrack
+      summary: The track as canonical WebVTT.
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/YtId' }
+        - { $ref: '#/components/parameters/Lang' }
+        - { $ref: '#/components/parameters/LibraryTrackId' }
+      responses:
+        '200':
+          description: The subtitle. `ETag` is the content hash; `X-Hlc` and `X-Device-Id` identify the writer.
+          headers:
+            ETag: { schema: { type: string } }
+            X-Hlc: { schema: { type: string } }
+            X-Device-Id: { schema: { type: string } }
+          content:
+            text/vtt: { schema: { type: string } }
+        '304': { description: Not modified. }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /roadmaps:
+    get:
+      tags: [Roadmaps]
+      operationId: listRoadmaps
+      summary: List or search published roadmaps (Persian and English, typo tolerant, synonyms applied).
+      description: With `q` the list is ranked by relevance (full-text, trigram similarity, featured, level match, popularity, a small boost for official ones); without it, by `tab`. When fewer than 3 results match, `suggestion` ("did you mean") and `related` roadmaps are included.
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 120 } }
+        - { name: tab, in: query, schema: { type: string, enum: [popular, new, featured, all], default: popular } }
+        - { name: origin, in: query, schema: { type: string, enum: [all, official, community], default: all } }
+        - { name: level, in: query, schema: { type: string, enum: [beginner, intermediate, advanced] } }
+        - { name: category, in: query, description: Category slug; includes sub-categories., schema: { type: string } }
+        - { name: lang, in: query, schema: { type: string, enum: [fa, en], default: fa } }
+        - { $ref: '#/components/parameters/Cursor' }
+        - { $ref: '#/components/parameters/Limit' }
+      responses:
+        '200':
+          description: A page of roadmap cards.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total, next_cursor]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/RoadmapCard' } }
+                  total: { type: integer }
+                  next_cursor: { type: [string, 'null'] }
+                  suggestion: { type: [string, 'null'] }
+                  related: { type: array, items: { $ref: '#/components/schemas/RoadmapCard' } }
+  /roadmaps/suggest:
+    get:
+      tags: [Roadmaps]
+      operationId: suggestRoadmaps
+      summary: Instant suggestions for a search box (roadmaps and categories). Cached briefly and rate limited.
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string, minLength: 2, maxLength: 60 } }
+        - { name: lang, in: query, schema: { type: string, enum: [fa, en], default: fa } }
+      responses:
+        '200':
+          description: Suggestions.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  roadmaps: { type: array, items: { type: object, properties: { slug: { type: string }, title: { type: string }, origin: { type: string }, level: { type: string }, category: { type: [string, 'null'] } } } }
+                  categories: { type: array, items: { type: object, properties: { slug: { type: string }, name: { type: string }, count: { type: integer } } } }
+                  suggestion: { type: [string, 'null'] }
+  /roadmaps/categories:
+    get:
+      tags: [Roadmaps]
+      operationId: roadmapCategories
+      summary: The category tree (unlimited nesting) with roadmap counts per subtree.
+      parameters:
+        - { name: lang, in: query, schema: { type: string, enum: [fa, en], default: fa } }
+      responses:
+        '200':
+          description: The tree.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  categories: { type: array, items: { $ref: '#/components/schemas/RoadmapCategory' } }
+  /roadmaps/{slug}:
+    get:
+      tags: [Roadmaps]
+      operationId: getRoadmap
+      summary: A roadmap with sections, lessons, the chosen subtitle track/revision ids, prerequisites and similar roadmaps.
+      description: Each lesson's `subtitles.en` / `subtitles.fa` is `{track_id, revision_id}` or null. A chosen revision that moderation hid is replaced by the best visible one; fetch the text with `GET /tracks/{track_id}/content` (revision selection as documented there).
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+        - { name: lang, in: query, schema: { type: string, enum: [fa, en], default: fa } }
+      responses:
+        '200':
+          description: The roadmap.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RoadmapDetail' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /me/roadmaps/progress:
+    get:
+      tags: [Roadmaps]
+      operationId: roadmapProgress
+      summary: The caller's progress (done/total) for roadmaps, and finished step ids for one roadmap.
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: ids, in: query, description: Comma separated roadmap ids (at most 60)., schema: { type: string } }
+        - { name: roadmap, in: query, description: Also return done_step_ids for this roadmap., schema: { type: integer } }
+      responses:
+        '200':
+          description: Progress.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  progress: { type: object, additionalProperties: { type: object, properties: { done: { type: integer }, total: { type: integer } } } }
+                  done_step_ids: { type: array, items: { type: integer } }
+        '401': { $ref: '#/components/responses/Problem' }
+  /me/roadmaps/steps/{step}/progress:
+    put:
+      tags: [Roadmaps]
+      operationId: markRoadmapStep
+      summary: Mark a lesson done or not done. Idempotent; `ts` (client milliseconds) orders offline writes, so an older write never overrides a newer one.
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: step, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [done]
+              properties:
+                done: { type: boolean }
+                ts: { type: integer, minimum: 0, description: Client time in milliseconds since the epoch. }
+      responses:
+        '200':
+          description: The state after the write and the roadmap's totals.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  step_id: { type: integer }
+                  step_done: { type: boolean }
+                  done: { type: integer }
+                  total: { type: integer }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      description: Sanctum personal access token from the device-login flow.
+  parameters:
+    VideoId: { name: video, in: path, required: true, schema: { type: integer } }
+    TrackId: { name: track, in: path, required: true, schema: { type: integer } }
+    Cursor: { name: cursor, in: query, required: false, schema: { type: string, maxLength: 200 } }
+    Limit: { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+    YtId: { name: ytId, in: path, required: true, schema: { type: string, pattern: '^[A-Za-z0-9_-]{6,20}$' } }
+    Lang: { name: lang, in: path, required: true, schema: { type: string, pattern: '^[a-z]{2,3}(-[A-Za-z0-9]{1,8})?$' } }
+    LibraryTrackId: { name: trackId, in: path, required: true, schema: { type: string, pattern: '^[A-Za-z0-9._-]{1,40}$' } }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Unique per logical request (1-64 chars). A retry with the same key and body replays the first response.
+      schema: { type: string, minLength: 1, maxLength: 64 }
+  responses:
+    Problem:
+      description: Error (application/problem+json).
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    UserRef:
+      type: object
+      required: [id, username, name, avatar, is_following]
+      properties:
+        id: { type: integer }
+        username: { type: [string, 'null'] }
+        name: { type: string, description: 'The public name (the username).' }
+        avatar: { type: string, format: uri }
+        is_following: { type: boolean, description: 'Whether the caller follows this member (false when anonymous).' }
+    UserPage:
+      type: object
+      required: [items, next]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/UserRef' } }
+        next: { type: [string, 'null'], description: 'Cursor for the next page; null on the last page.' }
+    FollowState:
+      type: object
+      required: [is_following, followers]
+      properties:
+        is_following: { type: boolean }
+        followers: { type: integer, description: 'Followers of the target after the call.' }
+    LeaderboardRow:
+      type: object
+      required: [rank, user_id, name, points, breakdown]
+      properties:
+        rank: { type: integer, description: Ties share a rank. }
+        user_id: { type: integer }
+        name: { type: string, description: 'The public name, which is the username.' }
+        username: { type: [string, 'null'] }
+        avatar: { type: string, description: 'Avatar URL, relative to the Hub.' }
+        points: { type: integer }
+        breakdown:
+          type: object
+          properties: { subtitles: { type: integer }, roadmaps: { type: integer }, stars: { type: integer } }
+        trend: { type: [string, 'null'], enum: [up, down, same, new, null], description: Against the previous period; null while there is none. }
+    RoadmapCategory:
+      type: object
+      properties:
+        id: { type: integer }
+        slug: { type: string }
+        name: { type: object, properties: { fa: { type: string }, en: { type: string } } }
+        description: { type: string }
+        icon: { type: [string, 'null'] }
+        count: { type: integer }
+        children: { type: array, items: { $ref: '#/components/schemas/RoadmapCategory' } }
+    RoadmapCard:
+      type: object
+      properties:
+        id: { type: integer }
+        slug: { type: string }
+        url: { type: string, format: uri }
+        title: { type: object, properties: { fa: { type: string }, en: { type: string } } }
+        summary: { type: string }
+        level: { type: string, enum: [beginner, intermediate, advanced] }
+        hours: { type: [number, 'null'] }
+        cover: { type: [string, 'null'] }
+        tags: { type: array, items: { type: string } }
+        featured: { type: boolean }
+        origin: { type: string, enum: [official, community], description: "official = made by the Oly team (show the Oly badge); community = made by a user (show author and a Community badge)." }
+        author: { type: [object, 'null'], description: "Set for community roadmaps and for promoted ones (original author stays credited); null for plain official ones.", properties: { id: { type: integer }, name: { type: string, description: 'The username.' }, username: { type: [string, 'null'] }, avatar_url: { type: string, format: uri } } }
+        counts: { type: object, description: 'Reactions on this roadmap.', properties: { likes: { type: integer }, saves: { type: integer }, comments: { type: integer } } }
+        category: { type: [object, 'null'], properties: { id: { type: integer }, slug: { type: string }, name: { type: string } } }
+        learners: { type: integer }
+        steps_count: { type: integer }
+        duration_s: { type: integer }
+        published_at: { type: [string, 'null'] }
+    RoadmapDetail:
+      allOf:
+        - { $ref: '#/components/schemas/RoadmapCard' }
+        - type: object
+          properties:
+            description: { type: string, description: Markdown. }
+            category_trail: { type: array, items: { type: object, properties: { slug: { type: string }, name: { type: string } } } }
+            prerequisites: { type: array, items: { $ref: '#/components/schemas/RoadmapCard' } }
+            similar: { type: array, items: { $ref: '#/components/schemas/RoadmapCard' } }
+            sections:
+              type: array
+              items:
+                type: object
+                properties:
+                  id: { type: integer }
+                  title: { type: object, properties: { fa: { type: string }, en: { type: string } } }
+                  description: { type: string }
+                  lessons:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: integer }
+                        youtube_id: { type: string }
+                        title: { type: string }
+                        duration_s: { type: [integer, 'null'] }
+                        thumbnail: { type: string, format: uri }
+                        notes: { type: string, description: Markdown (rendered safely by clients; raw HTML must not be trusted). }
+                        practice: { type: string }
+                        links: { type: array, items: { type: object, properties: { label: { type: string }, url: { type: string, format: uri } } } }
+                        subtitles:
+                          type: object
+                          properties:
+                            en: { type: [object, 'null'], properties: { track_id: { type: integer }, revision_id: { type: integer } } }
+                            fa: { type: [object, 'null'], properties: { track_id: { type: integer }, revision_id: { type: integer } } }
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        errors: { type: object, additionalProperties: { type: array, items: { type: string } } }
+        error: { type: string, description: 'Machine code for device login: authorization_pending, slow_down, access_denied, expired_token.' }
+    Fingerprint:
+      type: object
+      required: [duration, hashes]
+      properties:
+        duration: { type: integer, minimum: 1, description: Seconds. }
+        hashes: { type: array, minItems: 80, items: { type: integer, minimum: 0, maximum: 4294967295 } }
+    LookupRequest:
+      type: object
+      properties:
+        urls: { type: array, maxItems: 16, items: { type: string, maxLength: 2048 } }
+        oshash: { type: string, pattern: '^[0-9a-fA-F]{16}$' }
+        imdb: { type: string, pattern: '^tt[0-9]{6,10}$' }
+        fingerprint: { $ref: '#/components/schemas/Fingerprint' }
+    Video:
+      type: object
+      required: [id, title, channel, duration_s, platform, has_subtitle, has_summary, created_at]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        channel: { type: [string, 'null'] }
+        duration_s: { type: [integer, 'null'] }
+        platform: { type: integer, description: '0 other, 1 YouTube, 2 Aparat, 3 Vimeo, 4 Dailymotion, 5 local file' }
+        has_subtitle: { type: boolean }
+        has_summary: { type: boolean }
+        created_at: { type: [string, 'null'] }
+    Track:
+      type: object
+      required: [id, video_id, kind, language, default_revision_id, revisions_count]
+      properties:
+        id: { type: integer }
+        video_id: { type: integer }
+        kind: { type: string, enum: [subtitle, summary, chapters, glossary] }
+        language: { type: string }
+        default_revision_id: { type: [integer, 'null'] }
+        revisions_count: { type: integer }
+    VideoWithTracks:
+      allOf:
+        - { $ref: '#/components/schemas/Video' }
+        - type: object
+          required: [tracks]
+          properties: { tracks: { type: array, items: { $ref: '#/components/schemas/Track' } } }
+    Revision:
+      type: object
+      required: [id, track_id, parent_id, author, stars_count, stars_average, score, size, is_default, meta, created_at]
+      properties:
+        id: { type: integer }
+        track_id: { type: integer }
+        parent_id: { type: [integer, 'null'], description: The revision this one was forked or edited from. }
+        author:
+          type: [object, 'null']
+          properties: { id: { type: integer }, name: { type: string } }
+        stars_count: { type: integer }
+        stars_average: { type: [number, 'null'] }
+        score: { type: number, description: Wilson lower bound in 0..1. }
+        size: { type: integer, description: Canonical full size in bytes. }
+        is_default: { type: boolean }
+        meta:
+          type: [object, 'null']
+          properties: { model: { type: string }, provider: { type: string }, mode: { type: string }, cost: { type: number } }
+        created_at: { type: [string, 'null'] }
+    TrackWithRevisions:
+      allOf:
+        - { $ref: '#/components/schemas/Track' }
+        - type: object
+          required: [revisions]
+          properties: { revisions: { type: array, items: { $ref: '#/components/schemas/Revision' } } }
+    RevisionInput:
+      type: object
+      required: [content]
+      properties:
+        content: { type: string, description: 'WebVTT/SRT for subtitles (parsed and validated server-side), Markdown for summaries, text or JSON otherwise.' }
+        parent_id: { type: [integer, 'null'] }
+        meta:
+          type: object
+          properties: { model: { type: string }, provider: { type: string }, mode: { type: string }, cost: { type: number } }
+    RevisionCreated:
+      allOf:
+        - { $ref: '#/components/schemas/Revision' }
+        - type: object
+          properties: { created: { type: boolean }, fork: { type: boolean } }
+    UploadInput:
+      allOf:
+        - { $ref: '#/components/schemas/RevisionInput' }
+        - type: object
+          required: [video, kind, language]
+          properties:
+            private: { type: boolean, description: 'Must be false or absent. Private videos are never sent.' }
+            kind: { type: string, enum: [subtitle, summary, chapters, glossary] }
+            language: { type: string, examples: [fa, en] }
+            video:
+              type: object
+              required: [title]
+              properties:
+                title: { type: string, maxLength: 300 }
+                channel: { type: string, maxLength: 150 }
+                duration_s: { type: integer }
+                urls: { type: array, items: { type: string } }
+                oshash: { type: string }
+                imdb: { type: string }
+                fingerprint: { $ref: '#/components/schemas/Fingerprint' }
+    UploadResult:
+      type: object
+      required: [video, track_id, revision, created]
+      properties:
+        video: { $ref: '#/components/schemas/Video' }
+        track_id: { type: integer }
+        revision: { $ref: '#/components/schemas/Revision' }
+        created: { type: boolean }
+    LookupResponse:
+      type: object
+      required: [matches]
+      properties:
+        matches:
+          type: array
+          items:
+            type: object
+            required: [video, confidence, via, shift_s]
+            properties:
+              video: { $ref: '#/components/schemas/Video' }
+              confidence: { type: number }
+              via: { type: string, enum: [oshash, url, chromaprint, imdb] }
+              shift_s: { type: number }
+    VideoPage:
+      type: object
+      required: [items, next_cursor]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Video' } }
+        next_cursor: { type: [string, 'null'] }
+    SearchResponse:
+      type: object
+      required: [results, next_cursor, did_you_mean, query]
+      properties:
+        query: { type: string, description: The normalised query. }
+        next_cursor: { type: [string, 'null'] }
+        did_you_mean: { type: [string, 'null'] }
+        results:
+          type: array
+          items:
+            type: object
+            required: [video_id, title, score, matched, moment]
+            properties:
+              video_id: { type: integer }
+              title: { type: string }
+              channel: { type: [string, 'null'] }
+              duration_s: { type: [integer, 'null'] }
+              platform: { type: integer }
+              has_summary: { type: boolean }
+              score: { type: number }
+              matched: { type: string, description: 'title, subtitle, summary, chapters or glossary' }
+              language: { type: [string, 'null'] }
+              moment:
+                type: [object, 'null']
+                properties:
+                  track_id: { type: integer }
+                  language: { type: string }
+                  start_ms: { type: integer }
+                  text: { type: string }
+                  highlight: { type: array, items: { type: array, items: { type: integer }, minItems: 2, maxItems: 2 }, description: '[offset, length] ranges in `text`' }
+    PlaylistInput:
+      type: object
+      required: [title, items]
+      properties:
+        title: { type: string, maxLength: 200 }
+        description: { type: string, maxLength: 1000 }
+        items:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items:
+            type: object
+            required: [title]
+            properties: { title: { type: string, maxLength: 300 }, url: { type: string, maxLength: 600 } }
+    PlaylistSummary:
+      type: object
+      required: [id, title, author, items, imports]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        description: { type: [string, 'null'] }
+        author: { type: string }
+        items: { type: integer }
+        imports: { type: integer }
+    PlaylistDetail:
+      type: object
+      required: [id, title, items]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        description: { type: [string, 'null'] }
+        author: { type: [string, 'null'] }
+        imports: { type: integer }
+        items:
+          type: array
+          items:
+            type: object
+            required: [position, title]
+            properties: { position: { type: integer }, title: { type: string }, url: { type: [string, 'null'] }, video_id: { type: [integer, 'null'] } }
+    DeviceCode:
+      type: object
+      required: [device_code, user_code, expires_in, interval, verification_uri]
+      properties:
+        device_code: { type: string }
+        user_code: { type: string, examples: ['BCDF-2345'] }
+        expires_in: { type: integer }
+        interval: { type: integer }
+        verification_uri: { type: string }
+    Device:
+      type: object
+      required: [id, name, platform, last_sync_at, created_at, current]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        platform: { type: string }
+        last_sync_at: { type: [string, 'null'] }
+        created_at: { type: [string, 'null'] }
+        current: { type: boolean }
+    SyncChange:
+      type: object
+      required: [collection, record_id, hlc]
+      properties:
+        collection:
+          type: string
+          enum: [vocabulary, known_words, review_log, bookmarks, notes, positions, watch_time, playlists, sync_offsets, selected_forks, glossary_edits, subscriptions, settings]
+        record_id: { type: string, format: uuid, description: 'Chosen by the client; derive it from the natural key (for example a v5 UUID of the word) so devices address one record.' }
+        hlc: { type: string, pattern: '^[0-9]{15}\.[0-9]{5}$' }
+        deleted: { type: boolean, default: false }
+        data: { type: [object, 'null'], description: 'Collection-specific object (see operation description); null for a tombstone.' }
+    SyncPush:
+      type: object
+      required: [device_id, changes]
+      properties:
+        device_id: { type: string, maxLength: 40, pattern: '^[A-Za-z0-9._-]+$' }
+        changes: { type: array, minItems: 1, maxItems: 200, items: { $ref: '#/components/schemas/SyncChange' } }
+    SyncPushResult:
+      type: object
+      required: [accepted, rejected, cursor]
+      properties:
+        accepted:
+          type: array
+          items:
+            type: object
+            required: [collection, record_id, server_seq]
+            properties: { collection: { type: string }, record_id: { type: string }, server_seq: { type: integer }, duplicate: { type: boolean } }
+        rejected:
+          type: array
+          items:
+            type: object
+            required: [reason]
+            properties:
+              collection: { type: [string, 'null'] }
+              record_id: { type: [string, 'null'] }
+              reason: { type: string, enum: [stale, invalid, invalid_hlc, too_large, quota_exceeded, immutable, unknown_collection] }
+              detail: { type: string }
+        cursor: { type: integer }
+    SyncPull:
+      type: object
+      required: [changes, cursor, has_more, full_resync_required]
+      properties:
+        changes:
+          type: array
+          items:
+            allOf:
+              - { $ref: '#/components/schemas/SyncChange' }
+              - type: object
+                required: [server_seq, device_id, deleted]
+                properties: { server_seq: { type: integer }, device_id: { type: string }, deleted: { type: boolean } }
+        cursor: { type: integer }
+        has_more: { type: boolean }
+        full_resync_required: { type: boolean }
+    LibraryVideoMeta:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string, maxLength: 300 }
+        channel: { type: [string, 'null'], maxLength: 150 }
+        duration_s: { type: [integer, 'null'] }
+        thumbnail_url: { type: [string, 'null'], maxLength: 300, description: 'https on i.ytimg.com or img.youtube.com only.' }
+        languages: { type: [array, 'null'], maxItems: 8, items: { type: string } }
+        active: { type: [object, 'null'], description: 'Language to the track id the user plays, for example {"fa":"main"}.', additionalProperties: { type: string } }
+        position_s: { type: [number, 'null'] }
+        watched: { type: [boolean, 'null'] }
+    LibraryVideoWrite:
+      type: object
+      required: [device_id, hlc]
+      properties:
+        device_id: { type: string, maxLength: 40, pattern: '^[A-Za-z0-9._-]+$' }
+        hlc: { type: string, pattern: '^[0-9]{15}\.[0-9]{5}$' }
+        deleted: { type: boolean, default: false }
+        video: { $ref: '#/components/schemas/LibraryVideoMeta' }
+    LibraryTrackWrite:
+      type: object
+      required: [device_id, hlc]
+      properties:
+        device_id: { type: string, maxLength: 40, pattern: '^[A-Za-z0-9._-]+$' }
+        hlc: { type: string, pattern: '^[0-9]{15}\.[0-9]{5}$' }
+        deleted: { type: boolean, default: false }
+        content: { type: string, description: 'WebVTT or SRT; required unless deleted.' }
+        meta: { type: object, description: 'kind, model, provider, mode, cost, source ... (at most 2 KB).' }
+    LibraryWriteResult:
+      type: object
+      required: [result, server_seq, hlc, device_id]
+      properties:
+        result: { type: string, enum: [accepted, duplicate, stale] }
+        server_seq: { type: integer }
+        hlc: { type: string, description: The stamp of the stored winner. }
+        device_id: { type: string, description: The device of the stored winner. }
+    LibraryTrackWriteResult:
+      allOf:
+        - { $ref: '#/components/schemas/LibraryWriteResult' }
+        - type: object
+          required: [size]
+          properties: { size: { type: integer, description: Stored (gzip) bytes of the track. } }
+    LibraryTrack:
+      type: object
+      required: [lang, track_id, hlc, device_id, deleted, size, meta, server_seq, updated_at]
+      properties:
+        lang: { type: string }
+        track_id: { type: string }
+        hlc: { type: string }
+        device_id: { type: string }
+        deleted: { type: boolean }
+        size: { type: integer }
+        meta: { type: [object, 'null'] }
+        server_seq: { type: integer }
+        updated_at: { type: [string, 'null'] }
+    LibraryItem:
+      type: object
+      required: [yt_id, server_seq, hlc, device_id, deleted, video, updated_at, tracks]
+      properties:
+        yt_id: { type: string }
+        server_seq: { type: integer }
+        hlc: { type: string, description: 'All zeros for a stub created by a track that arrived before the video.' }
+        device_id: { type: string }
+        deleted: { type: boolean }
+        video:
+          description: Null for a tombstone.
+          oneOf:
+            - { type: 'null' }
+            - type: object
+              properties:
+                title: { type: [string, 'null'] }
+                channel: { type: [string, 'null'] }
+                duration_s: { type: [integer, 'null'] }
+                thumbnail_url: { type: [string, 'null'] }
+                languages: { type: array, items: { type: string } }
+                active: { type: object, additionalProperties: { type: string } }
+                position_s: { type: [number, 'null'] }
+                watched: { type: [boolean, 'null'] }
+        updated_at: { type: [string, 'null'] }
+        tracks: { type: array, items: { $ref: '#/components/schemas/LibraryTrack' } }
+    LibraryPage:
+      type: object
+      required: [items, cursor, has_more, full_resync_required]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/LibraryItem' } }
+        cursor: { type: integer }
+        has_more: { type: boolean }
+        full_resync_required: { type: boolean }

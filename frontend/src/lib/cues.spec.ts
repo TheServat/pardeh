@@ -57,3 +57,15 @@ describe('formatTime', () => {
     expect(formatTime(NaN)).toBe('0:00')
   })
 })
+
+describe('cueJump', () => {
+  const cs = [{ start: 0, end: 2, text: 'a' }, { start: 3, end: 5, text: 'b' }, { start: 6, end: 8, text: 'c' }]
+  it('finds the next and previous line', async () => {
+    const { cueJump } = await import('./cues')
+    expect(cueJump(cs, 3.5, 1)).toBe(6)
+    expect(cueJump(cs, 7, 1)).toBeNull()
+    expect(cueJump(cs, 3.2, -1)).toBe(0) // still inside line b: previous goes to a
+    expect(cueJump(cs, 4.5, -1)).toBe(3)
+    expect(cueJump(cs, 0.2, -1)).toBeNull()
+  })
+})

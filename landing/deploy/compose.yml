@@ -1,5 +1,5 @@
-# Oly landing on the shared server: one small static container on Pisheyar's Docker network, no host ports.
-# Pisheyar's Caddy (ports 80/443) proxies oly.ir to it by the name `oly-web`. Installed in /opt/oly/landing.
+# Oly landing on the shared server: one small static container on the shared `edge` Docker network, no host ports.
+# The shared front Caddy (edge-caddy, ports 80/443) proxies oly.ir to it by the name `oly-web`. Installed in /opt/oly/landing.
 name: oly-landing
 services:
   web:
@@ -26,5 +26,5 @@ services:
         aliases: [oly-web]
 networks:
   default:
-    name: pisheyar_default
+    name: ${EDGE_NETWORK:-edge}
     external: true

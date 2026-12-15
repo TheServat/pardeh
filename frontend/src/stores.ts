@@ -1,5 +1,6 @@
 import { computed, reactive, ref } from 'vue'
 import { api } from './api'
+import { reportBackendFail, reportInternetFault, reportInternetOk, reportBackendOk, retryNow } from './lib/connection'
 import { aggregate, describe, latestJob, type JobKind } from './lib/progress'
 import type { Job } from './types'
 
@@ -16,6 +17,9 @@ export function onJobFinished(fn: () => void): () => void {
 }
 
 function apply(job: Job): void {
+  if (job.kind === 'hubsync') return  // the Hub sync is background work with its own status line in Settings, not a job to show
+  if (job.status === 'failed' && job.message?.includes('timeout')) reportInternetFault()  // an online-only job could not reach its service
+  else if (job.status === 'done' && (job.kind === 'download' || job.kind === 'resolve')) reportInternetOk()
   const prev = jobs.get(job.id)
   jobs.set(job.id, job)
   const was = prev?.status
@@ -26,17 +30,20 @@ export function connectJobs(): void {
   if (source) return
   const open = () => {
     source = new EventSource('/api/events')
-    source.onopen = () => { jobsConnected.value = true }
+    source.onopen = () => { jobsConnected.value = true; reportBackendOk() }
     source.onmessage = (m) => {
       const ev = JSON.parse(m.data)
       if (ev.type === 'snapshot') { jobs.clear(); (ev.jobs as Job[]).forEach(apply) }
       else if (ev.type === 'job') apply(ev.job)
       else if (ev.type === 'cleared') { for (const [id, j] of jobs) if (['done', 'failed', 'cancelled'].includes(j.status)) jobs.delete(id) }
     }
-    source.onerror = () => { jobsConnected.value = false }  // EventSource reconnects by itself; snapshot resyncs state
+    source.onerror = () => {
+      jobsConnected.value = false; reportBackendFail(); retryNow()  // EventSource reconnects by itself; the probe confirms the engine state
+      if (source?.readyState === EventSource.CLOSED) { source = null; window.setTimeout(open, 5000) }  // closed for good (proxy, restart): reopen calmly
+    }
   }
   open()
-  void api.jobs().then((l) => l.forEach((j) => { if (!jobs.has(j.id)) jobs.set(j.id, j) })).catch(() => undefined)
+  void api.jobs().then((l) => l.forEach((j) => { if (j.kind !== 'hubsync' && !jobs.has(j.id)) jobs.set(j.id, j) })).catch(() => undefined)
 }
 
 export const activeJobs = () => [...jobs.values()].filter((j) => j.status === 'queued' || j.status === 'running')

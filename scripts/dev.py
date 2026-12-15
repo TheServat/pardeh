@@ -31,8 +31,10 @@ def main() -> int:
             procs.append(subprocess.Popen([str(VENV_PY), "-m", "pardeh.main"], cwd=BACKEND))
             print("\nPardeh: http://127.0.0.1:8765")
         else:
+            # The Vite dev server is a second origin; the engine accepts it only when told so explicitly.
+            dev_env = {**os.environ, "OLY_DEV_ORIGINS": "http://127.0.0.1:5173,http://localhost:5173"}
             procs.append(subprocess.Popen([str(VENV_PY), "-m", "uvicorn", "pardeh.api.factory:app", "--reload", "--host", "127.0.0.1",
-                                           "--port", "8765"], cwd=BACKEND))
+                                           "--port", "8765"], cwd=BACKEND, env=dev_env))
             procs.append(subprocess.Popen([NPM, "run", "dev"], cwd=FRONTEND))
             print("\nPardeh dev: open http://127.0.0.1:5173  (API on :8765)")
         procs[0].wait() if prod else [p.wait() for p in procs[:1]]

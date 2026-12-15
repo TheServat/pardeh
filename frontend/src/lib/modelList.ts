@@ -22,7 +22,7 @@ export function effectiveTaskModel(s: Settings, task: TaskName): TaskModel {
 
 /** Write a task's choice into the shared settings object (keeps the legacy provider fields in sync). */
 export function setTaskModel(s: Settings, task: TaskName, value: TaskModel): void {
-  s.task_models = { ...(s.task_models ?? {}), [task]: { provider: value.provider, model: value.provider === 'google' ? '' : value.model } }
+  s.task_models = { ...(s.task_models ?? {}), [task]: { provider: value.provider, model: value.provider === 'google' || value.provider === 'builtin' ? '' : value.model } }
   if (task === 'translate') s.translation_provider = value.provider
   if (task === 'polish' && value.provider !== 'google') s.polish_provider = value.provider as LlmProvider
   if (task === 'summary' && value.provider !== 'google') s.summary_provider = value.provider as LlmProvider

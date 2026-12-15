@@ -139,7 +139,11 @@ def test_settings_secrets_masked_and_validated(env):
     assert env.put("/api/settings", json={"stt_device": "tpu"}).status_code == 422
     assert env.put("/api/settings", json={"translation_provider": "google"}).json()["settings"]["translation_provider"] == "google"
     assert env.svc.cfg.secrets_path.exists()
-    assert env.post("/api/system/update-downloader").json() == {"before": "1", "after": "2"}
+    started = env.post("/api/system/update-downloader").json()  # pip mode with the fake: runs in the background, single flight
+    assert started["mode"] == "pip" and started["job"]["state"] in ("running", "done")
+    env.svc.ytdlp.wait()
+    job = env.get("/api/system/downloader").json()["job"]
+    assert (job["state"], job["from"], job["to"]) == ("done", "1", "2")
     assert env.get("/api/system").json()["disk_free"] > 0
 
 

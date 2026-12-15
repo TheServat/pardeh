@@ -20,5 +20,5 @@ const tab = ref<'summary' | 'chapters'>('summary')
 
 <style scoped>
 .insights { grid-column: 1 / -1; }
-.tab.on { color: var(--bone); box-shadow: inset 0 -2px 0 var(--amber); border-radius: 0; }
+.tab.on { color: var(--indigo); box-shadow: inset 0 -2px 0 var(--indigo); border-radius: 0; }
 </style>

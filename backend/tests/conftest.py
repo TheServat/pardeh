@@ -21,6 +21,18 @@ def _never_real_data(monkeypatch):
     monkeypatch.delenv("OLY_DATA", raising=False)
 
 
+@pytest.fixture(autouse=True)
+def _csrf_header(monkeypatch):
+    """The web app sends X-Oly-Client on every request (the engine demands it on writes); test clients do the same.
+    A test that wants to act like a foreign page passes headers={"X-Oly-Client": ""}."""
+    orig = TestClient.__init__
+
+    def init(self, *args, headers=None, **kwargs):
+        orig(self, *args, headers={"X-Oly-Client": "test", **(headers or {})}, **kwargs)
+
+    monkeypatch.setattr(TestClient, "__init__", init)
+
+
 @pytest.fixture(scope="session")
 def sample_mp4(tmp_path_factory) -> Path:
     out = tmp_path_factory.mktemp("sample") / "sample.mp4"

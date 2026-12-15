@@ -10,3 +10,7 @@ LINKS: Final[dict[str, str]] = {
     "repo": "https://github.com/TheServat/pardeh",
     "releases": "https://github.com/TheServat/pardeh/releases",
 }
+# Where the app reaches the Oly server, in order. The first is behind Cloudflare; the fallback points straight at the
+# server (no Cloudflare), so the app keeps working if Cloudflare is blocked. The fallback serves the app's API only,
+# never the website.
+SERVERS: Final[tuple[str, ...]] = ("https://oly.ir", "https://oly.yaadestan.ir")

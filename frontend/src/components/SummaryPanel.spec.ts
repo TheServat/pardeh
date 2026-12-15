@@ -6,7 +6,7 @@ vi.mock('../api', () => ({
   ApiError: class extends Error { constructor(public status: number, m: string) { super(m) } },
   api: {
     summary: (...a: unknown[]) => summary(...a), requestSummary: (...a: unknown[]) => requestSummary(...a),
-    settings: () => settings(), saveSettings: (...a: unknown[]) => saveSettings(...a), cancelJob: vi.fn(),
+    publicSettings: () => settings(), settings: () => settings(), saveSettings: (...a: unknown[]) => saveSettings(...a), cancelJob: vi.fn(),
   },
 }))
 import { ApiError } from '../api'

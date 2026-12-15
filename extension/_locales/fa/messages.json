@@ -1,0 +1,16 @@
+{
+  "extName": { "message": "Oly cookies" },
+  "extDescription": { "message": "کوکی‌های یوتیوب شما را به برنامهٔ Oly روی همین رایانه می‌فرستد (فقط 127.0.0.1) تا دانلودها کار کنند." },
+  "title": { "message": "Oly" },
+  "paired": { "message": "به Oly وصل است." },
+  "notPaired": { "message": "هنوز وصل نیست. در Oly به تنظیمات بروید و «اتصال خودکار» را بزنید." },
+  "tokenLabel": { "message": "توکن جفت‌سازی (فقط اگر اتصال خودکار کار نکرد)" },
+  "portLabel": { "message": "درگاه Oly" },
+  "send": { "message": "ارسال کوکی‌های یوتیوب" },
+  "sent": { "message": "$COUNT$ کوکی ارسال شد.", "placeholders": { "count": { "content": "$1" } } },
+  "enterToken": { "message": "اول از داخل Oly وصل کنید، یا توکن و درگاه درست را وارد کنید." },
+  "wrongToken": { "message": "توکن درست نیست. دوباره از داخل Oly وصل کنید." },
+  "tooMany": { "message": "تلاش‌های زیاد. یک دقیقه صبر کنید." },
+  "error": { "message": "خطا $CODE$.", "placeholders": { "code": { "content": "$1" } } },
+  "notFound": { "message": "Oly پیدا نشد. اول برنامهٔ Oly را باز کنید، بعد از تنظیمات وصل کنید." }
+}

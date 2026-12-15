@@ -1,31 +1,27 @@
-<!-- Pardeh mark: a stage curtain drawn open on a play symbol, two subtitle lines (fa/en) below. Original artwork. -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="oly-title">
+  <title id="oly-title">Oly</title>
+  <!-- Oly mark: the "O" is a speech bubble (subtitles are speech) holding a play symbol. Original artwork.
+       Glyph-safe: three shapes on integer coordinates, so it reads at 16 px; the highlight only adds depth when large. -->
   <defs>
-    <radialGradient id="glow" cx="50%" cy="46%" r="52%">
-      <stop offset="0" stop-color="#3a2a1a"/><stop offset=".55" stop-color="#1a1720"/><stop offset="1" stop-color="#0b0a0f"/>
+    <radialGradient id="oly-bg" cx="38%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#2b2130"/><stop offset=".6" stop-color="#15121b"/><stop offset="1" stop-color="#0b0a0f"/>
     </radialGradient>
-    <linearGradient id="drape" x1="0" x2="1">
-      <stop offset="0" stop-color="#ef6a5b"/><stop offset=".5" stop-color="#d4473c"/><stop offset="1" stop-color="#a8322b"/>
+    <linearGradient id="oly-ring" gradientUnits="userSpaceOnUse" x1="24" y1="16" x2="76" y2="84">
+      <stop offset="0" stop-color="#ffd08a"/><stop offset=".45" stop-color="#f59a4e"/><stop offset="1" stop-color="#e0503f"/>
     </linearGradient>
-    <linearGradient id="drapeR" x1="1" x2="0">
-      <stop offset="0" stop-color="#ef6a5b"/><stop offset=".5" stop-color="#d4473c"/><stop offset="1" stop-color="#a8322b"/>
+    <linearGradient id="oly-shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="amber" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffc46e"/><stop offset="1" stop-color="#f0a24a"/>
-    </linearGradient>
+    <radialGradient id="oly-screen" cx="50%" cy="38%" r="65%">
+      <stop offset="0" stop-color="#241d29"/><stop offset="1" stop-color="#110e15"/>
+    </radialGradient>
   </defs>
-  <rect width="512" height="512" rx="116" fill="url(#glow)"/>
-  <!-- left drape, tied back -->
-  <path d="M60 78 H214 C206 170 176 262 118 330 C104 346 96 380 104 434 H60 Z" fill="url(#drape)"/>
-  <path d="M104 78 C100 190 92 300 80 434 M150 78 C142 170 128 250 106 330" stroke="#8e2a24" stroke-width="7" fill="none" stroke-linecap="round" opacity=".55"/>
-  <!-- right drape -->
-  <path d="M452 78 H298 C306 170 336 262 394 330 C408 346 416 380 408 434 H452 Z" fill="url(#drapeR)"/>
-  <path d="M408 78 C412 190 420 300 432 434 M362 78 C370 170 384 250 406 330" stroke="#8e2a24" stroke-width="7" fill="none" stroke-linecap="round" opacity=".55"/>
-  <!-- valance -->
-  <path d="M60 64 H452 V104 C420 124 388 124 356 104 C324 124 288 124 256 104 C224 124 188 124 156 104 C124 124 92 124 60 104 Z" fill="url(#amber)"/>
-  <!-- play -->
-  <path d="M228 196 L310 246 L228 296 Z" fill="#f2ede4" stroke="#f2ede4" stroke-width="14" stroke-linejoin="round"/>
-  <!-- dual subtitles -->
-  <rect x="166" y="344" width="180" height="22" rx="11" fill="url(#amber)"/>
-  <rect x="196" y="382" width="120" height="16" rx="8" fill="#f2ede4" opacity=".72"/>
+  <rect width="100" height="100" rx="23" fill="url(#oly-bg)"/>
+  <g fill="url(#oly-ring)" stroke="url(#oly-ring)" stroke-width="2" stroke-linejoin="round">
+    <circle cx="52" cy="48" r="30"/>
+    <path d="M38 75 L22 82 L26 60 Z"/>
+  </g>
+  <circle cx="52" cy="48" r="30" fill="url(#oly-shine)"/>
+  <circle cx="52" cy="48" r="20" fill="url(#oly-screen)"/>
+  <path d="M47 38 L61 47 L47 56 Z" fill="#f6efe4" stroke="#f6efe4" stroke-width="4" stroke-linejoin="round"/>
 </svg>
