@@ -1,29 +1,29 @@
-# Oly cookies extension
+# Pisheyar cookies extension
 
-Sends your YouTube cookies to the Oly app on the same computer, so downloads pass YouTube's "confirm you're not a bot"
+Sends your YouTube cookies to the Pisheyar app on the same computer, so downloads pass YouTube's "confirm you're not a bot"
 check. Use a **secondary Google account**: these cookies grant access to that account.
 
-Only `youtube.com` / `google.com` cookies are read (https), and they are sent only to `http://127.0.0.1` (the Oly app).
+Only `youtube.com` / `google.com` cookies are read (https), and they are sent only to `http://127.0.0.1` (the Pisheyar app).
 Privacy policy text: [store/privacy.md](store/privacy.md).
 
 ## For users
 
-The Oly desktop app ships this folder (`<install folder>/extension`, for example `%LOCALAPPDATA%\Oly\extension`).
-In Oly: **Settings > Browser cookies > Connect your browser**.
+The Pisheyar desktop app ships this folder (`<install folder>/extension`, for example `%LOCALAPPDATA%\Pisheyar\extension`).
+In Pisheyar: **Settings > Browser cookies > Connect your browser**.
 
 1. Pick your browser (Chrome, Edge, Brave and Firefox are detected).
 2. Chrome / Edge / Brave: press "Show the extension folder", open the extensions page ("Open Chrome" or copy the
    address), turn on Developer mode, "Load unpacked", choose that folder.
    Firefox: with a signed build the button "Add the extension to Firefox" installs it in one click; without one, use
    `about:debugging` > "Load Temporary Add-on" > `manifest.json`.
-3. Press **Connect automatically**. A page opens in your browser, the extension pairs with Oly and sends the cookies.
+3. Press **Connect automatically**. A page opens in your browser, the extension pairs with Pisheyar and sends the cookies.
    The section shows "Extension connected" and when cookies were last received.
 
 Pasting the pairing token into the extension popup still works as a fallback.
 
 ## Automatic pairing (design)
 
-* Oly creates a one-time code (128+ bits, valid 2 minutes, single use, at most 5 outstanding, only a hash kept) and opens
+* Pisheyar creates a one-time code (128+ bits, valid 2 minutes, single use, at most 5 outstanding, only a hash kept) and opens
   `http://127.0.0.1:<port>/oly-pair#<code>` in the chosen browser. The code is in the URL **fragment**: it is never sent
   to a server, so it cannot appear in any log (the engine log also redacts query strings).
 * The page script removes the code from the address bar and offers it to the extension with `window.postMessage`.
@@ -57,7 +57,7 @@ Fill the entry after publishing; no UI change is needed.
 
 * **Chrome Web Store** (https://chrome.google.com/webstore/devconsole, one-time developer fee): upload a zip of this folder
   with `manifest.json` at the root (leave out `README.md`, `store/`, `*.test.mjs`, `package.json`). Describe the single
-  purpose ("send YouTube cookies to the local Oly app") and justify the `cookies` permission and the hosts
+  purpose ("send YouTube cookies to the local Pisheyar app") and justify the `cookies` permission and the hosts
   (`youtube.com`/`google.com` cookies; `127.0.0.1` for the local app). Use the privacy text in `store/privacy.md`.
 * **Edge Add-ons** (Partner Center, https://partner.microsoft.com/dashboard/microsoftedge): same zip and texts.
 * **Firefox (AMO)**: the gecko id is `cookies@oly.ir` (permanent once signed). Self-distributed (unlisted) signing:

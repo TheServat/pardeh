@@ -203,7 +203,7 @@ def test_crash_between_local_write_and_push_loses_nothing(a, fake):
 
 def test_hub_down_keeps_the_outbox_and_recovers(a, fake):
     a.run("INSERT INTO known_words(lemma) VALUES('bird')")
-    fake.down_hosts = {"oly.ir", "oly.yaadestan.ir"}
+    fake.down_hosts = {"pisheyar.com", "pisheyar.yaadestan.ir"}
     a.sync()
     assert a.hub.status()["sync"]["error"] == "hub_unreachable" and a.hub.store.pending_count() == 1
     fake.down_hosts = set()
@@ -296,11 +296,11 @@ def test_debounce_waits_for_quiet_then_runs(a, fake):
 
 
 def test_fallback_server_is_used_when_the_first_is_blocked(a, fake):
-    fake.down_hosts = {"oly.ir"}
+    fake.down_hosts = {"pisheyar.com"}
     a.run("INSERT INTO known_words(lemma) VALUES('fb')")
     a.sync()
     hosts = [c[1] for c in fake.calls]
-    assert hosts[0] == "oly.ir" and "oly.yaadestan.ir" in hosts and fake.seq == 1
+    assert hosts[0] == "pisheyar.com" and "pisheyar.yaadestan.ir" in hosts and fake.seq == 1
 
 
 def test_token_only_goes_to_the_fixed_servers_and_redirects_are_not_followed(fake):
@@ -309,10 +309,10 @@ def test_token_only_goes_to_the_fixed_servers_and_redirects_are_not_followed(fak
     def handler(req: httpx.Request) -> httpx.Response:
         seen.append(req.url.host)
         return httpx.Response(302, headers={"location": "https://evil.example/steal"})
-    c = HubClient(lambda: ["https://oly.ir", "https://oly.yaadestan.ir"], lambda: "secret-token", transport=httpx.MockTransport(handler), sleep=NO_WAIT)
+    c = HubClient(lambda: ["https://pisheyar.com", "https://pisheyar.yaadestan.ir"], lambda: "secret-token", transport=httpx.MockTransport(handler), sleep=NO_WAIT)
     with pytest.raises(HubBadResponse):
         c.request("GET", "/api/v1/me")
-    assert seen == ["oly.ir"], "a redirect must not make the client talk to another host"
+    assert seen == ["pisheyar.com"], "a redirect must not make the client talk to another host"
 
 
 def test_401_drops_the_token_and_asks_to_sign_in_again(a, fake):
@@ -327,7 +327,7 @@ def test_401_drops_the_token_and_asks_to_sign_in_again(a, fake):
 def test_oversized_responses_are_refused(fake):
     big = httpx.MockTransport(lambda r: httpx.Response(200, content=b"x" * 5000))
     with pytest.raises(HubBadResponse):
-        HubClient(lambda: ["https://oly.ir"], lambda: "t", transport=big).request("GET", "/api/v1/me", max_bytes=1000)
+        HubClient(lambda: ["https://pisheyar.com"], lambda: "t", transport=big).request("GET", "/api/v1/me", max_bytes=1000)
 
 
 def test_different_account_starts_clean(a, fake):
@@ -447,7 +447,7 @@ def test_dev_override_only_from_environment(monkeypatch):
     assert configured_servers() == ("http://127.0.0.1:8080",)
     monkeypatch.setenv("OLY_HUB_URL", "http://evil.example")  # plain http to a non-loopback host is refused
     assert configured_servers() == brand.SERVERS
-    monkeypatch.setenv("OLY_HUB_URL", "https://user:pw@oly.ir/")
+    monkeypatch.setenv("OLY_HUB_URL", "https://user:pw@pisheyar.com/")
     assert configured_servers() == brand.SERVERS
 
 
@@ -478,7 +478,7 @@ def test_api_signin_flow_stores_the_token_privately(tmp_path, sample_mp4, fake):
         st = client.get("/api/hub/status").json()
         assert st["signed_in"] is False and st["signin"]["phase"] == "idle"
         r = client.post("/api/hub/signin")
-        assert r.status_code == 202 and r.json()["user_code"] == "BCDF-2345" and r.json()["verification_uri"].startswith("https://oly.ir/device?code=")
+        assert r.status_code == 202 and r.json()["user_code"] == "BCDF-2345" and r.json()["verification_uri"].startswith("https://pisheyar.com/device?code=")
         deadline = time.time() + 15
         while time.time() < deadline and not client.get("/api/hub/status").json()["signed_in"]:
             time.sleep(0.2)
@@ -551,7 +551,7 @@ def test_sign_in_is_refused_while_signed_in_and_pages_are_https(a):
     from pardeh.domain.errors import Conflict
     with pytest.raises(Conflict):
         a.hub.auth.start()
-    page = a.hub.auth._page("http://oly.ir/device", "ABCD-2345")
+    page = a.hub.auth._page("http://pisheyar.com/device", "ABCD-2345")
     assert page.startswith("https://")
 
 

@@ -1,4 +1,4 @@
-"""Agent-driven translation: the user's own agent translates cue batches that Oly hands out, Oly validates and stores them.
+"""Agent-driven translation: the user's own agent translates cue batches that Pisheyar hands out, Pisheyar validates and stores them.
 
 Round trip (all through tools, see capabilities/translation.py):
     translate_begin -> translate_next_batch -> (agent translates) -> translate_submit_batch -> ... -> translate_commit
@@ -7,7 +7,7 @@ A work session is identified by (video, languages, hash of the source text), so 
 edited source starts a fresh one. Accepted batches are written to disk after each submission, so a crash or a restart of the
 engine or the agent loses nothing. Submitting a batch again replaces it (last write wins), committing twice is a no-op.
 
-The "agent" provider (Settings > translation provider) reuses the same sessions: Oly's translate job waits (cancellably, with a
+The "agent" provider (Settings > translation provider) reuses the same sessions: Pisheyar's translate job waits (cancellably, with a
 timeout) until the agent commits a track for that video, and shows the agent's batch progress as the job's progress.
 """
 from __future__ import annotations
@@ -225,7 +225,7 @@ class AgentWork:
         cues = self._source_checked(w)
         lib, s = self.engine.lib, self.engine.settings.get()
         existing = lib.subtitle_info(w.video_id, w.dst)
-        replacing = overwrite or (w.video_id, w.dst) in self._waiting  # a waiting Oly job means the user asked for this translation
+        replacing = overwrite or (w.video_id, w.dst) in self._waiting  # a waiting Pisheyar job means the user asked for this translation
         if existing is not None and not replacing and existing["provider"] != self._provider(w.client or client):
             raise Conflict("track_exists: a Persian track already exists; pass overwrite=true (the user must confirm) to replace it")
         text: dict[int, str] = {i: t for b in w.batches.values() for i, t in b.items()}
@@ -260,7 +260,7 @@ class AgentWork:
         if not self.engine.mcp.enabled:
             return "mcp_disabled: turn on Agents (MCP) in Settings and connect your agent"
         if not self.clients.live(self.engine.mcp.tokens.is_valid):
-            return "agent_not_connected: no agent is connected to Oly right now"
+            return "agent_not_connected: no agent is connected to Pisheyar right now"
         return None
 
     def waiting(self) -> list[dict[str, Any]]:
@@ -295,7 +295,7 @@ class AgentWork:
                 if time.monotonic() > deadline:
                     raise Invalid("agent_timeout: the agent did not finish the translation in 30 minutes")
                 if time.monotonic() > grace and not cur and not self.clients.live(self.engine.mcp.tokens.is_valid):
-                    raise Invalid("agent_not_connected: no agent is connected to Oly")
+                    raise Invalid("agent_not_connected: no agent is connected to Pisheyar")
         finally:
             with self._lock:
                 self._waiting.pop(key, None)
@@ -313,7 +313,7 @@ class AgentWork:
             try:
                 import asyncio
                 asyncio.run_coroutine_threadsafe(st.session.send_log_message(
-                    level="info", data=f"Oly is waiting for your agent to translate video {video_id} ({title[:60]}). See the agent_requests tool.",
+                    level="info", data=f"Pisheyar is waiting for your agent to translate video {video_id} ({title[:60]}). See the agent_requests tool.",
                     logger="oly"), st.loop)
             except Exception:  # noqa: BLE001
                 pass

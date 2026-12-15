@@ -57,7 +57,7 @@ class AuthGate extends ConsumerWidget {
     return switch (auth.phase) {
       AuthPhase.restoring => Scaffold(
         body: BrandBackground(
-          child: Center(child: ClipRRect(borderRadius: BorderRadius.circular(24), child: Image.asset('assets/brand/icon.webp', width: 96, height: 96, semanticLabel: 'Oly'))),
+          child: Center(child: ClipRRect(borderRadius: BorderRadius.circular(24), child: Image.asset('assets/brand/icon.webp', width: 96, height: 96, semanticLabel: 'Pisheyar'))),
         ),
       ),
       AuthPhase.signedIn => const HomeShell(),

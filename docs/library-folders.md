@@ -3,13 +3,13 @@
 Settings > Library shows a list of folders. Exactly one is the **download folder**; the others are **scan folders**.
 
 * **Download folder** (`storage_root` in `settings.json`, empty = `<data>/media`): new downloads, uploads, thumbnails, subtitles,
-  sprites and exports are written here. It is the only folder Oly writes to or deletes from (deleting a video). Only files Oly
+  sprites and exports are written here. It is the only folder Pisheyar writes to or deletes from (deleting a video). Only files Pisheyar
   created (`videos.owned = 1`: downloads and upload copies) are deleted with their video; a file imported in place is never
   deleted, even when it lies inside the download folder. Existing rows became owned in migration 9 when their file sits in
   `videos/<id>/` or `uploads/`.
 * **Scan folders** (`library_folders`): read only. "Rescan folders" indexes the video files found in them in place (absolute
   paths, depth 6, at most 5000 directories per folder, hidden and system folders skipped). Files already in the library are skipped,
-  so a rescan is idempotent. Every folder is also searched for Oly's own layout (`videos/<id>/`, `uploads/`), which is how a
+  so a rescan is idempotent. Every folder is also searched for Pisheyar's own layout (`videos/<id>/`, `uploads/`), which is how a
   library is recovered after losing the database. Subtitle folders `subs/<n>` are named after database ids, so they are
   recovered **only from the download folder**: a `subs/<n>` found in a scan folder belongs to another install and is ignored.
 * **Subtitles**: a track is always written to `<download folder>/subs/<video id>/<lang>.vtt` (unique temp name, atomic replace,

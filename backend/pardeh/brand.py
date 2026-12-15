@@ -3,14 +3,14 @@ from __future__ import annotations
 
 from typing import Final
 
-NAME: Final = "Oly"
+NAME: Final = "Pisheyar"
 # Fixed set: the open-link endpoint only accepts these keys, never a URL from the client.
 LINKS: Final[dict[str, str]] = {
-    "site": "https://oly.ir",
+    "site": "https://pisheyar.com",
     "repo": "https://github.com/TheServat/pardeh",
     "releases": "https://github.com/TheServat/pardeh/releases",
 }
-# Where the app reaches the Oly server, in order. The first is behind Cloudflare; the fallback points straight at the
+# Where the app reaches the Pisheyar server, in order. The first is behind Cloudflare; the fallback points straight at the
 # server (no Cloudflare), so the app keeps working if Cloudflare is blocked. The fallback serves the app's API only,
 # never the website.
-SERVERS: Final[tuple[str, ...]] = ("https://oly.ir", "https://oly.yaadestan.ir")
+SERVERS: Final[tuple[str, ...]] = ("https://pisheyar.com", "https://pisheyar.yaadestan.ir")

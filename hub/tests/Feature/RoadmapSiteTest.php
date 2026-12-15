@@ -31,7 +31,7 @@ class RoadmapSiteTest extends TestCase
         $this->get('/en/learn?origin=official')->assertOk()->assertDontSee('Alice guitar');
         $this->get('/en/learn?origin=community')->assertOk()->assertSee('Alice guitar')->assertDontSee('Python course');
         $this->get('/en/learn/c/'.DB::table('roadmap_categories')->value('slug'))->assertOk()->assertSee('Python course')->assertSee('BreadcrumbList', false);
-        $page = $this->get('/en/learn/'.$this->slug($official))->assertOk()->assertSee('Oly team')->assertSee('"@type":"Course"', false)->assertSee('<strong>bold</strong>', false)->assertSee('data-social', false)->assertSee('id="comments"', false);
+        $page = $this->get('/en/learn/'.$this->slug($official))->assertOk()->assertSee('Pisheyar team')->assertSee('"@type":"Course"', false)->assertSee('<strong>bold</strong>', false)->assertSee('data-social', false)->assertSee('id="comments"', false);
         $this->assertStringContainsString('rel="canonical" href="http://localhost/en/learn/'.$this->slug($official).'"', $page->getContent());
         $this->get('/en/learn/'.$this->slug($mine))->assertOk()->assertSee('alice_wonder');
         $this->get('/learn/does-not-exist')->assertNotFound();

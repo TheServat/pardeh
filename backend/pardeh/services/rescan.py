@@ -1,8 +1,8 @@
 """Rebuild or extend the library database from the files in the library folders (disaster recovery and "add a folder").
 
-* Every folder is scanned for Oly's own layout (`videos/<id>/`, `uploads/`, `subs/<id>/`).
+* Every folder is scanned for Pisheyar's own layout (`videos/<id>/`, `uploads/`, `subs/<id>/`).
 * Scan folders (not the download folder) are also searched recursively for video files, which are indexed in place
-  (absolute path, never moved or deleted by Oly). Nested folders cannot be configured (services/folders.py), so no file is
+  (absolute path, never moved or deleted by Pisheyar). Nested folders cannot be configured (services/folders.py), so no file is
   visited twice, and files already in the database are skipped, so a rescan is idempotent.
 * A folder that is not available (unplugged drive) is skipped and reported; a scan only ever adds rows, so a missing
   folder can never remove library entries.
@@ -86,7 +86,7 @@ def _walk_loose(root: Path, stats: dict[str, Any]):
 
 def _scan_root(lib: Library, root: Path, download: Path | None, stats: dict[str, int]) -> None:
     new_ids: list[int] = []
-    own_layout = download is None or root == download  # Oly's own folders (videos/, uploads/) are owned only in the download folder
+    own_layout = download is None or root == download  # Pisheyar's own folders (videos/, uploads/) are owned only in the download folder
 
     def known(rel: str) -> bool:
         with lib.db.connect() as c:

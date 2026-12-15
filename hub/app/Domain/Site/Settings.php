@@ -16,11 +16,12 @@ final class Settings
     public static function defaults(): array
     {
         return [
-            'site.name' => 'Oly',
+            'site.name' => 'Pisheyar',
+            'site.name_fa' => "پیشه\u{200C}یار",          // brand in Persian page titles
             'site.repo_url' => config('hub.repo_url'),
             'site.contact_email' => config('hub.contact_email'),
             'site.social' => [],                       // list of {label, url}
-            'site.org_name' => 'Oly',
+            'site.org_name' => 'Pisheyar',
             'site.play_url' => '',                     // Google Play listing, shown next to the APK button once set (https://play.google.com/…)
             'signup.enabled' => true,
             'google.enabled' => true,

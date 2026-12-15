@@ -51,26 +51,26 @@ def test_version_and_data_dir():
 
 
 def test_legacy_data_is_copied_once_and_never_deleted(tmp_path):
-    old, new = tmp_path / "Pardeh", tmp_path / "Oly"
+    old, new = tmp_path / "Pardeh", tmp_path / "Pisheyar"
     (old / "media").mkdir(parents=True)
     (old / "pardeh.db").write_text("library")
     (old / "media" / "a.txt").write_text("video")
     assert runtime.migrate_legacy_data(new, old) is True
     assert (new / "pardeh.db").read_text() == "library" and (new / "media" / "a.txt").exists()
     assert (old / "pardeh.db").exists()  # the old folder stays
-    (new / "pardeh.db").write_text("changed in Oly")
+    (new / "pardeh.db").write_text("changed in Pisheyar")
     assert runtime.migrate_legacy_data(new, old) is False  # second start: nothing is overwritten
-    assert (new / "pardeh.db").read_text() == "changed in Oly"
-    assert not (tmp_path / "Oly.migrating").exists()
+    assert (new / "pardeh.db").read_text() == "changed in Pisheyar"
+    assert not (tmp_path / "Pisheyar.migrating").exists()
 
 
 def test_migration_recovers_from_an_interrupted_copy_and_ignores_missing_legacy(tmp_path):
-    old, new = tmp_path / "Pardeh", tmp_path / "Oly"
+    old, new = tmp_path / "Pardeh", tmp_path / "Pisheyar"
     assert runtime.migrate_legacy_data(new, old) is False  # nothing to migrate
     old.mkdir()
     (old / "f").write_text("x")
-    (tmp_path / "Oly.migrating").mkdir()  # leftover of a crash: not a valid target
-    (tmp_path / "Oly.migrating" / "partial").write_text("p")
+    (tmp_path / "Pisheyar.migrating").mkdir()  # leftover of a crash: not a valid target
+    (tmp_path / "Pisheyar.migrating" / "partial").write_text("p")
     assert runtime.migrate_legacy_data(new, old) is True
     assert (new / "f").exists() and not (new / "partial").exists()
 

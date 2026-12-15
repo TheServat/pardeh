@@ -137,7 +137,7 @@ final class IdentityResolver
             return ['error' => 'signup_closed'];
         }
         $user = new User;
-        $user->forceFill(['name' => mb_substr(trim($name) !== '' ? trim($name) : 'Oly user', 0, 80), 'email' => null, 'password' => null, 'phone' => $phone, 'phone_verified_at' => now(), 'locale' => $locale === 'en' ? 'en' : 'fa'])->save();
+        $user->forceFill(['name' => mb_substr(trim($name) !== '' ? trim($name) : 'Pisheyar user', 0, 80), 'email' => null, 'password' => null, 'phone' => $phone, 'phone_verified_at' => now(), 'locale' => $locale === 'en' ? 'en' : 'fa'])->save();
         $this->insertIdentity($user, $provider, $pid);
         Audit::log($user, 'user.created_via_messenger', 'user', $user->id, null, ['provider' => $provider, 'phone' => Phone::mask($phone)]);
 

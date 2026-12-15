@@ -28,7 +28,7 @@ def main() -> None:
     try:
         instance.acquire(cfg.data_dir, cfg.port)  # one engine per data folder (see instance.py)
     except instance.AlreadyRunning as e:
-        logging.getLogger("pardeh").error("Another Oly engine already uses this data folder (%s). Close it first.", e.owner)
+        logging.getLogger("pardeh").error("Another Pisheyar engine already uses this data folder (%s). Close it first.", e.owner)
         raise SystemExit(instance.EXIT_ALREADY_RUNNING) from None
     log = logging.getLogger("pardeh")
     try:
@@ -45,7 +45,7 @@ def main() -> None:
         try:
             lan_bound = netbind.bind_tcp("0.0.0.0", settings.lan_port, fallback=True)
             sockets.append(lan_bound.sock)
-        except OSError as e:  # never fatal: Oly keeps working on this PC, the UI explains why the phone cannot connect
+        except OSError as e:  # never fatal: Pisheyar keeps working on this PC, the UI explains why the phone cannot connect
             lan_error = "port_unavailable" if isinstance(e, netbind.PortUnavailable) else "bind_failed"
             log.error("Local network access is unavailable: %s", e)
     app = create_app(cfg)

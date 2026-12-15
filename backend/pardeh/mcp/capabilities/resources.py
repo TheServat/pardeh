@@ -61,7 +61,7 @@ def r_summary(ctx, id: str, lang: str) -> Any:
 
 @resource("oly://video/{id}/glossary", name="Translation glossary", third_party=True)
 def r_glossary(ctx, id: str) -> Any:
-    """The terms Oly keeps consistent when translating this video."""
+    """The terms Pisheyar keeps consistent when translating this video."""
     return ctx.svc.pipes.glossaries.get(_id(id)) or {"terms": [], "edited": False}
 
 

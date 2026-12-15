@@ -1,10 +1,10 @@
 # Agents (MCP)
 
-Oly can be used by AI assistants (Claude Desktop, Claude Code, Cursor, any MCP client) through the
+Pisheyar can be used by AI assistants (Claude Desktop, Claude Code, Cursor, any MCP client) through the
 [Model Context Protocol](https://modelcontextprotocol.io). An agent can search your subtitles, start and follow jobs,
 translate a video with **its own model** instead of a built-in one, write summaries, and help you learn words.
 
-It is **off by default**. Everything runs on your computer; nothing is sent anywhere by Oly itself.
+It is **off by default**. Everything runs on your computer; nothing is sent anywhere by Pisheyar itself.
 
 ## Quick start
 
@@ -32,7 +32,7 @@ sentence to stderr and exits (an engine started by the launcher is headless and 
 `<data>/mcp/launch.token` with mode 0600, so the rest of the local API is closed to other programs; only `/mcp` with a client
 token and `/api/health` are open. Only one engine runs per data folder: a second one exits with code 73 and the launcher or
 the desktop app waits for / reports the first): `2` usage, `3` engine not running/startable, `4` token or MCP refused (for example "Agents
-(MCP) is turned off in Oly Settings"). The default data folder is assumed unless `OLY_DATA` is set in the client config.
+(MCP) is turned off in Pisheyar Settings"). The default data folder is assumed unless `OLY_DATA` is set in the client config.
 
 ## Architecture
 
@@ -91,7 +91,7 @@ MCP client ----------- Streamable HTTP ----------+--> /mcp (loopback, bearer tok
   and marked as untrusted text.
 * **Rate limits** per client: 120 calls/min, 12/min for costly and network tools.
 * **Audit log** (`<data>/mcp/audit.jsonl`, 512 KB rotation, arguments summarised, never secrets) is shown in the card.
-* **Not a sandbox.** MCP tokens control what an agent may do *through Oly*; they do not stop a program that runs as you from
+* **Not a sandbox.** MCP tokens control what an agent may do *through Pisheyar*; they do not stop a program that runs as you from
   reading your files. Give a token only to software you trust with that access.
 * Management endpoints (`/api/mcp/*`: enable, create client, revoke, audit) are loopback only and are **not** MCP tools: an
   agent cannot create tokens or widen its own scopes.
@@ -106,12 +106,12 @@ Two ways, both selectable in **Settings > model per task** (provider "agent" or 
    missing/duplicate/unknown cue, lengths, no control or bidi characters, no `-->`, at most 3 lines, text really Persian);
    nothing is saved until everything is valid, and the answer lists what to fix. Sessions are stored on disk, so an
    interrupted run resumes (`translate_begin` returns the same session). `translate_commit` keeps the source timing,
-   applies Oly's Persian typography and saves the track with provider `agent:<client name>`; a track made by someone
-   else is replaced only with `overwrite=true` and the user's confirmation. When the user starts a translation in Oly
+   applies Pisheyar's Persian typography and saves the track with provider `agent:<client name>`; a track made by someone
+   else is replaced only with `overwrite=true` and the user's confirmation. When the user starts a translation in Pisheyar
    with provider `agent`, the job waits and `agent_requests` tells the agent what is waiting.
    The same pattern exists for summaries (`summary_context` then `summary_save`), chapters, the glossary and word
    explanations (`word_context` then `vocabulary_add`).
-2. **Sampling (provider `mcp-sampling`).** Oly's own jobs (translate, glossary, summary, chapters, meanings) ask the connected
+2. **Sampling (provider `mcp-sampling`).** Pisheyar's own jobs (translate, glossary, summary, chapters, meanings) ask the connected
    client's model through `sampling/createMessage`, with batching, per-request timeout, 3 attempts with jitter, one request
    at a time per client, prompt and call budgets, and cancellation with the job. With no sampling-capable client the job is
    refused at submit time with `mcp_sampling_unavailable`; a failure mid-way falls back to Google for the failing sentences,
@@ -144,8 +144,8 @@ Two ways, both selectable in **Settings > model per task** (provider "agent" or 
 | `bookmark_list` | read | read |  | Bookmarks (moment + note) of a video. |
 | `bookmark_add` | library-write | write |  | Bookmark a moment (one bookmark per 0.1 s slot; adding again updates the note). |
 | `bookmark_delete` | library-write | write |  | Delete one bookmark (repeating it changes nothing). |
-| `subscription_list` | read | read |  | Channels and playlists Oly follows, with their state and last check. |
-| `subscription_add` | jobs | network |  | Follow a YouTube channel or playlist: Oly checks it regularly and downloads new videos. |
+| `subscription_list` | read | read |  | Channels and playlists Pisheyar follows, with their state and last check. |
+| `subscription_add` | jobs | network |  | Follow a YouTube channel or playlist: Pisheyar checks it regularly and downloads new videos. |
 | `subscription_update` | jobs | write |  | Change a subscription: quality, subtitles, translate, or pause/resume. Only the fields you pass change. |
 | `subscription_check` | jobs | network |  | Check a subscription for new videos now (queued as a job). |
 | `subscription_delete` | jobs | destructive | yes | Stop following a channel or playlist (downloaded videos stay). Needs the user's confirmation. |
@@ -161,9 +161,9 @@ Two ways, both selectable in **Settings > model per task** (provider "agent" or 
 | `job_retry` | jobs | write |  | Queue a failed or cancelled job again (the same job is returned if it is already active). |
 | `transcribe_start` | jobs | costly | yes | Start speech-to-text for a video that has no subtitles (local model). Returns the job; follow it with job_wait. |
 | `subtitles_refetch_start` | jobs | network |  | Fetch YouTube subtitles again for an already downloaded video (no media download). |
-| `translate_start` | jobs | costly | yes | Run Oly's own translation job (en to fa) with the chosen provider (default: the saved setting). Generates English |
-| `summary_start` | jobs | costly | yes | Make a timestamped Markdown summary with Oly's summary provider. cached=true means a current one already exists. |
-| `chapters_start` | jobs | costly | yes | Generate chapters with Oly's summary provider (a job). To write chapters yourself use chapters_save. |
+| `translate_start` | jobs | costly | yes | Run Pisheyar's own translation job (en to fa) with the chosen provider (default: the saved setting). Generates English |
+| `summary_start` | jobs | costly | yes | Make a timestamped Markdown summary with Pisheyar's summary provider. cached=true means a current one already exists. |
+| `chapters_start` | jobs | costly | yes | Generate chapters with Pisheyar's summary provider (a job). To write chapters yourself use chapters_save. |
 
 ### Subtitles
 
@@ -190,9 +190,9 @@ Two ways, both selectable in **Settings > model per task** (provider "agent" or 
 | `translate_begin` | read | read |  | Start (or resume) an agent translation of a video's English subtitles into Persian. Returns the session, the glossary and the rules. |
 | `translate_next_batch` | read | read |  | The next batch: cues with ids and a per-cue max_chars, the three lines before and after for context, the glossary and the last two |
 | `translate_submit_batch` | library-write | write |  | Submit the translations of one batch: exactly the ids you were given. If anything is wrong nothing is saved and you get a list of |
-| `translate_commit` | library-write | write | yes | Assemble all submitted batches into the Persian track (source timing, Oly's Persian typography) and save it with provider |
+| `translate_commit` | library-write | write | yes | Assemble all submitted batches into the Persian track (source timing, Pisheyar's Persian typography) and save it with provider |
 | `translate_status` | read | read |  | Which batches of an agent translation session are submitted and whether it was committed. |
-| `agent_requests` | read | read |  | Translation jobs started in Oly with provider 'agent' that wait for you. Start each with translate_begin. |
+| `agent_requests` | read | read |  | Translation jobs started in Pisheyar with provider 'agent' that wait for you. Start each with translate_begin. |
 
 ### Learning
 
@@ -208,7 +208,7 @@ Two ways, both selectable in **Settings > model per task** (provider "agent" or 
 | `known_word_unmark` | learning | write |  | Mark a word as not known any more. |
 | `learning_stats` | read | read |  | Watch time per day (30 days), words saved and known, reviews, streak and top sources. |
 | `video_comprehension` | read | read |  | Share of the English words of a video that are on the user's known list (null when the video has no English track). |
-| `word_lookup` | read | network |  | The Persian meaning of one English word from Oly's translation provider (cached, with a timeout). To give the meaning yourself, |
+| `word_lookup` | read | network |  | The Persian meaning of one English word from Pisheyar's translation provider (cached, with a timeout). To give the meaning yourself, |
 | `word_context` | read | read |  | Example sentences from the user's own subtitles that contain the word, with video id and time, plus the word's known/saved status. |
 
 ### Summaries and chapters
@@ -217,7 +217,7 @@ Two ways, both selectable in **Settings > model per task** (provider "agent" or 
 |---|---|---|---|---|
 | `summary_get` | read | read |  | The stored Markdown summary (with [mm:ss] markers) and who made it; stale=true means the transcript changed since. |
 | `summary_delete` | library-write | destructive | yes | Delete one stored summary. Needs the user's confirmation. |
-| `summary_context` | read | read |  | The timestamped transcript ([mm:ss] per line, up to 60,000 characters) and the format Oly expects. Write the Markdown yourself, then |
+| `summary_context` | read | read |  | The timestamped transcript ([mm:ss] per line, up to 60,000 characters) and the format Pisheyar expects. Write the Markdown yourself, then |
 | `summary_save` | library-write | write |  | Store your Markdown summary for a video (replacing an existing one for the same language and length). It is marked as written by your |
 | `chapters_get` | read | read |  | YouTube's chapters or generated ones: start (seconds) and title. |
 | `chapters_save` | library-write | write | yes | Store chapters you made (replaces generated ones; YouTube's own chapters are never overwritten). |
@@ -227,7 +227,7 @@ Two ways, both selectable in **Settings > model per task** (provider "agent" or 
 
 | Tool | Scope | Effect | Confirm | What it does |
 |---|---|---|---|---|
-| `local_models_list` | read | read |  | Speech-to-text and translation models Oly can install on this computer: size, licence, whether it fits this hardware, install state. |
+| `local_models_list` | read | read |  | Speech-to-text and translation models Pisheyar can install on this computer: size, licence, whether it fits this hardware, install state. |
 | `local_model_get` | read | read |  | Install state and download progress of one local model. |
 | `local_model_install` | models | costly | yes | Start downloading a model (large; needs the user's confirmation). Repeating the call joins the running download. |
 | `local_model_cancel` | models | write |  | Stop a running model download (partial data is kept for the next try). |
@@ -270,7 +270,7 @@ Tool failures are MCP results with `isError: true` and a structured body `{code,
 
 ## Examples
 
-Translate a video with Claude Code: "Translate video 12 into colloquial Persian with the Oly tools" (the prompt
+Translate a video with Claude Code: "Translate video 12 into colloquial Persian with the Pisheyar tools" (the prompt
 `translate_colloquial_persian` does this). Read it back with `subtitle_get_cues` (`lang: fa`).
 
 Delete with confirmation (client without elicitation):

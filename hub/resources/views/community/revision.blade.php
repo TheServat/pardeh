@@ -11,7 +11,7 @@
     <aside class="panel">
       <h2>{{ __('community.use_title') }}</h2>
       @if ($c['kind'] === 1)<p class="row"><a class="btn small" href="{{ url('/community/revision/'.$c['id'].'/download.vtt') }}">{{ __('community.download_vtt') }}</a><a class="btn ghost small" href="{{ url('/community/revision/'.$c['id'].'/download.srt') }}">{{ __('community.download_srt') }}</a></p>@endif
-      <details open><summary><b>{{ __('community.open_in_oly') }}</b></summary><p class="muted">{{ __('community.oly_steps', ['author' => $c['author']['name'] ?? 'Oly', 'lang' => $c['language']]) }}</p>@if ($youtube)<p><a class="btn ghost small" href="{{ $youtube }}" rel="noopener nofollow" target="_blank">{{ __('community.open_youtube') }}</a></p>@endif</details>
+      <details open><summary><b>{{ __('community.open_in_oly') }}</b></summary><p class="muted">{{ __('community.oly_steps', ['author' => $c['author']['name'] ?? 'Pisheyar', 'lang' => $c['language']]) }}</p>@if ($youtube)<p><a class="btn ghost small" href="{{ $youtube }}" rel="noopener nofollow" target="_blank">{{ __('community.open_youtube') }}</a></p>@endif</details>
       @if ($viewer && $c['kind'] === 1)<p><a class="btn ghost small" href="{{ $p }}/community/revision/{{ $c['id'] }}/fork">{{ __('community.fork') }}</a></p>@endif
       @if ($viewer && ($c['author']['id'] ?? 0) !== $viewer->id)
         <form method="post" action="{{ url('/community/vote') }}" class="stack">@csrf<input type="hidden" name="revision" value="{{ $c['id'] }}">

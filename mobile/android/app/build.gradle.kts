@@ -53,7 +53,7 @@ android {
             signingConfig = if (hasReleaseKey) {
                 signingConfigs.getByName("release")
             } else {
-                logger.warn("Oly: no release key (android/key.properties); signing the release build with the debug key")
+                logger.warn("Pisheyar: no release key (android/key.properties); signing the release build with the debug key")
                 signingConfigs.getByName("debug")
             }
             // Smaller release: R8 shrinks and obfuscates Java/Kotlin code, and unused resources are dropped.

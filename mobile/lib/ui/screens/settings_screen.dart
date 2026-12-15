@@ -77,7 +77,7 @@ class SettingsScreen extends ConsumerWidget {
                   title: l.account,
                   children: [_Tile(icon: Icons.logout_rounded, title: l.signOut, danger: true, onTap: () => _confirmSignOut(context, ref))],
                 ),
-                Padding(padding: const EdgeInsets.only(top: 8), child: Center(child: Text('Oly · ${l.versionLabel(AppConfig.appVersion)}', style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)))),
+                Padding(padding: const EdgeInsets.only(top: 8), child: Center(child: Text('Pisheyar · ${l.versionLabel(AppConfig.appVersion)}', style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)))),
               ],
             ),
           ),

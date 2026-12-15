@@ -53,7 +53,7 @@ app). The stable port keeps the phone's address and the QR code the same between
 by Windows (Hyper-V/WSL excluded ranges, WinError 10013), `netbind.py` tries the next four ports and then OS-chosen ones
 (bounded); the socket is bound and held by the engine, so nobody can take it afterwards. `GET /api/lan` reports the actual
 `port`, the `preferred_port`, `port_changed`, `bind_error` (`port_unavailable`/`bind_failed` when no port could be opened;
-Oly keeps working on this PC) and the QR link always uses the actual port. A change needs a restart, and turning
+Pisheyar keeps working on this PC) and the QR link always uses the actual port. A change needs a restart, and turning
 `lan_access` off blocks remote clients immediately. The loopback listener never changes: it binds exactly the port it was
 given (`OLY_PORT`) and exits with code 74 when it cannot, so the desktop shell picks another port. `PARDEH_HOST` set to a
 non-loopback address keeps the old single-listener behaviour. Requests from loopback are always allowed; any other
@@ -77,8 +77,8 @@ dismissible banner:
 * **Windows.** Reads `INetFwPolicy2` through COM (no PowerShell): is the firewall on for an active profile, is the active
   network Public, is there an enabled inbound allow rule covering `pardeh-backend.exe` or the port on an active profile, and
   does a block rule for the program exist (what Cancel on the Windows prompt creates; block rules win over allow rules).
-  The button *Allow Oly on my network* starts an elevated copy of the app (`--firewall-fix`, one UAC prompt, no shell
-  quoting) that removes Oly's own block rules and (re)creates a single rule *Oly (local network)*: program = the engine, TCP,
+  The button *Allow Pisheyar on my network* starts an elevated copy of the app (`--firewall-fix`, one UAC prompt, no shell
+  quoting) that removes Pisheyar's own block rules and (re)creates a single rule *Pisheyar (local network)*: program = the engine, TCP,
   the LAN port, remote addresses `LocalSubnet`, profiles Private and Domain. It is idempotent (the rule is replaced, never
   duplicated), refuses any program other than `pardeh-backend.exe` and ports below 1024, and only one fix runs at a time;
   a check answer that was overtaken by a newer check or a fix is dropped. Public networks are never allowed silently: the UI

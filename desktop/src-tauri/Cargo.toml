@@ -1,7 +1,7 @@
 [package]
 name = "oly-desktop"
 version = "0.1.0"
-description = "Desktop shell for Oly: starts the local engine and shows it in a native window"
+description = "Desktop shell for Pisheyar: starts the local engine and shows it in a native window"
 edition = "2021"
 rust-version = "1.80"
 publish = false
@@ -29,7 +29,7 @@ ureq = "2"
 win32job = "2"
 # WebView2 ProcessFailed handler (webview_guard.rs); same version as the one Tauri uses.
 webview2-com = "0.39"
-# Windows Firewall policy (COM) and the elevated "allow Oly on my network" step; see src/firewall/windows.rs.
+# Windows Firewall policy (COM) and the elevated "allow Pisheyar on my network" step; see src/firewall/windows.rs.
 windows = { version = "0.62", features = [
   "Win32_Foundation",
   "Win32_NetworkManagement_WindowsFirewall",

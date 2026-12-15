@@ -46,7 +46,7 @@ class Confirmer:
         """True = user said yes, False = no/cancel, None = the client could not ask (fall back to the token)."""
         try:
             with anyio.fail_after(ELICIT_TIMEOUT):
-                res = await ctx.session.elicit(message=f"Oly: {reason}. Allow {ctx.client.name} to do this?", requestedSchema=_SCHEMA,
+                res = await ctx.session.elicit(message=f"Pisheyar: {reason}. Allow {ctx.client.name} to do this?", requestedSchema=_SCHEMA,
                                                related_request_id=ctx.request_id)
         except TimeoutError:
             return False

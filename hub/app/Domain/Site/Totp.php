@@ -39,7 +39,7 @@ final class Totp
         return false;
     }
 
-    public static function uri(string $secret, string $account, string $issuer = 'Oly'): string
+    public static function uri(string $secret, string $account, string $issuer = 'Pisheyar'): string
     {
         return 'otpauth://totp/'.rawurlencode($issuer.':'.$account).'?secret='.$secret.'&issuer='.rawurlencode($issuer).'&algorithm=SHA1&digits=6&period=30';
     }

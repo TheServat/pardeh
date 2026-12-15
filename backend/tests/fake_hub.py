@@ -1,4 +1,4 @@
-"""An in-process fake of the Oly Hub API (httpx.MockTransport) with the real protocol rules: last-writer-wins by (hlc, device),
+"""An in-process fake of the Pisheyar Hub API (httpx.MockTransport) with the real protocol rules: last-writer-wins by (hlc, device),
 tombstones, append-only review_log, idempotency keys, cursors, private library, community content and failure injection."""
 from __future__ import annotations
 
@@ -77,7 +77,7 @@ class FakeHub:
         q = {k: v[0] for k, v in parse_qs(req.url.query.decode()).items()}
         if path == "/api/v1/device/code" and m == "POST":
             return httpx.Response(201, json={"device_code": "d" * 48, "user_code": "BCDF-2345", "expires_in": 900, "interval": 1,
-                                             "verification_uri": "https://oly.ir/device"})
+                                             "verification_uri": "https://pisheyar.com/device"})
         if path == "/api/v1/device/token" and m == "POST":
             if self.denied:
                 return self._problem(400, "access_denied")

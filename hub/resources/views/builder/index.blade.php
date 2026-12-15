@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', __('learn.my_roadmaps').' · Oly')
+@section('title', __('learn.my_roadmaps').' · Pisheyar')
 @section('wrapclass', 'wide')
 @section('head')<link rel="stylesheet" href="/assets/learn.css?v={{ filemtime(public_path('assets/learn.css')) }}">@endsection
 @section('content')

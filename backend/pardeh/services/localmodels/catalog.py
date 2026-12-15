@@ -1,4 +1,4 @@
-"""Catalogue of the local models Oly can download on request (speech-to-text and offline translation).
+"""Catalogue of the local models Pisheyar can download on request (speech-to-text and offline translation).
 
 Everything a download needs is pinned here and nowhere else: repository, commit revision, and size plus SHA256 of every
 file. The client never supplies a URL; the download URL is built from these entries, so a request can only name a model

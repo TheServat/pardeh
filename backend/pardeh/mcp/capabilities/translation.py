@@ -1,4 +1,4 @@
-"""Translation: Oly's own translation info and glossary, and the agent-driven path (your own model translates cue batches)."""
+"""Translation: Pisheyar's own translation info and glossary, and the agent-driven path (your own model translates cue batches)."""
 from __future__ import annotations
 
 from typing import Any
@@ -13,7 +13,7 @@ from ._common import ItemsOut, SummaryLang, VideoArgs, VideoId, page
 SESSION = Field(min_length=6, max_length=32, pattern=r"^[A-Za-z0-9]+$", description="session_id from translate_begin")
 
 
-# ---- Oly's translation settings and results --------------------------------------------------------------------------
+# ---- Pisheyar's translation settings and results --------------------------------------------------------------------------
 class InfoArgs(Strict):
     video_id: VideoId
     lang: str = Field("fa", pattern="^(fa|fa-yt)$")
@@ -90,8 +90,8 @@ class BeginArgs(VideoArgs):
 @capability("translate_begin", title="Start translating a video yourself", scope=Scope.READ, effect=Effect.READ, input=BeginArgs, third_party=True)
 def translate_begin(ctx, a: BeginArgs):
     """Start (or resume) an agent translation of a video's English subtitles into Persian. Returns the session, the glossary and the rules.
-    Then loop: translate_next_batch, translate yourself, translate_submit_batch; finish with translate_commit. Oly validates every batch
-    (ids, lengths, Persian script) and marks the saved track as written by your agent, not by Oly's providers.
+    Then loop: translate_next_batch, translate yourself, translate_submit_batch; finish with translate_commit. Pisheyar validates every batch
+    (ids, lengths, Persian script) and marks the saved track as written by your agent, not by Pisheyar's providers.
     Beginning twice with the same arguments resumes the same session."""
     return ctx.runtime.agent.begin(a.video_id, "en", "fa", a.batch_size, ctx.client_name or ctx.client.name)
 
@@ -144,7 +144,7 @@ def _commit_confirm(ctx, a: CommitArgs) -> str | None:
 @capability("translate_commit", title="Save the translated track", scope=Scope.LIBRARY_WRITE, effect=Effect.WRITE, input=CommitArgs, idempotent=True,
             confirm=_commit_confirm)
 def translate_commit(ctx, a: CommitArgs):
-    """Assemble all submitted batches into the Persian track (source timing, Oly's Persian typography) and save it with provider
+    """Assemble all submitted batches into the Persian track (source timing, Pisheyar's Persian typography) and save it with provider
     'agent:<your client name>'. Needs every batch. Committing again is a no-op. Replacing a track made by a different provider needs
     overwrite=true and the user's confirmation."""
     return ctx.runtime.agent.commit(a.session_id, ctx.client_name or ctx.client.name, a.overwrite, a.model)
@@ -156,7 +156,7 @@ def translate_status(ctx, a: NextArgs):
     return ctx.runtime.agent.status(a.session_id)
 
 
-@capability("agent_requests", title="Work Oly is waiting for an agent to do", scope=Scope.READ, effect=Effect.READ, output=ItemsOut, third_party=True)
+@capability("agent_requests", title="Work Pisheyar is waiting for an agent to do", scope=Scope.READ, effect=Effect.READ, output=ItemsOut, third_party=True)
 def agent_requests(ctx, a):
-    """Translation jobs started in Oly with provider 'agent' that wait for you. Start each with translate_begin."""
+    """Translation jobs started in Pisheyar with provider 'agent' that wait for you. Start each with translate_begin."""
     return page(ctx.runtime.agent.waiting())

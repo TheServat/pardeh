@@ -164,7 +164,7 @@ class Override:
         if not (release / "yt_dlp" / "version.py").is_file():
             return Active("bundled", self._load_bundled(), note="missing")
         if bundled and parse_version(bundled) >= parse_version(ptr.version):
-            return Active("bundled", self._load_bundled(), note="superseded")  # a newer Oly release bundles at least this version
+            return Active("bundled", self._load_bundled(), note="superseded")  # a newer Pisheyar release bundles at least this version
         install_finder(release)
         try:
             mod = importlib.import_module("yt_dlp")  # the whole package: a broken release fails here, not in the middle of a download

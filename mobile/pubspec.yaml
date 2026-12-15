@@ -1,5 +1,5 @@
 name: oly_mobile
-description: "Oly mobile: your videos with your own dual subtitles on the official YouTube player."
+description: "Pisheyar mobile: your videos with your own dual subtitles on the official YouTube player."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev

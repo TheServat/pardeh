@@ -42,7 +42,7 @@ def translate(exc: Exception) -> ToolError:
     if isinstance(exc, ModelMissing):
         return ToolError("model_missing", str(exc), {"model_id": exc.model_id})
     if isinstance(exc, NeedsCookies):
-        return ToolError("needs_cookies", "YouTube asks for a signed-in session; the user must set up cookies in Oly Settings")
+        return ToolError("needs_cookies", "YouTube asks for a signed-in session; the user must set up cookies in Pisheyar Settings")
     if isinstance(exc, InsufficientSpace):
         return ToolError("insufficient_space", str(exc))
     if isinstance(exc, Unavailable):
@@ -51,4 +51,4 @@ def translate(exc: Exception) -> ToolError:
         return ToolError("cancelled", "The operation was cancelled")
     if isinstance(exc, PardehError):
         return ToolError("failed", str(exc))
-    return ToolError("internal", "Unexpected error; see the Oly log")
+    return ToolError("internal", "Unexpected error; see the Pisheyar log")

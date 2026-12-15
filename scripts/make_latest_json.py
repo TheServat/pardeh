@@ -38,7 +38,7 @@ def main() -> int:
     platforms = {}
     missing = []
     for key, (target, suffix) in PLATFORMS.items():
-        name = f"Oly_{version}_{target}{suffix}"
+        name = f"Pisheyar_{version}_{target}{suffix}"
         sig = args.assets / f"{name}.sig"
         if sig.is_file():
             url = f"https://github.com/{args.repo}/releases/download/{args.tag}/{name}"

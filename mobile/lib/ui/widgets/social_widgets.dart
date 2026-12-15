@@ -134,7 +134,7 @@ class _ReactionButtonState extends State<ReactionButton> with SingleTickerProvid
   }
 }
 
-/// A source label: "Official" with the Oly mark, or the author's avatar, name and a "Community" tag.
+/// A source label: "Official" with the Pisheyar mark, or the author's avatar, name and a "Community" tag.
 class OriginBadge extends StatelessWidget {
   const OriginBadge({super.key, required this.official, this.author, this.small = false});
 

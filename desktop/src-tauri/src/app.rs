@@ -151,7 +151,7 @@ pub fn run() {
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("failed to build the Oly desktop app")
+        .expect("failed to build the Pisheyar desktop app")
         .run(|app, event| {
             if let RunEvent::Exit = event {
                 stop_backend(app);
@@ -316,8 +316,8 @@ fn recover(
         match budget.on_failure(Instant::now()) {
             Decision::GiveUp => {
                 let message = match failure {
-                    Failure::Exited(status) => format!("The Oly engine stopped unexpectedly ({status}) and could not be restarted automatically."),
-                    Failure::Hung => "The Oly engine stopped responding and could not be restarted automatically.".to_owned(),
+                    Failure::Exited(status) => format!("The Pisheyar engine stopped unexpectedly ({status}) and could not be restarted automatically."),
+                    Failure::Hung => "The Pisheyar engine stopped responding and could not be restarted automatically.".to_owned(),
                 };
                 dlog!("giving up on the engine: {message}");
                 set_status(
@@ -432,7 +432,7 @@ pub fn resume_backend(app: &AppHandle) {
 fn logs_dir(app: &AppHandle) -> PathBuf {
     app.path()
         .app_log_dir()
-        .unwrap_or_else(|_| std::env::temp_dir().join("Oly"))
+        .unwrap_or_else(|_| std::env::temp_dir().join("Pisheyar"))
 }
 
 pub(crate) fn backend_exe(app: &AppHandle) -> Option<PathBuf> {

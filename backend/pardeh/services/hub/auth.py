@@ -82,7 +82,7 @@ class HubAuth:
                 raise Conflict("hub_already_signed_in")
             if self._flow and self._flow.phase == "pending" and self._clock() < self._flow.expires_at:
                 return self.view()
-            name = (socket.gethostname() or "Oly desktop")[:60]
+            name = (socket.gethostname() or "Pisheyar desktop")[:60]
             res = self.client.request("POST", "/api/v1/device/code", body={"name": name, "platform": _platform()}, auth=False, retries=1)
             code = HubClient.parse(DeviceCode, res)
             flow = _Flow(code.device_code, code.user_code, self._page(code.verification_uri, code.user_code), self._clock() + code.expires_in, float(code.interval))

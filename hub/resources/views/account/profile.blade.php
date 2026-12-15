@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', __('hub.profile.title').' · Oly')
+@section('title', __('hub.profile.title').' · Pisheyar')
 @section('content')
 @php
   $cur = $u->avatar_kind === 'preset' ? $u->avatar_preset : null;

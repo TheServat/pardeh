@@ -11,7 +11,7 @@ import { computed, ref } from 'vue'
  * Internet: `navigator.onLine` plus a fault flag that online-only features set when their request fails for network reasons;
  * the flag clears when the browser reports it is online again or when such a request succeeds.
  *
- * Site: whether oly.ir answers from this computer, asked from the engine (`/api/system/oly`, cached and single flight
+ * Site: whether pisheyar.com answers from this computer, asked from the engine (`/api/system/oly`, cached and single flight
  * there). Checked at most once a minute while the engine is up, at once when the browser comes back online or on
  * "Retry now"; a newer check aborts an older one, so a late answer never overwrites a newer state.
  */
@@ -22,7 +22,7 @@ const SITE_INTERVAL = 60_000, SITE_TIMEOUT = 8_000
 
 export type Site = 'unknown' | 'reachable' | 'unreachable'
 export const site = ref<Site>('unknown')
-/** Which server answered (oly.ir, or the direct fallback when Cloudflare is blocked); null when none did. */
+/** Which server answered (pisheyar.com, or the direct fallback when Cloudflare is blocked); null when none did. */
 export const siteVia = ref<string | null>(null)
 let siteAt = 0
 let siteCtl: AbortController | null = null
@@ -90,7 +90,7 @@ export async function probe(): Promise<void> {
   if (mine === seq) schedule(nextDelay(failures))
 }
 
-/** Ask the engine whether oly.ir is reachable. Offline browsers skip the request: the site cannot be reached then. */
+/** Ask the engine whether pisheyar.com is reachable. Offline browsers skip the request: the site cannot be reached then. */
 export async function checkSite(force = false): Promise<void> {
   if (!browserOnline.value) { siteCtl?.abort(); siteSeq++; site.value = 'unreachable'; return }
   if (!force && Date.now() - siteAt < SITE_INTERVAL) return

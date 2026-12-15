@@ -118,7 +118,7 @@ const List<_P> _posts = [
   _P('p3', 'Learn JavaScript: a full course', 'freeCodeCamp', 'PkZNo7MFNFg', 12000, _sara, 'web', Duration(hours: 5), ['en', 'fa'], 142, 18, 77, 'programming'),
   _P('p4', 'Essence of linear algebra: vectors', '3Blue1Brown', 'fNk_zzaMoSs', 600, _arman, 'math', Duration(hours: 9), ['en', 'fa'], 97, 9, 51, 'science'),
   _P('p5', 'Big Buck Bunny, with Persian subtitles', 'Blender', 'aqz-KE-bpKQ', 635, _daniel, 'english', Duration(days: 1, hours: 2), ['en', 'fa'], 63, 5, 22, 'english'),
-  _P('p6', 'Everyday English: asking for help', 'Oly Community', 'eRsGyueVLvQ', 888, _daniel, 'english', Duration(days: 1, hours: 8), ['en', 'fa'], 120, 22, 95, 'english'),
+  _P('p6', 'Everyday English: asking for help', 'Pisheyar Community', 'eRsGyueVLvQ', 888, _daniel, 'english', Duration(days: 1, hours: 8), ['en', 'fa'], 120, 22, 95, 'english'),
   _P('p7', 'Design basics: contrast and spacing', 'The Futur', 'R6MlUcmOul8', 734, _mina, 'design', Duration(days: 2), ['en', 'fa'], 58, 7, 33, 'design'),
   _P('p8', 'Guitar chords for complete beginners', 'Justin Guitar', 'dQw4w9WgXcQ', 1500, _nima, 'music', Duration(days: 3), ['en', 'fa'], 44, 4, 19, 'music'),
   _P('p9', 'How to talk to your first customers', 'Y Combinator', 'kqtD5dpn9C8', 1800, _leila, 'business', Duration(days: 4), ['en', 'fa'], 71, 11, 38, 'business'),

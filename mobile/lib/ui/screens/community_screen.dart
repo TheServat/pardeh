@@ -381,8 +381,8 @@ class PostCard extends ConsumerWidget {
 
 /// Opens the Android share sheet with a link to the video and the title.
 void sharePost(CommunityPost p) {
-  final link = p.youtubeId != null ? 'https://www.youtube.com/watch?v=${p.youtubeId}' : 'https://oly.ir';
-  SharePlus.instance.share(ShareParams(text: '${p.title}\n$link\n— Oly', subject: p.title));
+  final link = p.youtubeId != null ? 'https://www.youtube.com/watch?v=${p.youtubeId}' : 'https://pisheyar.com';
+  SharePlus.instance.share(ShareParams(text: '${p.title}\n$link\n— Pisheyar', subject: p.title));
 }
 
 /// The two subtitle lines of the video as a small quote, English and Persian.

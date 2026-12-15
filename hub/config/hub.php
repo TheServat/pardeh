@@ -4,7 +4,7 @@ return [
     'github_repo' => env('HUB_GITHUB_REPO', 'TheServat/pardeh'),
     // Public source link; the repository may be renamed, so it is configuration (and an admin setting).
     'repo_url' => env('OLY_REPO_URL', 'https://github.com/TheServat/pardeh'),
-    'contact_email' => env('HUB_CONTACT_EMAIL', 'hello@oly.ir'),
+    'contact_email' => env('HUB_CONTACT_EMAIL', 'hello@pisheyar.com'),
 
     'limits' => [
         'upload_bytes' => 2 * 1024 * 1024,      // far below the Cloudflare free-plan 100 MB body cap

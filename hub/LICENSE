@@ -1,6 +1,6 @@
 Copyright (c) 2026 Sajjad Servatjoo. All rights reserved. Proprietary.
 
-This directory (hub/) contains the Oly Hub, a separate network service. It is not part of the Oly desktop
+This directory (hub/) contains the Pisheyar Hub, a separate network service. It is not part of the Pisheyar desktop
 application and is NOT covered by the GNU General Public License that applies to the rest of this repository.
 No licence is granted to use, copy, modify, host or distribute the Hub without prior written permission from the
 copyright holder. The desktop application talks to the Hub only over HTTP and contains no Hub code.

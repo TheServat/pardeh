@@ -10,7 +10,7 @@ LOOPBACK = {"localhost", "127.0.0.1", "::1", "host.docker.internal"}
 
 
 def configured_servers() -> tuple[str, ...]:
-    """brand.SERVERS in order (oly.ir, then the direct fallback). `OLY_HUB_URL` replaces them for development against a local
+    """brand.SERVERS in order (pisheyar.com, then the direct fallback). `OLY_HUB_URL` replaces them for development against a local
     Hub; it is read from the process environment only, never from the browser or any API, and plain http is accepted only for
     loopback hosts. A bad value is ignored (the product servers stay)."""
     override = env("HUB_URL").strip().rstrip("/")

@@ -1,11 +1,11 @@
-# Oly direct fallback (oly.yaadestan.ir -> this server, no Cloudflare): lets the apps reach the Oly server when Cloudflare
+# Pisheyar direct fallback (pisheyar.yaadestan.ir -> this server, no Cloudflare): lets the apps reach the Pisheyar server when Cloudflare
 # is blocked. Apps only: the website and landing are never served here (the Hub also answers 404 for every non-API path on
 # this host, HUB_API_FALLBACK_HOSTS). Caddy keeps retrying the certificate with backoff until the DNS record exists.
 # This is the state AFTER the Hub switch (switch-from-landing.sh installs it into the shared Caddyfile): /api/* and /up go to
 # the Hub, everything else is 404. Before the switch the block only answers /up with "ok" and 404 for the rest.
 # Caddy sets X-Forwarded-For to the visitor (its peer; no Cloudflare here). Do NOT add trusted_proxies for this site: the
-# Hub then ignores CF-Connecting-IP on this host, which a client could forge. Server .env: HUB_API_FALLBACK_HOSTS=oly.yaadestan.ir
-oly.yaadestan.ir {
+# Hub then ignores CF-Connecting-IP on this host, which a client could forge. Server .env: HUB_API_FALLBACK_HOSTS=pisheyar.yaadestan.ir
+pisheyar.yaadestan.ir {
 	header {
 		Strict-Transport-Security "max-age=31536000"
 		X-Robots-Tag "noindex, nofollow"

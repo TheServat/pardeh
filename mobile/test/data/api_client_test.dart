@@ -87,8 +87,8 @@ void main() {
   });
 
   group('AppConfig', () {
-    test('default servers are oly.ir then the fallback', () {
-      expect(AppConfig.resolveBases('').map((u) => u.host), ['oly.ir', 'oly.yaadestan.ir']);
+    test('default servers are pisheyar.com then the fallback', () {
+      expect(AppConfig.resolveBases('').map((u) => u.host), ['pisheyar.com', 'pisheyar.yaadestan.ir']);
     });
     test('dev override replaces the list, and plain http only when allowed', () {
       expect(AppConfig.resolveBases('https://dev.test').single.host, 'dev.test');

@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', __('moderation.type_one.'.$type).' #'.$id.' · Oly')
+@section('title', __('moderation.type_one.'.$type).' #'.$id.' · Pisheyar')
 @section('wrapclass', 'wide')
 @section('content')
 @include('admin._nav')
@@ -18,7 +18,7 @@
       @if ($cues)<ol class="cues">@foreach ($cues as [$start, $end, $text])<li><span class="muted" dir="ltr">{{ \App\Domain\Content\CueFormat::time($start) }}</span> <span dir="auto">{{ $plain($text) }}</span></li>@endforeach</ol>@else<pre dir="auto" class="plain">{{ $text }}</pre>@endif
       @break
     @case('playlist')<p dir="auto"><b>{{ $playlist->title }}</b> · {{ $playlist->author }}</p><p dir="auto">{{ $playlist->description }}</p><ol>@foreach ($items as $it)<li dir="auto">{{ $it->title }}</li>@endforeach</ol>@break
-    @case('roadmap')<p dir="auto"><a href="{{ url('/learn/'.$roadmap->slug) }}"><b>{{ $roadmap->title_en ?: $roadmap->title_fa }}</b></a> · {{ $roadmap->origin }} · {{ $roadmap->author ?? 'Oly' }} · {{ $steps }}</p><p dir="auto">{{ $roadmap->summary_en ?: $roadmap->summary_fa }}</p>@break
+    @case('roadmap')<p dir="auto"><a href="{{ url('/learn/'.$roadmap->slug) }}"><b>{{ $roadmap->title_en ?: $roadmap->title_fa }}</b></a> · {{ $roadmap->origin }} · {{ $roadmap->author ?? 'Pisheyar' }} · {{ $steps }}</p><p dir="auto">{{ $roadmap->summary_en ?: $roadmap->summary_fa }}</p>@break
     @case('comment')<p dir="auto"><b>{{ $comment->author }}</b> · {{ $comment->subject_type }} #{{ $comment->subject_id }}</p><p dir="auto">{{ $comment->body }}</p>@break
     @default<p dir="auto"><b>{{ $user->name }}</b> · {{ $user->reputation }} · {{ $counts['revisions'] }} {{ __('moderation.revisions') }} · {{ $counts['playlists'] }} {{ __('moderation.type.playlist') }}</p>
   @endswitch

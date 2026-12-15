@@ -1,4 +1,4 @@
-# Oly Hub application image (php-fpm and the artisan worker use the same image). Build context: hub/
+# Pisheyar Hub application image (php-fpm and the artisan worker use the same image). Build context: hub/
 #   docker build -f deploy/Dockerfile --target app -t oly-hub:TAG .
 #   docker build -f deploy/Dockerfile --target web -t oly-hub-web:TAG .
 FROM composer:2 AS vendor

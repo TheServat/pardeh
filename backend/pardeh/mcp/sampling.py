@@ -1,4 +1,4 @@
-"""The "mcp-sampling" provider: Oly's own translate and summary jobs ask the connected client's model (MCP sampling/createMessage).
+"""The "mcp-sampling" provider: Pisheyar's own translate and summary jobs ask the connected client's model (MCP sampling/createMessage).
 
 Why it is safe to build jobs on top of a remote model:
 * every request has a timeout and is cancelled with the job; retries are bounded and jittered;

@@ -28,14 +28,14 @@ class SignInScreen extends ConsumerWidget {
 
     final hero = Column(mainAxisSize: MainAxisSize.min, children: [
       Semantics(
-        label: 'Oly',
+        label: 'Pisheyar',
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           DecoratedBox(
             decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), boxShadow: OlyTokens.glow(OlyColors.darkIndigo, a: 0.6)),
             child: ClipRRect(borderRadius: BorderRadius.circular(18), child: Image.asset('assets/brand/icon.webp', width: 64, height: 64, excludeFromSemantics: true)),
           ),
           const SizedBox(width: 14),
-          const ExcludeSemantics(child: Text('Oly', style: TextStyle(fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: 0.5))),
+          const ExcludeSemantics(child: Text('Pisheyar', style: TextStyle(fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: 0.5))),
         ]),
       ),
       const SizedBox(height: 22),

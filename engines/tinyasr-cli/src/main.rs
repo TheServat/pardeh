@@ -1,4 +1,4 @@
-//! Oly's helper around the tinyasr speech recognizer (GPL-3.0-or-later, https://github.com/dkaraush/tinyasr).
+//! Pisheyar's helper around the tinyasr speech recognizer (GPL-3.0-or-later, https://github.com/dkaraush/tinyasr).
 //!
 //! One process per transcription job. The backend starts it with a fixed argument list (no shell), reads JSON lines
 //! from stdout and stops the job by killing the process, so there is no cancel protocol to get wrong.

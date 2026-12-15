@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'nav' => 'Community', 'title' => 'Community', 'lead' => 'Subtitles, summaries and playlists shared by Oly users. Use them, rate them, improve them.',
+    'nav' => 'Community', 'title' => 'Community', 'lead' => 'Subtitles, summaries and playlists shared by Pisheyar users. Use them, rate them, improve them.',
     'tabs' => ['foryou' => 'For you', 'latest' => 'Latest', 'top' => 'Top this week', 'following' => 'Following'],
     'tabs_label' => 'Feed', 'search_ph' => 'Search titles', 'search' => 'Search', 'all_langs' => 'All languages', 'trending' => 'Trending tags',
     'empty_feed' => 'Nothing here yet.', 'empty_following' => 'Follow contributors to see their work here.', 'empty_top' => 'No activity this week yet. Like or save something to start the week.',
@@ -14,7 +14,7 @@ return [
     'video' => 'Video', 'open_youtube' => 'Open on YouTube', 'tracks' => 'Available subtitles', 'no_tracks' => 'No subtitles yet.', 'revision' => 'Subtitle revision', 'playlist' => 'Playlist', 'items' => 'Videos',
     'preview' => 'Preview', 'cues_n' => ':n cues', 'forked_from' => 'Forked from', 'forks_list' => 'Forks of this revision',
     'download' => 'Download', 'download_vtt' => 'Download .vtt', 'download_srt' => 'Download .srt', 'use_title' => 'Use it',
-    'open_in_oly' => 'Open in Oly', 'oly_steps' => 'In Oly, paste the YouTube link of this video, then pick this community track (:author, :lang) from the list. Oly has no browser link handler yet, so there is no one-click open.',
+    'open_in_oly' => 'Open in Pisheyar', 'oly_steps' => 'In Pisheyar, paste the YouTube link of this video, then pick this community track (:author, :lang) from the list. Pisheyar has no browser link handler yet, so there is no one-click open.',
     'rate' => 'Rate this revision', 'rate_hint' => 'Your rating helps the best version float to the top.', 'rate_go' => 'Rate', 'fork' => 'Fork and edit', 'fork_hint' => 'Edit the WebVTT text and publish your version as a fork. Your name is shown on it.', 'fork_go' => 'Publish my fork', 'fork_unchanged' => 'Your text is identical to the original.',
     'comments_title' => 'Comments', 'comment_ph' => 'Write a comment…', 'comment_send' => 'Send', 'reply' => 'Reply', 'replying' => 'Reply', 'edit' => 'Edit', 'delete' => 'Delete', 'edited' => 'edited', 'deleted_comment' => 'This comment was deleted.', 'no_comments' => 'No comments yet. Start the conversation.',
     'report' => 'Report', 'report_title' => 'Report this', 'report_reason' => 'Reason', 'report_note' => 'Details (optional)', 'report_send' => 'Send report', 'report_thanks' => 'Thank you. Our team will review it.', 'captcha_needed' => 'Please solve the puzzle first.',
@@ -26,19 +26,19 @@ return [
     'lb_rank' => 'Rank', 'lb_user' => 'Contributor', 'lb_points' => 'Points', 'lb_you' => 'Your rank', 'lb_you_none' => 'You have no points in this period yet.', 'lb_breakdown' => 'Subtitles :s · Roadmaps :r · Stars :t',
     'lb_subtitles' => 'Subtitles', 'lb_roadmaps' => 'Roadmaps', 'lb_stars' => 'Stars', 'trend_up' => 'Up since the last period', 'trend_down' => 'Down since the last period', 'trend_same' => 'Same rank', 'trend_new' => 'New',
     'lb_empty_title' => 'Be one of the first contributors', 'lb_empty' => 'Nobody has earned points in this period yet. That could be you.',
-    'lb_how' => 'How to earn points', 'lb_how_list' => ['Share a subtitle or summary from the Oly app: more points for longer work.', 'Make a better version: when your fork becomes the default of its track you earn more.', 'Get rated 4 or 5 stars or liked by other people.', 'Publish a learning roadmap and see learners start and finish it.'],
+    'lb_how' => 'How to earn points', 'lb_how_list' => ['Share a subtitle or summary from the Pisheyar app: more points for longer work.', 'Make a better version: when your fork becomes the default of its track you earn more.', 'Get rated 4 or 5 stars or liked by other people.', 'Publish a learning roadmap and see learners start and finish it.'],
     'lb_rules' => 'Hidden or deleted work and banned accounts do not count. Your own likes do not count. One video earns a limited amount per day.',
-    'my_shared' => 'My shared work', 'my_shared_empty' => 'You have not shared anything yet. Turn on sharing in the Oly app to publish subtitles.', 'view_public' => 'Public page', 'remove' => 'Remove', 'remove_hint' => 'A revision that has forks, ratings or is the default cannot be removed here.',
+    'my_shared' => 'My shared work', 'my_shared_empty' => 'You have not shared anything yet. Turn on sharing in the Pisheyar app to publish subtitles.', 'view_public' => 'Public page', 'remove' => 'Remove', 'remove_hint' => 'A revision that has forks, ratings or is the default cannot be removed here.',
     'my_profile' => 'My public profile', 'save_bio' => 'Save',
     'err_not_allowed' => 'Your account cannot do this yet (verify your email, or the account is restricted).', 'err_not_found' => 'This item is not available.', 'err_invalid' => 'Invalid request.', 'err_bad_parent' => 'You can only reply to a top-level comment.',
     'err_bad_comment' => 'A comment must be between 1 and 1000 characters.', 'err_self_follow' => 'You cannot follow yourself.', 'err_bad_bio' => 'The bio is too long.', 'err_cannot_remove' => 'This revision cannot be removed because others use it.',
     'err_captcha' => 'Please solve the puzzle to continue.', 'err_throttle' => 'Too many actions. Please wait a moment.', 'ok' => 'Done.',
-'video_desc' => 'Community subtitles for :title on Oly.',
+'video_desc' => 'Community subtitles for :title on Pisheyar.',
     // Page titles and descriptions (used with Seo::title, so each is only the page part).
     'seo_title' => 'Community subtitles, summaries and playlists',
-    'seo_desc' => 'Browse subtitles, summaries and playlists shared by the Oly community. Like, comment, follow contributors and climb the leaderboard.',
+    'seo_desc' => 'Browse subtitles, summaries and playlists shared by the Pisheyar community. Like, comment, follow contributors and climb the leaderboard.',
     'seo_video' => 'Subtitles', 'seo_revision' => ':language subtitles', 'seo_playlist' => 'Playlist', 'seo_profile' => 'Profile',
-    'seo_profile_desc' => ':name on Oly: shared subtitles and roadmaps, followers and points.',
+    'seo_profile_desc' => ':name on Pisheyar: shared subtitles and roadmaps, followers and points.',
     'seo_lb' => 'Leaderboard of top contributors',
-    'seo_lb_desc' => 'The Oly contributors who shared the most subtitles, roadmaps and stars today, this week, this month and of all time.',
+    'seo_lb_desc' => 'The Pisheyar contributors who shared the most subtitles, roadmaps and stars today, this week, this month and of all time.',
 ];

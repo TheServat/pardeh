@@ -12,7 +12,7 @@ import { toasts } from '../toasts'
 import { setLocale } from '../i18n'
 
 const S = (over: Partial<HubStatus> = {}): HubStatus => ({
-  servers: ['https://oly.ir', 'https://oly.yaadestan.ir'], reachable: true, via: 'https://oly.ir', signed_in: false, account: null, auth_error: null,
+  servers: ['https://pisheyar.com', 'https://pisheyar.yaadestan.ir'], reachable: true, via: 'https://pisheyar.com', signed_in: false, account: null, auth_error: null,
   signin: { phase: 'idle', user_code: null, verification_uri: null, expires_at: null },
   sync: { enabled: true, state: 'idle', last_sync_at: null, pending: 0, error: null, quota: null }, ...over,
 })
@@ -35,7 +35,7 @@ describe('AccountCard', () => {
     w.unmount()
   })
   it('pending: shows the code left-to-right and polls every 2 s until approved', async () => {
-    hubStatus.mockResolvedValue(S({ signin: { phase: 'pending', user_code: 'BCDF-2345', verification_uri: 'https://oly.ir/device', expires_at: 0 } }))
+    hubStatus.mockResolvedValue(S({ signin: { phase: 'pending', user_code: 'BCDF-2345', verification_uri: 'https://pisheyar.com/device', expires_at: 0 } }))
     const w = mountCard(); await flushPromises()
     expect(w.get('[data-testid=hub-code]').text()).toBe('BCDF-2345'); expect(w.get('[data-testid=hub-code]').attributes('dir')).toBe('ltr')
     const calls = hubStatus.mock.calls.length
@@ -70,9 +70,9 @@ describe('AccountCard', () => {
     w.unmount()
   })
   it('offline note and the direct-route hint', async () => {
-    hubStatus.mockResolvedValue({ ...signedIn({ state: 'offline' }), via: 'https://oly.yaadestan.ir' })
+    hubStatus.mockResolvedValue({ ...signedIn({ state: 'offline' }), via: 'https://pisheyar.yaadestan.ir' })
     const w = mountCard(); await flushPromises()
-    expect(w.get('[data-testid=hub-sync-line]').text()).toMatch(/offline|قطع/); expect(w.text()).toContain('oly.yaadestan.ir')
+    expect(w.get('[data-testid=hub-sync-line]').text()).toMatch(/offline|قطع/); expect(w.text()).toContain('pisheyar.yaadestan.ir')
     w.unmount()
   })
   it('expired session: explains and offers to sign in again', async () => {

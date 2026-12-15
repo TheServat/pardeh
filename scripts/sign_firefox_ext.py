@@ -1,4 +1,4 @@
-"""Sign the Firefox build of the Oly cookies extension on addons.mozilla.org (self-distributed / unlisted channel).
+"""Sign the Firefox build of the Pisheyar cookies extension on addons.mozilla.org (self-distributed / unlisted channel).
 
     python scripts/sign_firefox_ext.py
 

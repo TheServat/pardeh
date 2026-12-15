@@ -1,5 +1,5 @@
 /**
- * "Can a phone reach Oly through this computer's firewall?" Page side of the desktop shell's firewall commands.
+ * "Can a phone reach Pisheyar through this computer's firewall?" Page side of the desktop shell's firewall commands.
  *  - the shell reads the firewall (Windows: COM API; macOS/Linux: guidance only) and runs the one-click fix,
  *  - checks are sequenced: an older answer arriving after a newer request is dropped (here and in the shell),
  *  - one fix at a time: a second click while one runs shares the first run,
@@ -94,4 +94,4 @@ export const lanFirewall = createLanFirewall(inDesktopShell() ? shellBackend : n
 
 /** The command a user can run by hand in an administrator terminal (Windows). Only digits reach the text. */
 export const manualCommand = (port: number): string =>
-  `netsh advfirewall firewall add rule name="Oly (local network)" dir=in action=allow protocol=TCP localport=${Math.trunc(port)} profile=private,domain remoteip=localsubnet`
+  `netsh advfirewall firewall add rule name="Pisheyar (local network)" dir=in action=allow protocol=TCP localport=${Math.trunc(port)} profile=private,domain remoteip=localsubnet`

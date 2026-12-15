@@ -5,7 +5,7 @@ queue (dedupe key `hubsync` = single flight: two tabs or clicks never run two sy
   * on change: debounced (a burst of edits, a video's position saves, makes one run), but never starved: after MAX_WAIT_MS
     of continuous changes it runs anyway; at least MIN_GAP seconds between runs
   * periodically (PERIOD) to pull what other devices changed
-  * paused while the reachability service says oly.ir and its fallback are unreachable (not counted as a failure)
+  * paused while the reachability service says pisheyar.com and its fallback are unreachable (not counted as a failure)
   * after a failure: exponential backoff with jitter, reset by "Sync now"
 Failures are shown inline in the status (a stable error code), never as toasts.
 """
@@ -234,7 +234,7 @@ class HubService:
         with self.store.db.tx() as c:
             c.execute("DELETE FROM jobs WHERE kind='hubsync' AND status IN ('done','failed','cancelled')")  # the sync job is not user-facing history
         self._last_start = self._clock()
-        self.queue.enqueue("hubsync", "hubsync", {}, title="Oly Hub")
+        self.queue.enqueue("hubsync", "hubsync", {}, title="Pisheyar Hub")
 
     def _loop(self) -> None:
         while not self._stop.is_set():

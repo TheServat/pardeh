@@ -1,6 +1,6 @@
 # Local models (speech to text and offline translation)
 
-Oly can run its speech and translation models on your own computer. **No model is part of the installer.** You download
+Pisheyar can run its speech and translation models on your own computer. **No model is part of the installer.** You download
 each one from inside the app (Settings > Local models) when you want it, and delete it when you do not. Nothing is
 ever downloaded without your click.
 
@@ -12,7 +12,7 @@ ever downloaded without your click.
 | `nava-fa` | speech to text, optional higher accuracy for conversational Persian | Persian | 1.6 GB | about 2 GB (1.3 GB measured) | MIT | [Nimruz/Nava](https://huggingface.co/Nimruz/Nava), CTranslate2 build [Nimruz/Nava-ct2](https://huggingface.co/Nimruz/Nava-ct2) |
 | `whisper-large-v3-turbo` | speech to text, default for English | all (multilingual) | 1.6 GB | about 2 GB (1.3 GB measured) | MIT | [mobiuslabsgmbh/faster-whisper-large-v3-turbo](https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo) |
 | `whisper-small` | speech to text | all, lower accuracy | 0.5 GB | about 1 GB | MIT | [Systran/faster-whisper-small](https://huggingface.co/Systran/faster-whisper-small) |
-| `translategemma-4b` | offline translation (English and Persian) | 55 languages, Oly uses en and fa | 2.5 GB (Q4_K_M) | about 3.2 GB | Gemma Terms of Use | [google/translategemma-4b-it](https://huggingface.co/google/translategemma-4b-it), GGUF by [bullerwins](https://huggingface.co/bullerwins/translategemma-4b-it-GGUF) |
+| `translategemma-4b` | offline translation (English and Persian) | 55 languages, Pisheyar uses en and fa | 2.5 GB (Q4_K_M) | about 3.2 GB | Gemma Terms of Use | [google/translategemma-4b-it](https://huggingface.co/google/translategemma-4b-it), GGUF by [bullerwins](https://huggingface.co/bullerwins/translategemma-4b-it-GGUF) |
 
 The catalogue (`backend/pardeh/services/localmodels/catalog.py`) is the only source of truth: repository, **commit hash**
 (never a branch), and size plus SHA256 of every file. `scripts/pin_model.py` prints the entries for a new revision.
@@ -100,12 +100,12 @@ Tested with faster-whisper 1.2.1 on the Nava-ct2 build, int8 on CPU, on FLEURS P
 * **Installation.** The model manager downloads the two gzipped upstream files (`models/en-fa.tzf.gz`, `models/silero_vad.onnx.gz`) from
   `raw.githubusercontent.com` at the pinned commit, verifies size and SHA256 of the archive, unpacks with a size cap, verifies the unpacked file again
   and publishes the folder atomically, like every other model. The licence (GPL-3.0-or-later) and the data attribution (YODAS v3, CC BY 3.0) are shown with the model before the download.
-* **Licence.** tinyasr's code and model weights are GPL-3.0-or-later and the training data is CC BY 3.0 (attribution required). Oly's desktop
+* **Licence.** tinyasr's code and model weights are GPL-3.0-or-later and the training data is CC BY 3.0 (attribution required). Pisheyar's desktop
   is GPL-3.0-or-later, so the helper and the weights are compatible; the notices are in `THIRD_PARTY_NOTICES.md` and `packaging/notices-manual.md`.
 
 ## Evaluation of tinyasr and the other Persian options
 
-**Method.** Google FLEURS test split, read speech, one machine (Windows, CPU only, int8 or int4, 4 threads unless noted), models run exactly as Oly runs them.
+**Method.** Google FLEURS test split, read speech, one machine (Windows, CPU only, int8 or int4, 4 threads unless noted), models run exactly as Pisheyar runs them.
 Persian: 45 clips; English: 35 clips. Both sides are normalised before scoring (Unicode NFKC, Arabic ی/ک unified, Persian and
 Latin digits made equal, diacritics, punctuation and half spaces removed, English lower-cased); WER is on words, CER on characters without spaces. RTF is processing
 time divided by audio length. One long recording (204 s, five FLEURS clips joined) tests the engine's own cutting of long audio.
@@ -136,7 +136,7 @@ its published accuracy). Shenava and Nava are not claimed to be worse than tinya
 ## Offline translation runtime
 
 The built-in translator (`translation_provider = "builtin"`) runs the GGUF model in a bundled `llama-server`
-(llama.cpp, MIT) that Oly starts on `127.0.0.1` with a random port and stops after 10 minutes without use, at shutdown
+(llama.cpp, MIT) that Pisheyar starts on `127.0.0.1` with a random port and stops after 10 minutes without use, at shutdown
 and when the backend dies (Windows job object, Linux parent-death signal).
 
 Why a server process and not the `llama-cpp-python` wheel: the wheel is published as source for Windows and macOS and has to
@@ -185,11 +185,11 @@ Nava and TranslateGemma when they fit. It never blocks an install.
 * **TranslateGemma / Gemma.** Gemma is provided under and subject to the [Gemma Terms of Use](https://ai.google.dev/gemma/terms)
   (version of 1 April 2026, read for this feature). Commercial use is allowed; Google claims no rights in outputs. Obligations that matter here: you may use
   the model only in line with the [Prohibited Use Policy](https://ai.google.dev/gemma/prohibited_use_policy) and applicable law (section 3.2), and anyone you *distribute* the model to
-  must get the Terms, the notice text and the use restrictions (section 3.1). Oly does not redistribute the weights: each user downloads them from Hugging Face
-  and accepts the Terms there. Oly still shows the notice "Gemma is provided under and subject to the Gemma Terms of Use found at ai.google.dev/gemma/terms" next to the model, links the policy,
+  must get the Terms, the notice text and the use restrictions (section 3.1). Pisheyar does not redistribute the weights: each user downloads them from Hugging Face
+  and accepts the Terms there. Pisheyar still shows the notice "Gemma is provided under and subject to the Gemma Terms of Use found at ai.google.dev/gemma/terms" next to the model, links the policy,
   and lists the model in THIRD_PARTY_NOTICES.md. The GGUF files are a conversion by a third party (quantisation is a Model Derivative; its card repeats the Gemma licence).
   Google's repository is gated, which is why the app downloads the community GGUF; the commit and SHA256 are pinned.
-* A user who distributes a build that bundles Gemma weights takes on the Section 3.1 duties. Oly's installers do not.
+* A user who distributes a build that bundles Gemma weights takes on the Section 3.1 duties. Pisheyar's installers do not.
 
 ## Offline translation test (TranslateGemma 4B Q4_K_M, llama.cpp b13171)
 

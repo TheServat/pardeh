@@ -148,7 +148,7 @@ mod tests {
             }
             let rules = if allowed {
                 vec![crate::firewall::tests::rule(
-                    "Oly",
+                    "Pisheyar",
                     true,
                     None,
                     "*",

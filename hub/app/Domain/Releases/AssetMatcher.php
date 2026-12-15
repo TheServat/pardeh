@@ -4,15 +4,15 @@ namespace App\Domain\Releases;
 
 /**
  * Classifies a release asset by file name. Installers are named by the Tauri defaults with the product prefix:
- * Oly_<version>_x64-setup.exe, Oly_<version>_x64_en-US.msi, Oly_<version>_aarch64.dmg, Oly_<version>_amd64.AppImage,
- * Oly_<version>_amd64.deb, Oly-<version>-1.x86_64.rpm, Oly_<version>_universal.apk. Android builds are one APK per ABI: arm64-v8a (arm64), armeabi-v7a (armv7), x86_64 (x64), or universal.
+ * Pisheyar_<version>_x64-setup.exe, Pisheyar_<version>_x64_en-US.msi, Pisheyar_<version>_aarch64.dmg, Pisheyar_<version>_amd64.AppImage,
+ * Pisheyar_<version>_amd64.deb, Pisheyar-<version>-1.x86_64.rpm, Pisheyar_<version>_universal.apk. The former product prefix `Oly_` is still accepted (read-only) for releases published before the rename. Android builds are one APK per ABI: arm64-v8a (arm64), armeabi-v7a (armv7), x86_64 (x64), or universal.
  */
 final class AssetMatcher
 {
     /** @return array{platform: string, arch: string, kind: string}|null null for signatures, checksums and updater files */
     public static function match(string $name): ?array
     {
-        if (! preg_match('/^Oly[_-]/i', $name) || preg_match('/\.(sig|json|txt|blockmap|yml|yaml)$|\.tar\.gz$|\.zip$/i', $name)) {
+        if (! preg_match('/^(Pisheyar|Oly)[_-]/i', $name) || preg_match('/\.(sig|json|txt|blockmap|yml|yaml)$|\.tar\.gz$|\.zip$/i', $name)) {
             return null;
         }
         $lower = strtolower($name);

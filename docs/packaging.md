@@ -1,6 +1,6 @@
 # Packaging and releases
 
-Oly (internal package name `pardeh`) ships as a desktop app: a small Tauri 2 shell (`desktop/`) that starts the Python backend as a sidecar and shows
+Pisheyar (internal package name `pardeh`) ships as a desktop app: a small Tauri 2 shell (`desktop/`) that starts the Python backend as a sidecar and shows
 it in a native window.
 
 ```
@@ -18,7 +18,7 @@ Tauri shell (Rust)  --starts-->  pardeh-backend (PyInstaller onedir)  --serves--
   `port_unavailable` (the engine exits with code 74 when its port cannot be bound, and the shell retries up to six times with
   a new random port, never reusing one that failed; Hyper-V/WSL reserved ranges and port races end up here),
   `loopback_blocked` (the engine log says it serves, yet loopback does not answer for 20 s: antivirus or a network filter;
-  the screen asks the user to allow Oly in the antivirus), `already_running`, `timeout`, `exited`.
+  the screen asks the user to allow Pisheyar in the antivirus), `already_running`, `timeout`, `exited`.
 * **Stable loopback port.** The shell saves one preferred port per user (`loopback_port` in the app config folder, picked once at random
   in 20000-47999) and tries it first on every launch, so things paired with the engine (the browser extension) keep working
   after a restart. If it is taken or reserved, a random free port is used for that run and the saved one is kept. The
@@ -30,21 +30,26 @@ Tauri shell (Rust)  --starts-->  pardeh-backend (PyInstaller onedir)  --serves--
   another program on the machine cannot use the API. Exempt: `/api/health` and the extension's own `POST /api/cookies`.
   Without the variable (development, source runs) behaviour is unchanged. The existing LAN rules and Host/Origin checks
   still apply. The engine's own listener is loopback only; the only other listener is the opt-in, token-protected LAN listener (see
-  `docs/discover.md`, which also describes the firewall check and the one-click "Allow Oly on my network" fix).
+  `docs/discover.md`, which also describes the firewall check and the one-click "Allow Pisheyar on my network" fix).
 * **Stopping.** The shell asks the engine to exit through `POST /api/desktop/shutdown`, waits 8 s, then kills the process
   tree. If the shell crashes: on Windows it runs inside a job object with kill-on-close; on macOS/Linux the engine runs in
   its own process group and exits when `OLY_PARENT_PID` disappears.
 * **Single instance, tray, window state.** A second launch focuses the first. The tray has *Open* and *Quit*; closing the
   window hides it to the tray (without a tray icon it quits). Window size and position are remembered.
-* **Data folder.** `OLY_DATA` (or `PARDEH_DATA`), else `desktop.json` in the app config folder (`{"data_dir": "D:\\Oly"}`), else
-  the OS application-data folder `Oly`. Never inside the install directory. Models are downloaded at runtime into
+* **Data folder.** `OLY_DATA` (or `PARDEH_DATA`), else `desktop.json` in the app config folder (`{"data_dir": "D:\\Pisheyar"}`), else
+  the OS application-data folder `Oly` (the folder keeps the product's original name on purpose, so a library created before the rename to Pisheyar is found as is). Never inside the install directory. Models are downloaded at runtime into
   `<data>/models`. On first start the engine copies an existing `Pardeh` data folder to `Oly` (atomic, never deleted,
   skipped once `Oly` exists). All `OLY_*` variables are aliases of the original `PARDEH_*` ones; `OLY_*` wins.
+* **Rename from Oly (Windows installer, Linux package).** Tauri names the install folder, the Start-menu entry and the uninstall
+  registration after `productName`, so the first Pisheyar installer would sit beside an old `Oly` install. `installer/hooks.nsh`
+  therefore stops the old engine and runs the old uninstaller silently (`/S /UPDATE`, which keeps app data) before copying;
+  the data in `%APPDATA%\Oly` and `ir.oly.app` is never touched. The `.deb` declares `Conflicts`/`Replaces: oly`. Firewall
+  rules named `Oly (local network)` are removed the next time the local-network fix runs.
 * **Logs.** `backend.log` (and the previous run as `backend.log.1`) in the OS log folder of the app (`ir.oly.app`), which
   the error screen's *Open logs* button opens.
 * **Tools.** The engine puts `<bundle>/ffmpeg` and `<bundle>/tools` (deno) first on `PATH`, so the bundled ffmpeg wins and
   a system ffmpeg is the fallback (`PARDEH_FFMPEG_DIR` overrides the folder). The yt-dlp "Update downloader" button is
-  disabled in the frozen app (it cannot modify its own files); a new Oly release carries the newer yt-dlp. `<bundle>/tinyasr` holds
+  disabled in the frozen app (it cannot modify its own files); a new Pisheyar release carries the newer yt-dlp. `<bundle>/tinyasr` holds
   the `oly-tinyasr` speech helper (1 MB, built from `engines/tinyasr-cli` by `scripts/build_tinyasr.py` on every release runner, then
   `build_sidecar.py --tinyasr-dir`); `OLY_TINYASR` overrides its path. See [models.md](models.md).
 * **Version.** `VERSION` at the repo root is the single source. `python scripts/bump_version.py 0.2.0` rewrites it and
@@ -78,7 +83,7 @@ Regenerate icons from `brand/mark.svg` with `npm run icons` in `desktop/` and th
 1. `python scripts/bump_version.py 0.2.0`, commit.
 2. `git tag v0.2.0 && git push origin dev v0.2.0` (the tag must equal `v` + `VERSION`; the workflow checks it).
 3. `.github/workflows/release.yml` builds Windows (NSIS `.exe` + `.msi`), macOS arm64 (`.dmg`) and Linux
-   (`.AppImage` + `.deb`) and Android (one signed APK per ABI, `Oly_<version>_<abi>.apk` for `arm64-v8a`,
+   (`.AppImage` + `.deb`) and Android (one signed APK per ABI, `Pisheyar_<version>_<abi>.apk` for `arm64-v8a`,
    `armeabi-v7a` and `x86_64`), and creates a **draft** release with all files, `SHA256SUMS` and, when signing is configured,
    `latest.json` (signed for every platform). Review the draft and publish it: running apps update from the published release.
 
@@ -133,7 +138,7 @@ artifact (`android-debug-symbols`, 90 days) for reading crash stacks; they are n
 ## Browser extension in the installer
 
 `desktop/src-tauri/tauri.conf.json` bundles the repo folder `extension/` as the resource `extension/` (next to
-`pardeh-backend/` in the install folder, for example `%LOCALAPPDATA%\Oly\extension`). The engine finds it at
+`pardeh-backend/` in the install folder, for example `%LOCALAPPDATA%\Pisheyar\extension`). The engine finds it at
 `<resource dir>/extension` (`services/browserext.py`, override with `OLY_EXTENSION_DIR`) and shows the real path in
 Settings. A signed Firefox build, when `scripts/sign_firefox_ext.py` produced one (`extension/oly-cookies.xpi`), is
 picked up the same way. Install flow, pairing design and store publishing: `extension/README.md`.

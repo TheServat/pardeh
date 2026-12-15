@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\URL;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Direct fallback host(s) (HUB_API_FALLBACK_HOSTS, for example oly.yaadestan.ir: no Cloudflare, so the apps still reach
+ * Direct fallback host(s) (HUB_API_FALLBACK_HOSTS, for example pisheyar.yaadestan.ir: no Cloudflare, so the apps still reach
  * the server when Cloudflare is blocked). They serve the apps' API (`api/*`) and the health check (`up`) only. The website,
  * admin, OAuth callbacks and email links are 404 there, never redirected, so the fallback cannot be used as a second
  * face of the site (phishing, cache or session confusion). Links generated while serving it point at APP_URL.

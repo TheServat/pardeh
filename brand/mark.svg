@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="oly-title">
-  <title id="oly-title">Oly</title>
-  <!-- Oly mark: the "O" is a speech bubble (subtitles are speech) holding a play symbol. Original artwork.
+  <title id="oly-title">Pisheyar</title>
+  <!-- Pisheyar mark: the "O" is a speech bubble (subtitles are speech) holding a play symbol. Original artwork.
        Glyph-safe: three shapes on integer coordinates, so it reads at 16 px; the highlight only adds depth when large. -->
   <defs>
     <radialGradient id="oly-bg" cx="38%" cy="30%" r="80%">

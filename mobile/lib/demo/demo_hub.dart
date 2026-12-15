@@ -112,7 +112,7 @@ class DemoHubClient extends http.BaseClient {
     final path = request.url.path;
     final body = request is http.Request ? request.body : '';
 
-    if (path.endsWith('/me')) return _json({'id': 1, 'name': 'کاربر نمایشی', 'email': 'demo@oly.ir'});
+    if (path.endsWith('/me')) return _json({'id': 1, 'name': 'کاربر نمایشی', 'email': 'demo@pisheyar.com'});
     if (path.endsWith('/me/logout')) return _json({});
     if (path.endsWith('/me/library')) return _json({'items': [for (final v in _videos) _item(v)], 'cursor': 1, 'has_more': false});
     if (path.contains('/me/library/videos/')) {

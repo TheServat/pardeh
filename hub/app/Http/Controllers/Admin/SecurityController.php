@@ -23,7 +23,7 @@ class SecurityController extends Controller
         $secret = $request->session()->get('totp_pending') ?? Totp::generateSecret();
         $request->session()->put('totp_pending', $secret);
 
-        return view('admin.2fa', ['mode' => 'setup', 'secret' => $secret, 'uri' => Totp::uri($secret, $user->email ?? $user->name, (string) config('app.name', 'Oly'))]);
+        return view('admin.2fa', ['mode' => 'setup', 'secret' => $secret, 'uri' => Totp::uri($secret, $user->email ?? $user->name, (string) config('app.name', 'Pisheyar'))]);
     }
 
     public function confirmSetup(Request $request): RedirectResponse

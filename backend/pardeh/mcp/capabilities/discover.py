@@ -54,7 +54,7 @@ class SummaryContextOut(Out):
 @capability("summary_context", title="Material for writing a summary yourself", scope=Scope.READ, effect=Effect.READ, input=SummaryArgs,
             output=SummaryContextOut, third_party=True)
 def summary_context(ctx, a: SummaryArgs):
-    """The timestamped transcript ([mm:ss] per line, up to 60,000 characters) and the format Oly expects. Write the Markdown yourself, then
+    """The timestamped transcript ([mm:ss] per line, up to 60,000 characters) and the format Pisheyar expects. Write the Markdown yourself, then
     call summary_save. For very long videos summarise part by part (subtitle_get_transcript pages)."""
     from ..capabilities.subtitles import _stamp
     v = ctx.svc.lib.raw_video(a.video_id)

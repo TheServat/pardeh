@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', __('hub.messenger.wait_title', ['name' => __('hub.messenger.'.$provider)]).' · Oly')
+@section('title', __('hub.messenger.wait_title', ['name' => __('hub.messenger.'.$provider)]).' · Pisheyar')
 @section('content')
 <div class="panel narrow" id="messenger-wait" data-status-url="{{ url('/auth/bale/status') }}" data-expires="{{ $expiresIn }}"
      data-expired="{{ __('hub.messenger.expired') }}" data-cancelled="{{ __('hub.messenger.cancelled') }}" data-failed="{{ __('hub.messenger.err_failed', ['name' => __('hub.messenger.'.$provider)]) }}"

@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "app",
-  "description": "The Oly page itself, served by the local engine on a random loopback port. It gets only the update, speech and local-network firewall commands and the folder picker (dialog:allow-open: the user picks, nothing is read), no core, shell, fs or updater-plugin permissions. The remote URL list cannot name the engine's random port, so every command also checks in Rust that the calling page is the engine this app started (app::require_engine_page).",
+  "description": "The Pisheyar page itself, served by the local engine on a random loopback port. It gets only the update, speech and local-network firewall commands and the folder picker (dialog:allow-open: the user picks, nothing is read), no core, shell, fs or updater-plugin permissions. The remote URL list cannot name the engine's random port, so every command also checks in Rust that the calling page is the engine this app started (app::require_engine_page).",
   "windows": ["main"],
   "remote": {
     "urls": ["http://127.0.0.1:*", "http://localhost:*"]

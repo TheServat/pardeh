@@ -10,17 +10,17 @@ class L10nFa extends L10n {
   L10nFa([String locale = 'fa']) : super(locale);
 
   @override
-  String get appName => 'Oly';
+  String get appName => 'Pisheyar';
 
   @override
   String get signInTitle => 'ویدیوهای شما، زیرنویس‌های شما';
 
   @override
   String get signInSubtitle =>
-      'با حساب Oly وارد شوید تا ویدیوهایی را که در برنامهٔ رایانه زیرنویس کرده‌اید ببینید.';
+      'با حساب پیشه‌یار وارد شوید تا ویدیوهایی را که در برنامهٔ رایانه زیرنویس کرده‌اید ببینید.';
 
   @override
-  String get signInButton => 'ورود با حساب Oly';
+  String get signInButton => 'ورود با حساب پیشه‌یار';
 
   @override
   String get signInGoogleHint =>
@@ -60,7 +60,7 @@ class L10nFa extends L10n {
 
   @override
   String get emptyBody =>
-      'در برنامهٔ رایانهٔ Oly برای یک ویدیوی یوتیوب زیرنویس بسازید و با همین حساب وارد شوید. ویدیو اینجا نمایش داده می‌شود.';
+      'در برنامهٔ رایانهٔ پیشه‌یار برای یک ویدیوی یوتیوب زیرنویس بسازید و با همین حساب وارد شوید. ویدیو اینجا نمایش داده می‌شود.';
 
   @override
   String get offlineBanner =>
@@ -254,7 +254,7 @@ class L10nFa extends L10n {
   }
 
   @override
-  String get errNetwork => 'اتصال به سرور Oly برقرار نشد.';
+  String get errNetwork => 'اتصال به سرور پیشه‌یار برقرار نشد.';
 
   @override
   String get errTimeout => 'سرور دیر پاسخ داد.';
@@ -328,7 +328,7 @@ class L10nFa extends L10n {
 
   @override
   String get signInScanHint =>
-      'با گوشی اسکن کنید، آنجا وارد شوید و این تلویزیون را تأیید کنید. یا oly.ir/device را باز کنید و کد را بنویسید.';
+      'با گوشی اسکن کنید، آنجا وارد شوید و این تلویزیون را تأیید کنید. یا pisheyar.com/device را باز کنید و کد را بنویسید.';
 
   @override
   String get modeDualShort => 'EN + فا';
@@ -379,7 +379,8 @@ class L10nFa extends L10n {
   String get replayIntro => 'نمایش دوبارهٔ معرفی';
 
   @override
-  String get replayIntroBody => 'پنج صفحهٔ کوتاه دربارهٔ کار Oly و شروع کار.';
+  String get replayIntroBody =>
+      'پنج صفحهٔ کوتاه دربارهٔ کار پیشه‌یار و شروع کار.';
 
   @override
   String get noMatches => 'چیزی پیدا نشد';
@@ -411,7 +412,7 @@ class L10nFa extends L10n {
   String get getStarted => 'شروع';
 
   @override
-  String get howItWorks => 'Oly چگونه کار می‌کند؟';
+  String get howItWorks => 'پیشه‌یار چگونه کار می‌کند؟';
 
   @override
   String get appearance => 'ظاهر';
@@ -423,7 +424,8 @@ class L10nFa extends L10n {
   String get help => 'راهنما';
 
   @override
-  String get guideHint => 'Oly چیست، ساخت زیرنویس، ورود، پخش‌کننده و رفع مشکل.';
+  String get guideHint =>
+      'پیشه‌یار چیست، ساخت زیرنویس، ورود، پخش‌کننده و رفع مشکل.';
 
   @override
   String get subtitleSettingsHint => 'حالت، سبک، اندازه و جایگاه زیرنویس.';
@@ -460,7 +462,7 @@ class L10nFa extends L10n {
   String get topContributors => 'برترین سازندگان';
 
   @override
-  String get communityMember => 'عضو Oly';
+  String get communityMember => 'عضو پیشه‌یار';
 
   @override
   String get openPost => 'باز کردن';
@@ -525,7 +527,7 @@ class L10nFa extends L10n {
 
   @override
   String get reportBody =>
-      'بگویید مشکل چیست. تیم Oly هر گزارش را بررسی می‌کند.';
+      'بگویید مشکل چیست. تیم پیشه‌یار هر گزارش را بررسی می‌کند.';
 
   @override
   String get reportNote => 'توضیح (اختیاری)';

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Oly</title>
+  <title>Pisheyar</title>
   <style>
     :root { color-scheme: dark; --ink: #0e0c24; --paper: #f6f5ff; --amber: #f59a4e; --indigo: #6a62f0; --coral: #ff8a7a; }
     * { box-sizing: border-box; }
@@ -44,13 +44,13 @@
   <main aria-live="polite">
     <img src="mark.svg" alt="">
     <section class="loading">
-      <h1>Oly</h1>
-      <p>Starting Oly…</p>
+      <h1>Pisheyar</h1>
+      <p>Starting Pisheyar…</p>
       <p class="fa">در حال راه‌اندازی…</p>
       <div class="bar" role="progressbar" aria-label="Starting"></div>
     </section>
     <section class="error" role="alert">
-      <h1>Oly could not start</h1>
+      <h1>Pisheyar could not start</h1>
       <p class="fa">راه‌اندازی انجام نشد</p>
       <div id="hint" class="hint" aria-live="polite"><p id="hint-en"></p><p id="hint-fa" class="fa"></p></div>
       <p id="detail"></p>
@@ -61,7 +61,7 @@
     </section>
   </main>
   <script>
-    // Runs only inside the Oly window (withGlobalTauri). Status comes from the Rust side; asking once on load covers
+    // Runs only inside the Pisheyar window (withGlobalTauri). Status comes from the Rust side; asking once on load covers
     // an event that was sent before this page existed.
     const { invoke } = window.__TAURI__.core;
     const { listen } = window.__TAURI__.event;
@@ -71,28 +71,28 @@
     // What the user should do, per failure code (see BackendError::code in backend.rs). Unknown codes show only the message.
     const HINTS = {
       loopback_blocked: {
-        en: "Oly's engine started, but something on this computer blocks the connection to it. This is almost always antivirus or firewall software. Allow Oly (and its pardeh-backend program) in your antivirus, then press Try again.",
-        fa: "موتور Oly اجرا شد، اما چیزی روی این رایانه اتصال به آن را مسدود می‌کند. معمولاً آنتی‌ویروس یا فایروال است. Oly (و برنامهٔ pardeh-backend) را در آنتی‌ویروس مجاز کنید و «تلاش دوباره» را بزنید.",
+        en: "Pisheyar's engine started, but something on this computer blocks the connection to it. This is almost always antivirus or firewall software. Allow Pisheyar (and its pardeh-backend program) in your antivirus, then press Try again.",
+        fa: "موتور پیشه‌یار اجرا شد، اما چیزی روی این رایانه اتصال به آن را مسدود می‌کند. معمولاً آنتی‌ویروس یا فایروال است. پیشه‌یار (و برنامهٔ pardeh-backend) را در آنتی‌ویروس مجاز کنید و «تلاش دوباره» را بزنید.",
       },
       port_unavailable: {
-        en: "Oly could not open a local port. Another program, or Windows itself (ports reserved for Hyper-V, WSL or Docker), is using them. Close VPN or virtual-machine tools, or restart the computer, then press Try again.",
-        fa: "Oly نتوانست پورت محلی باز کند. برنامهٔ دیگری یا خود ویندوز (پورت‌های رزروشده برای Hyper-V، WSL یا Docker) آن‌ها را گرفته است. ابزارهای VPN یا ماشین مجازی را ببندید یا رایانه را راه‌اندازی دوباره کنید، سپس «تلاش دوباره» را بزنید.",
+        en: "Pisheyar could not open a local port. Another program, or Windows itself (ports reserved for Hyper-V, WSL or Docker), is using them. Close VPN or virtual-machine tools, or restart the computer, then press Try again.",
+        fa: "پیشه‌یار نتوانست پورت محلی باز کند. برنامهٔ دیگری یا خود ویندوز (پورت‌های رزروشده برای Hyper-V، WSL یا Docker) آن‌ها را گرفته است. ابزارهای VPN یا ماشین مجازی را ببندید یا رایانه را راه‌اندازی دوباره کنید، سپس «تلاش دوباره» را بزنید.",
       },
       already_running: {
-        en: "Another Oly engine is already using your data folder. Close it from the Task Manager, then press Try again.",
-        fa: "موتور Oly دیگری از پوشهٔ داده‌های شما استفاده می‌کند. آن را از Task Manager ببندید و «تلاش دوباره» را بزنید.",
+        en: "Another Pisheyar engine is already using your data folder. Close it from the Task Manager, then press Try again.",
+        fa: "موتور پیشه‌یار دیگری از پوشهٔ داده‌های شما استفاده می‌کند. آن را از Task Manager ببندید و «تلاش دوباره» را بزنید.",
       },
       timeout: {
-        en: "Oly took too long to start. Antivirus scans can slow the first start; wait a minute and press Try again. If it keeps happening, allow Oly in your antivirus.",
-        fa: "راه‌اندازی Oly بیش از حد طول کشید. بررسی آنتی‌ویروس می‌تواند اولین اجرا را کند کند؛ یک دقیقه صبر کنید و «تلاش دوباره» را بزنید. اگر تکرار شد، Oly را در آنتی‌ویروس مجاز کنید.",
+        en: "Pisheyar took too long to start. Antivirus scans can slow the first start; wait a minute and press Try again. If it keeps happening, allow Pisheyar in your antivirus.",
+        fa: "راه‌اندازی پیشه‌یار بیش از حد طول کشید. بررسی آنتی‌ویروس می‌تواند اولین اجرا را کند کند؛ یک دقیقه صبر کنید و «تلاش دوباره» را بزنید. اگر تکرار شد، پیشه‌یار را در آنتی‌ویروس مجاز کنید.",
       },
       exited: {
-        en: "The engine stopped right after it started. Antivirus software sometimes removes or blocks it; open the logs to see why, and allow Oly in your antivirus.",
-        fa: "موتور بلافاصله پس از شروع متوقف شد. گاهی آنتی‌ویروس آن را حذف یا مسدود می‌کند؛ دلیل را در گزارش‌ها ببینید و Oly را در آنتی‌ویروس مجاز کنید.",
+        en: "The engine stopped right after it started. Antivirus software sometimes removes or blocks it; open the logs to see why, and allow Pisheyar in your antivirus.",
+        fa: "موتور بلافاصله پس از شروع متوقف شد. گاهی آنتی‌ویروس آن را حذف یا مسدود می‌کند؛ دلیل را در گزارش‌ها ببینید و پیشه‌یار را در آنتی‌ویروس مجاز کنید.",
       },
       stopped: {
-        en: "The engine stopped and Oly could not restart it automatically (it was restarted several times within ten minutes). Press Try again. If it keeps happening, open the logs (backend.log and desktop.log) to see why, and check that antivirus software or an installer is not closing it.",
-        fa: "موتور متوقف شد و Oly نتوانست آن را خودکار دوباره راه‌اندازی کند (در ده دقیقه چند بار راه‌اندازی شد). «تلاش دوباره» را بزنید. اگر تکرار شد، گزارش‌ها (backend.log و desktop.log) را ببینید و مطمئن شوید آنتی‌ویروس یا یک نصب‌کننده آن را نمی‌بندد.",
+        en: "The engine stopped and Pisheyar could not restart it automatically (it was restarted several times within ten minutes). Press Try again. If it keeps happening, open the logs (backend.log and desktop.log) to see why, and check that antivirus software or an installer is not closing it.",
+        fa: "موتور متوقف شد و پیشه‌یار نتوانست آن را خودکار دوباره راه‌اندازی کند (در ده دقیقه چند بار راه‌اندازی شد). «تلاش دوباره» را بزنید. اگر تکرار شد، گزارش‌ها (backend.log و desktop.log) را ببینید و مطمئن شوید آنتی‌ویروس یا یک نصب‌کننده آن را نمی‌بندد.",
       },
     };
     const hint = document.getElementById("hint");

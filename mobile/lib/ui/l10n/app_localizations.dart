@@ -97,7 +97,7 @@ abstract class L10n {
   /// No description provided for @appName.
   ///
   /// In en, this message translates to:
-  /// **'Oly'**
+  /// **'Pisheyar'**
   String get appName;
 
   /// No description provided for @signInTitle.
@@ -109,13 +109,13 @@ abstract class L10n {
   /// No description provided for @signInSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Sign in with your Oly account to see the videos you subtitled on the desktop app.'**
+  /// **'Sign in with your Pisheyar account to see the videos you subtitled on the desktop app.'**
   String get signInSubtitle;
 
   /// No description provided for @signInButton.
   ///
   /// In en, this message translates to:
-  /// **'Sign in with Oly'**
+  /// **'Sign in with Pisheyar'**
   String get signInButton;
 
   /// No description provided for @signInGoogleHint.
@@ -187,7 +187,7 @@ abstract class L10n {
   /// No description provided for @emptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Generate subtitles for a YouTube video in the Oly desktop app and sign in there with the same account. It will show up here.'**
+  /// **'Generate subtitles for a YouTube video in the Pisheyar desktop app and sign in there with the same account. It will show up here.'**
   String get emptyBody;
 
   /// No description provided for @offlineBanner.
@@ -499,7 +499,7 @@ abstract class L10n {
   /// No description provided for @errNetwork.
   ///
   /// In en, this message translates to:
-  /// **'No connection to the Oly server.'**
+  /// **'No connection to the Pisheyar server.'**
   String get errNetwork;
 
   /// No description provided for @errTimeout.
@@ -643,7 +643,7 @@ abstract class L10n {
   /// No description provided for @signInScanHint.
   ///
   /// In en, this message translates to:
-  /// **'Scan with your phone, sign in there and approve this TV. Or open oly.ir/device and type the code.'**
+  /// **'Scan with your phone, sign in there and approve this TV. Or open pisheyar.com/device and type the code.'**
   String get signInScanHint;
 
   /// No description provided for @modeDualShort.
@@ -745,7 +745,7 @@ abstract class L10n {
   /// No description provided for @replayIntroBody.
   ///
   /// In en, this message translates to:
-  /// **'Five short pages about what Oly does and how to start.'**
+  /// **'Five short pages about what Pisheyar does and how to start.'**
   String get replayIntroBody;
 
   /// No description provided for @noMatches.
@@ -805,7 +805,7 @@ abstract class L10n {
   /// No description provided for @howItWorks.
   ///
   /// In en, this message translates to:
-  /// **'How does Oly work?'**
+  /// **'How does Pisheyar work?'**
   String get howItWorks;
 
   /// No description provided for @appearance.
@@ -829,7 +829,7 @@ abstract class L10n {
   /// No description provided for @guideHint.
   ///
   /// In en, this message translates to:
-  /// **'What Oly is, how to make subtitles, sign in, use the player, troubleshooting.'**
+  /// **'What Pisheyar is, how to make subtitles, sign in, use the player, troubleshooting.'**
   String get guideHint;
 
   /// No description provided for @subtitleSettingsHint.
@@ -901,7 +901,7 @@ abstract class L10n {
   /// No description provided for @communityMember.
   ///
   /// In en, this message translates to:
-  /// **'Oly member'**
+  /// **'Pisheyar member'**
   String get communityMember;
 
   /// No description provided for @openPost.
@@ -985,7 +985,7 @@ abstract class L10n {
   /// No description provided for @reportBody.
   ///
   /// In en, this message translates to:
-  /// **'Tell us what is wrong. The Oly team reviews every report.'**
+  /// **'Tell us what is wrong. The Pisheyar team reviews every report.'**
   String get reportBody;
 
   /// No description provided for @reportNote.

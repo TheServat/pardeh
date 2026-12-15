@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', __('hub.forgot').' · Oly')
+@section('title', __('hub.forgot').' · Pisheyar')
 @section('description', __('hub.seo.forgot'))
 @section('content')
 <div class="panel narrow">

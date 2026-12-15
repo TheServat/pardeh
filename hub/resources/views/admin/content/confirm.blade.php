@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', __('moderation.confirm_title').' · Oly')
+@section('title', __('moderation.confirm_title').' · Pisheyar')
 @section('content')
 @include('admin._nav')
 <div class="panel narrow"><h1>{{ __('moderation.confirm_title') }}</h1>

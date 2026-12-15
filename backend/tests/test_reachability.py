@@ -19,7 +19,7 @@ def test_caches_success_and_failure_for_their_ttls():
         calls.append(url)
         return answers[len(calls) - 1]
 
-    site = SiteReachability(urls=("https://oly.ir",), probe=probe, clock=clock)
+    site = SiteReachability(urls=("https://pisheyar.com",), probe=probe, clock=clock)
     assert site.status().reachable and len(calls) == 1
     clock.now += OK_TTL - 1
     assert site.status().reachable and len(calls) == 1  # cached
@@ -29,7 +29,7 @@ def test_caches_success_and_failure_for_their_ttls():
     assert not site.status().reachable and len(calls) == 2
     clock.now += 2
     assert site.status().reachable and len(calls) == 3
-    assert calls == ["https://oly.ir"] * 3  # only the fixed product URL is ever probed
+    assert calls == ["https://pisheyar.com"] * 3  # only the fixed product URL is ever probed
 
 
 def test_force_rechecks_but_not_more_than_every_few_seconds():
@@ -71,7 +71,7 @@ def test_endpoint_uses_injected_probe(tmp_path):
     app = create_app(AppConfig(data_dir=tmp_path / "data"), start_queue=False, site_probe=lambda u: False)
     with TestClient(app) as c:
         r = c.get("/api/system/oly").json()
-    assert r["reachable"] is False and r["via"] is None and r["servers"] == ["https://oly.ir", "https://oly.yaadestan.ir"]
+    assert r["reachable"] is False and r["via"] is None and r["servers"] == ["https://pisheyar.com", "https://pisheyar.yaadestan.ir"]
 
 
 def test_falls_back_to_the_direct_server_when_the_primary_fails():

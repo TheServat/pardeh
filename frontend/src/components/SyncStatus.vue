@@ -6,7 +6,7 @@ import { useHubStatus } from '../lib/hubStatus'
 import Icon from './Icon.vue'
 
 /**
- * Header indicator of the Oly Hub sync: shown only while signed in with sync on. A dot marks trouble (red) or work in
+ * Header indicator of the Pisheyar Hub sync: shown only while signed in with sync on. A dot marks trouble (red) or work in
  * progress (the icon turns); the details live in Settings, so the icon is a link there. No toasts: it is a status, not an event.
  */
 const { status } = useHubStatus()

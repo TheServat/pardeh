@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: Oly Hub API
+  title: Pisheyar Hub API
   version: 1.0.0
   summary: Community subtitles, summaries, chapters and glossaries for videos, plus private per-user sync.
   description: |
@@ -18,7 +18,7 @@ info:
     name: All rights reserved
     identifier: LicenseRef-AllRightsReserved
 servers:
-  - url: https://oly.ir/api/v1
+  - url: https://pisheyar.com/api/v1
     description: Production (default base URL of the apps)
 tags:
   - name: Identity
@@ -544,7 +544,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/DeviceCode' }
-              example: { device_code: 'x7Qm...48chars', user_code: 'BCDF-2345', expires_in: 900, interval: 5, verification_uri: 'https://oly.ir/device' }
+              example: { device_code: 'x7Qm...48chars', user_code: 'BCDF-2345', expires_in: 900, interval: 5, verification_uri: 'https://pisheyar.com/device' }
         '422': { $ref: '#/components/responses/Problem' }
         '429': { $ref: '#/components/responses/Problem' }
   /device/token:
@@ -1126,7 +1126,7 @@ components:
         cover: { type: [string, 'null'] }
         tags: { type: array, items: { type: string } }
         featured: { type: boolean }
-        origin: { type: string, enum: [official, community], description: "official = made by the Oly team (show the Oly badge); community = made by a user (show author and a Community badge)." }
+        origin: { type: string, enum: [official, community], description: "official = made by the Pisheyar team (show the Pisheyar badge); community = made by a user (show author and a Community badge)." }
         author: { type: [object, 'null'], description: "Set for community roadmaps and for promoted ones (original author stays credited); null for plain official ones.", properties: { id: { type: integer }, name: { type: string, description: 'The username.' }, username: { type: [string, 'null'] }, avatar_url: { type: string, format: uri } } }
         counts: { type: object, description: 'Reactions on this roadmap.', properties: { likes: { type: integer }, saves: { type: integer }, comments: { type: integer } } }
         category: { type: [object, 'null'], properties: { id: { type: integer }, slug: { type: string }, name: { type: string } } }

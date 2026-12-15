@@ -3,7 +3,7 @@ name = "oly-tinyasr"
 version = "0.1.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
-description = "Command line helper that runs Telegram's offline tinyasr speech recognizer for Oly (one process per job)"
+description = "Command line helper that runs Telegram's offline tinyasr speech recognizer for Pisheyar (one process per job)"
 publish = false
 
 [dependencies]

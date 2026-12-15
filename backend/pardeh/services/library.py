@@ -169,7 +169,7 @@ class Library:
             return conn.execute("SELECT id FROM videos WHERE youtube_id=?", (yt_id,)).fetchone()["id"]
 
     def add_local_video(self, title: str, duration: float, file_path: str, thumb_path: str | None = None, owned: bool = False) -> int:
-        """`owned`: Oly created the file (upload copy, download), so deleting the video deletes it. In-place files never are."""
+        """`owned`: Pisheyar created the file (upload copy, download), so deleting the video deletes it. In-place files never are."""
         with self.db.tx() as conn:
             cur = conn.execute("INSERT INTO videos(title,duration,file_path,thumb_path,status,owned) VALUES(?,?,?,?,'ready',?)",
                                (title, duration, file_path, thumb_path, 1 if owned else 0))
@@ -253,7 +253,7 @@ class Library:
         root = self.settings.storage_root()
         with self.db.tx() as conn:
             conn.execute("DELETE FROM videos WHERE id=?", (video_id,))
-        # Delete only what Oly created: the video file when `owned` (never an in-place import, even one inside the download
+        # Delete only what Pisheyar created: the video file when `owned` (never an in-place import, even one inside the download
         # folder), and the generated thumbnail; both only below the download folder (scan folders are never written).
         for key in ("file_path", "thumb_path"):
             if key == "file_path" and not row["owned"]:
@@ -329,7 +329,7 @@ class Library:
 
     # ---- subtitles -----------------------------------------------------
     def subtitle_write_path(self, video_id: int, lang: str) -> Path:
-        """Where a track is written: always the download folder. Scan folders are read-only for Oly, and a `subs/<id>`
+        """Where a track is written: always the download folder. Scan folders are read-only for Pisheyar, and a `subs/<id>`
         folder found in one of them belongs to whatever install produced it, not to this database's video ids."""
         return self.settings.storage_root() / "subs" / str(video_id) / f"{lang}.vtt"
 

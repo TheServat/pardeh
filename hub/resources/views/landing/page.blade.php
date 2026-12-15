@@ -16,8 +16,8 @@
     </div>
     <div class="stage reveal" data-d="200" data-tilt>
       <div class="device">
-        <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span dir="ltr">oly — watch</span></div>
-        <img src="/shots/watch.webp" width="1440" height="900" alt="Oly: {{ $s['shots'][1] }}" fetchpriority="high" decoding="async">
+        <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span dir="ltr">Pisheyar — watch</span></div>
+        <img src="/shots/watch.webp" width="1440" height="900" alt="Pisheyar: {{ $s['shots'][1] }}" fetchpriority="high" decoding="async">
       </div>
       <div class="float f1" aria-hidden="true" dir="rtl">{{ $s['subFa'] }}</div>
       <div class="float f2" aria-hidden="true" dir="ltr">{{ $s['subEn'] }}</div>
@@ -66,7 +66,7 @@
     <div class="gallery reveal">
       @foreach ($shots as $k => $n)
         <figure class="pane" role="tabpanel" id="shot-{{ $n }}" aria-labelledby="tab-{{ $n }}" @if ($k !== 1) hidden @endif>
-          <img src="/shots/{{ $n }}.webp" width="1440" height="900" loading="lazy" decoding="async" alt="{{ $s['shots'][$k] }} · Oly">
+          <img src="/shots/{{ $n }}.webp" width="1440" height="900" loading="lazy" decoding="async" alt="{{ $s['shots'][$k] }} · Pisheyar">
         </figure>
       @endforeach
     </div>

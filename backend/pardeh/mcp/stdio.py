@@ -1,5 +1,5 @@
 """`oly-mcp`: the stdio transport. MCP clients (Claude Desktop, Claude Code, Cursor) start this process; it connects to the
-running Oly engine and relays MCP messages both ways, so stdio and HTTP clients are served by the same server.
+running Pisheyar engine and relays MCP messages both ways, so stdio and HTTP clients are served by the same server.
 
 * Engine discovery: `<data>/mcp/engine.json` (written by the engine) plus a health check. If the engine is not running it is
   started (detached, headless, same data folder) unless --no-start; if that fails the error is a plain sentence on stderr.
@@ -50,13 +50,13 @@ def read_token(data_dir: Path, client: str | None, token_file: str | None, envir
         try:
             token = Path(path).read_text("utf-8").strip()
         except OSError:
-            raise LauncherError(f"cannot read the token file for this client ({Path(path).name}). Create the client again in Oly Settings > Agents (MCP).", EXIT_AUTH) from None
+            raise LauncherError(f"cannot read the token file for this client ({Path(path).name}). Create the client again in Pisheyar Settings > Agents (MCP).", EXIT_AUTH) from None
         if token:
             return token
     if env.get("OLY_MCP_TOKEN"):
         return env["OLY_MCP_TOKEN"].strip()
     known = sorted(p.stem for p in (data_dir / "mcp" / "clients").glob("*.token"))
-    hint = f" Known clients: {', '.join(known)}." if known else " Create a client in Oly Settings > Agents (MCP) first."
+    hint = f" Known clients: {', '.join(known)}." if known else " Create a client in Pisheyar Settings > Agents (MCP) first."
     raise LauncherError("no token. Pass --client NAME." + hint, EXIT_USAGE)
 
 
@@ -109,8 +109,8 @@ def ensure_engine(data_dir: Path, autostart: bool, timeout: float = START_TIMEOU
     if port and healthy(port, engine_pid(data_dir)):
         return port
     if not autostart:
-        raise LauncherError("Oly is not running. Start Oly, then try again.")
-    say("Oly is not running; starting it in the background...")
+        raise LauncherError("Pisheyar is not running. Start Pisheyar, then try again.")
+    say("Pisheyar is not running; starting it in the background...")
     proc = start_engine(data_dir)
     end = time.monotonic() + timeout
     while time.monotonic() < end:
@@ -120,9 +120,9 @@ def ensure_engine(data_dir: Path, autostart: bool, timeout: float = START_TIMEOU
         # Exit code 73: another engine holds the data folder (a second launcher won the race, or the desktop app is starting).
         # Keep waiting for that engine to publish its port instead of failing.
         if proc.poll() is not None and proc.returncode != EXIT_ALREADY_RUNNING:
-            raise LauncherError(f"Oly could not start (exit code {proc.returncode}). Start it from the desktop app and try again.")
+            raise LauncherError(f"Pisheyar could not start (exit code {proc.returncode}). Start it from the desktop app and try again.")
         time.sleep(0.4)
-    raise LauncherError("Oly did not become ready in time. Start it from the desktop app and try again.")
+    raise LauncherError("Pisheyar did not become ready in time. Start it from the desktop app and try again.")
 
 
 def preflight(port: int, token: str) -> None:
@@ -138,13 +138,13 @@ def preflight(port: int, token: str) -> None:
                 except ValueError:
                     pass
     except httpx.HTTPError as e:
-        raise LauncherError(f"cannot reach Oly ({type(e).__name__}).") from None
+        raise LauncherError(f"cannot reach Pisheyar ({type(e).__name__}).") from None
     if detail == "mcp_disabled":
-        raise LauncherError("Agents (MCP) are turned off. Turn them on in Oly Settings > Agents (MCP).", EXIT_AUTH)
+        raise LauncherError("Agents (MCP) are turned off. Turn them on in Pisheyar Settings > Agents (MCP).", EXIT_AUTH)
     if status == 401:
-        raise LauncherError("Oly rejected the token (revoked or wrong). Create the client again in Oly Settings > Agents (MCP).", EXIT_AUTH)
+        raise LauncherError("Pisheyar rejected the token (revoked or wrong). Create the client again in Pisheyar Settings > Agents (MCP).", EXIT_AUTH)
     if status in (403, 421):
-        raise LauncherError(f"Oly refused the connection ({detail or status}).")
+        raise LauncherError(f"Pisheyar refused the connection ({detail or status}).")
 
 
 # ---- bridge ----------------------------------------------------------------------------------------------------------
@@ -171,10 +171,10 @@ async def bridge(port: int, token: str) -> None:
 
 
 def main(argv: list[str]) -> int:
-    ap = argparse.ArgumentParser(prog="oly-mcp", description="Connect an MCP client to the running Oly app over stdio.")
-    ap.add_argument("--client", help="name of the client created in Oly Settings > Agents (MCP)")
+    ap = argparse.ArgumentParser(prog="oly-mcp", description="Connect an MCP client to the running Pisheyar app over stdio.")
+    ap.add_argument("--client", help="name of the client created in Pisheyar Settings > Agents (MCP)")
     ap.add_argument("--token-file", help="file holding the client's token (default: from --client)")
-    ap.add_argument("--no-start", action="store_true", help="fail instead of starting Oly when it is not running")
+    ap.add_argument("--no-start", action="store_true", help="fail instead of starting Pisheyar when it is not running")
     args = ap.parse_args(argv)
     try:
         cfg = load_config()

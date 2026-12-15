@@ -134,11 +134,11 @@ class TranslateStartArgs(VideoArgs):
                           "translate_begin/next_batch/submit_batch/commit; 'mcp-sampling' asks the connected client's model.")
 
 
-@capability("translate_start", title="Translate English subtitles to Persian with Oly", scope=Scope.JOBS, effect=Effect.COSTLY, input=TranslateStartArgs,
+@capability("translate_start", title="Translate English subtitles to Persian with Pisheyar", scope=Scope.JOBS, effect=Effect.COSTLY, input=TranslateStartArgs,
             output=JobOut, idempotent=True, long_running=True,
             confirm=lambda ctx, a: llm_confirm(ctx, "translate", a.provider))
 def translate_start(ctx, a: TranslateStartArgs):
-    """Run Oly's own translation job (en to fa) with the chosen provider (default: the saved setting). Generates English
+    """Run Pisheyar's own translation job (en to fa) with the chosen provider (default: the saved setting). Generates English
     first when missing. Paid providers and mcp-sampling need the user's confirmation. To translate with YOUR OWN model instead,
     use translate_begin."""
     return {"job": public_job(ctx.svc.pipes.submit_translate(a.video_id, provider=a.provider))}
@@ -156,10 +156,10 @@ class SummaryStartOut(Out):
     job: dict[str, Any] | None = None
 
 
-@capability("summary_start", title="Summarize a video with Oly", scope=Scope.JOBS, effect=Effect.COSTLY, input=SummaryStartArgs, output=SummaryStartOut,
+@capability("summary_start", title="Summarize a video with Pisheyar", scope=Scope.JOBS, effect=Effect.COSTLY, input=SummaryStartArgs, output=SummaryStartOut,
             idempotent=True, long_running=True, confirm=lambda ctx, a: llm_confirm(ctx, "summary", a.provider))
 def summary_start(ctx, a: SummaryStartArgs):
-    """Make a timestamped Markdown summary with Oly's summary provider. cached=true means a current one already exists.
+    """Make a timestamped Markdown summary with Pisheyar's summary provider. cached=true means a current one already exists.
     To write the summary yourself instead, use summary_context and summary_save."""
     r = ctx.svc.discover.summaries.submit(a.video_id, a.lang, a.length, a.provider, a.force)
     return {"cached": r["cached"], "job": public_job(r["job"]) if r["job"] else None}
@@ -171,8 +171,8 @@ class ChaptersStartArgs(VideoArgs):
     force: bool = False
 
 
-@capability("chapters_start", title="Generate chapters with Oly", scope=Scope.JOBS, effect=Effect.COSTLY, input=ChaptersStartArgs, idempotent=True,
+@capability("chapters_start", title="Generate chapters with Pisheyar", scope=Scope.JOBS, effect=Effect.COSTLY, input=ChaptersStartArgs, idempotent=True,
             long_running=True, confirm=lambda ctx, a: llm_confirm(ctx, "chapters", a.provider))
 def chapters_start(ctx, a: ChaptersStartArgs):
-    """Generate chapters with Oly's summary provider (a job). To write chapters yourself use chapters_save."""
+    """Generate chapters with Pisheyar's summary provider (a job). To write chapters yourself use chapters_save."""
     return {"job": public_job(ctx.svc.discover.chapters.submit(a.video_id, a.lang, a.provider, a.force))}

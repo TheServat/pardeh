@@ -239,13 +239,13 @@ def _m7_translation(c: sqlite3.Connection) -> None:
 
 
 def _m8_hub(c: sqlite3.Connection) -> None:
-    """Oly Hub client: privacy flags per video, sync bookkeeping and change-capture triggers (adapters/hub_schema.py)."""
+    """Pisheyar Hub client: privacy flags per video, sync bookkeeping and change-capture triggers (adapters/hub_schema.py)."""
     from .hub_schema import migrate
     migrate(c)
 
 
 def _m9_owned(c: sqlite3.Connection) -> None:
-    """`owned`: the video file was created by Oly (a download or an upload copy) and may be deleted with the video.
+    """`owned`: the video file was created by Pisheyar (a download or an upload copy) and may be deleted with the video.
     An in-place import is never owned, even when it lies inside the download folder. Existing rows are owned when the
     file sits in `videos/<id>/` or `uploads/` (stored relative to the download folder)."""
     cols = {r["name"] for r in c.execute("PRAGMA table_info(videos)")}

@@ -2,8 +2,8 @@
 
     python scripts/collect_artifacts.py --target macos-arm64 --out release-assets
 
-Oly_<version>_<target>.<ext>, plus the matching .sig when the build was signed for the updater. The generic names
-Tauri uses (for example Oly.app.tar.gz) would collide between the two macOS builds.
+Pisheyar_<version>_<target>.<ext>, plus the matching .sig when the build was signed for the updater. The generic names
+Tauri uses (for example Pisheyar.app.tar.gz) would collide between the two macOS builds.
 """
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ def main() -> int:
     copied = 0
     for folder, pattern, suffix in KINDS:
         for src in sorted((args.bundle_dir / folder).glob(pattern)):
-            name = f"Oly_{version}_{args.target}{suffix}"
+            name = f"Pisheyar_{version}_{args.target}{suffix}"
             shutil.copy2(src, args.out / name)
             sig = src.with_name(src.name + ".sig")
             if sig.is_file():

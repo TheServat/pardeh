@@ -19,14 +19,14 @@ class _Page {
 List<_Page> _pages(bool fa) => fa
     ? [
         _Page('زیرنویس دوزبانه، دربارهٔ هر موضوعی', 'ویدیوهای انگلیسی را با زیرنویس فارسی و انگلیسی هم‌زمان ببینید؛ از برنامه‌نویسی و علوم تا طراحی، موسیقی و کسب‌وکار.', (_) => const _ArtPlayer()),
-        _Page('زیرنویس را روی رایانه می‌سازید', 'برنامهٔ رایانهٔ Oly را از oly.ir نصب کنید، پیوند یوتیوب را بچسبانید، مدل گفتار و ترجمه را انتخاب کنید و تا پایان کار صبر کنید.', (_) => const _ArtDesktop()),
+        _Page('زیرنویس را روی رایانه می‌سازید', 'برنامهٔ رایانهٔ پیشه‌یار را از pisheyar.com نصب کنید، پیوند یوتیوب را بچسبانید، مدل گفتار و ترجمه را انتخاب کنید و تا پایان کار صبر کنید.', (_) => const _ArtDesktop()),
         _Page('با همان حساب وارد شوید', 'با ایمیل، گوگل، تلگرام یا بله وارد شوید و کد این گوشی را در مرورگر تأیید کنید. ویدیو چند ثانیه بعد اینجا می‌آید.', (_) => const _ArtSignIn()),
         _Page('ابزار یادگیری روی تصویر', 'روی واژه بزنید تا معنی‌اش را ببینید، یک خط را تکرار کنید، سرعت را کم کنید و متن کامل را دنبال کنید. افقی که بچرخید تمام‌صفحه می‌شود.', (_) => const _ArtTools()),
         _Page('جامعه، مسیرهای یادگیری و همگام‌سازی', 'از زیرنویس‌های اشتراکی دیگران استفاده کنید، نقشه‌راه‌های ویدیویی را دنبال کنید و روی هر دستگاه از همان جا که مانده‌اید ادامه دهید.', (_) => const _ArtCommunity()),
       ]
     : [
         _Page('Dual subtitles, any subject', 'Watch English videos with English and Persian subtitles at the same time, from programming and science to design, music and business.', (_) => const _ArtPlayer()),
-        _Page('You make the subtitles on the computer', 'Install the Oly desktop app from oly.ir, paste a YouTube link, choose the speech and translation models, and wait for the job to finish.', (_) => const _ArtDesktop()),
+        _Page('You make the subtitles on the computer', 'Install the Pisheyar desktop app from pisheyar.com, paste a YouTube link, choose the speech and translation models, and wait for the job to finish.', (_) => const _ArtDesktop()),
         _Page('Sign in with the same account', 'Sign in with email, Google, Telegram or Bale and approve this phone\'s code in the browser. The video shows up here a few seconds later.', (_) => const _ArtSignIn()),
         _Page('Study tools over the video', 'Tap a word for its meaning, repeat a line, slow the video down and follow the full transcript. Turn the phone for full screen.', (_) => const _ArtTools()),
         _Page('Community, learning paths and sync', 'Use subtitles other people shared, follow video roadmaps, and continue on any device from where you stopped.', (_) => const _ArtCommunity()),
@@ -155,7 +155,7 @@ class _ArtDesktop extends StatelessWidget {
       SizedBox(
         width: 190,
         child: DeviceFrame(
-          label: 'Oly',
+          label: 'Pisheyar',
           child: Column(children: [
             field('youtube.com/watch?v=…', icon: Icons.link_rounded),
             field('Speech model', icon: Icons.graphic_eq_rounded),

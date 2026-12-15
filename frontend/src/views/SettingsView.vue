@@ -345,7 +345,7 @@ const diskUsed = computed(() => (sys.value && sys.value.disk_total ? Math.round(
             <div class="links">
               <a :href="sys.links.repo" target="_blank" rel="noopener noreferrer" @click="openLink($event, 'repo')"><Icon name="external" :size="15" /> {{ t('sourceCode') }}</a>
               <a :href="sys.links.releases" target="_blank" rel="noopener noreferrer" @click="openLink($event, 'releases')"><Icon name="download" :size="15" /> {{ t('releases') }}</a>
-              <a :href="sys.links.site" target="_blank" rel="noopener noreferrer" dir="ltr" @click="openLink($event, 'site')"><Icon name="globe" :size="15" /> oly.ir</a>
+              <a :href="sys.links.site" target="_blank" rel="noopener noreferrer" dir="ltr" @click="openLink($event, 'site')"><Icon name="globe" :size="15" /> pisheyar.com</a>
             </div>
             <LicensesCard :open-link="openLink" />
           </div>

@@ -178,7 +178,7 @@ jobs:
       - name: Smoke test the engine
         run: python scripts/smoke_sidecar.py
 
-      # Optional: sign the Firefox extension (self-distributed) so Oly can open it in one click. Windows build only,
+      # Optional: sign the Firefox extension (self-distributed) so Pisheyar can open it in one click. Windows build only,
       # because AMO accepts a version once. Skipped without the AMO_JWT_* repository secrets.
       - name: Sign the Firefox extension
         if: matrix.os == 'windows-latest' && env.HAS_AMO_KEYS == 'true'
@@ -247,7 +247,7 @@ jobs:
         working-directory: mobile
     env:
       HAS_ANDROID_KEY: ${{ secrets.OLY_ANDROID_KEYSTORE_B64 != '' }}
-      # SHA-256 of the Oly release certificate. A build signed with anything else (the debug key, a wrong secret) fails
+      # SHA-256 of the Pisheyar release certificate. A build signed with anything else (the debug key, a wrong secret) fails
       # below instead of shipping an APK that cannot update the installed app.
       OLY_ANDROID_CERT_SHA256: 52c2b35f76d424be9b14437cbff5897fb9374d384d58e6656b4887239ece82b5
     steps:
@@ -303,9 +303,9 @@ jobs:
             apk="build/app/outputs/flutter-apk/app-$abi-release.apk"
             if [ "$HAS_ANDROID_KEY" = "true" ]; then
               got=$("$apksigner" verify --print-certs "$apk" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)
-              [ "$got" = "$OLY_ANDROID_CERT_SHA256" ] || { echo "$apk is signed with $got, not the Oly release key"; exit 1; }
+              [ "$got" = "$OLY_ANDROID_CERT_SHA256" ] || { echo "$apk is signed with $got, not the Pisheyar release key"; exit 1; }
             fi
-            cp "$apk" "../release-assets/Oly_${ver}_${abi}.apk"
+            cp "$apk" "../release-assets/Pisheyar_${ver}_${abi}.apk"
           done
           ls -l ../release-assets
           rm -f "$RUNNER_TEMP/oly-release.jks" "$RUNNER_TEMP/key.properties"
@@ -365,5 +365,5 @@ jobs:
             gh release upload "$GITHUB_REF_NAME" release-assets/* --clobber   # a re-run replaces files in the same release
           else
             gh release create "$GITHUB_REF_NAME" release-assets/* --draft --verify-tag \
-              --title "Oly $GITHUB_REF_NAME" --generate-notes
+              --title "Pisheyar $GITHUB_REF_NAME" --generate-notes
           fi

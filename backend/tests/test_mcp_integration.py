@@ -401,7 +401,7 @@ async def test_agent_summary_and_word_explanation(on):
         assert (await call(s, "learning_stats")).structuredContent["words"]["saved_total"] == 1
 
 
-# ---- sampling: Oly's own jobs use the connected client's model --------------------------------------------------------------------
+# ---- sampling: Pisheyar's own jobs use the connected client's model --------------------------------------------------------------------
 def fake_model():
     calls = []
 

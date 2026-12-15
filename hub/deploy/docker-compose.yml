@@ -1,4 +1,4 @@
-# Oly Hub on the shared server. Project name `oly`, installed in /opt/oly. No host ports: the existing Caddy
+# Pisheyar Hub on the shared server. Project name `oly`, installed in /opt/oly. No host ports: the existing Caddy
 # (the shared `edge` network) reaches the web container as `oly-hub:80`.
 #   cd /opt/oly && OLY_TAG=<tag> docker compose up -d
 # Memory budget (hard limits): web 32 + app 256 + worker 160 + db 192 = 640 MB ceiling, about 330 MB typical.

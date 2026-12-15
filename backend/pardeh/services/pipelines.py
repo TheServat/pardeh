@@ -312,7 +312,7 @@ class Pipelines:
     # ---- local import --------------------------------------------------
     def import_file(self, path: Path, title: str | None = None, copy: bool = False, owned: bool = False) -> int:
         """`copy`: put a copy in uploads/ (under a name that is not taken) and own it; else index the file in place.
-        `owned` marks a file already created by Oly (the upload route); in-place files are never owned."""
+        `owned` marks a file already created by Pisheyar (the upload route); in-place files are never owned."""
         root = self.settings.storage_root()
         if copy:
             dest, out = create_unique(root / "uploads", path.name)  # never overwrites an earlier upload of the same name

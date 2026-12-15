@@ -1,4 +1,4 @@
-# Oly mobile (Flutter, Android first)
+# Pisheyar mobile (Flutter, Android first)
 
 The phone companion of the desktop app. The owner generates and translates subtitles for a YouTube video on the desktop;
 later, on the phone, the app lists "my videos" and plays the same video in the **official YouTube IFrame player** with
@@ -46,7 +46,7 @@ state machine (`ui/auth_controller.dart`).
 - per-attempt timeout (15 s, 8 s for refreshing an already saved subtitle) that aborts the request;
 - bounded retry (3 attempts) with full jitter for network errors, timeouts, 429 and 502 to 504, honouring `Retry-After`;
   POSTs are retried only when idempotent (sync push carries an `Idempotency-Key`);
-- server failover: `https://oly.ir` first, then `https://oly.yaadestan.ir` (API only, no Cloudflare), the working one is
+- server failover: `https://pisheyar.com` first, then `https://pisheyar.yaadestan.ir` (API only, no Cloudflare), the working one is
   remembered for the session;
 - cancellation: providers cancel their `CancelToken` when disposed (screen closed), which aborts the in-flight request;
 - stale-response guard: a generation counter in the list and subtitle controllers, so an older answer never overwrites a newer one;
@@ -177,7 +177,7 @@ Application id: `ir.oly.oly_mobile`. Icons come from `brand/` (`dart run flutter
 
 - Thumbnails are loaded from YouTube's CDN each time (in-memory image cache only), so they are missing offline.
 - Videos that the owner disabled embedding for cannot play in the IFrame player; the app shows "Open on YouTube".
-- Sign-in needs the Hub's website host (`verification_uri`, normally oly.ir) to be reachable in a browser; the API itself
+- Sign-in needs the Hub's website host (`verification_uri`, normally pisheyar.com) to be reachable in a browser; the API itself
   also works through the fallback host.
 - iOS is not built or tested. Needs a Mac, a bundle id, and the same device flow (no platform code involved).
 - Fonts: Vazirmatn (SIL OFL 1.1, license in `mobile/assets/fonts/OFL-Vazirmatn.txt`).

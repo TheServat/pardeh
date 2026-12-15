@@ -15,7 +15,7 @@ MAX_IMPORT_BYTES = 2_000_000
 
 class TrackArgs(Strict):
     video_id: VideoId
-    lang: Lang = Field("en", description="en = original, fa = Oly's or an agent's Persian track, fa-yt = YouTube machine translation")
+    lang: Lang = Field("en", description="en = original, fa = Pisheyar's or an agent's Persian track, fa-yt = YouTube machine translation")
 
 
 @capability("subtitle_list_tracks", title="List subtitle tracks of a video", scope=Scope.READ, effect=Effect.READ, input=VideoArgs, output=ItemsOut,

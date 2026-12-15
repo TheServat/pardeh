@@ -1,4 +1,4 @@
-"""Build the static Oly landing page (fa at /, en at /en/) into landing/dist.
+"""Build the static Pisheyar landing page (fa at /, en at /en/) into landing/dist.
 
 One template, two languages from src/strings.json. Assets get a content hash in their name so they can be cached for a
 year; the HTML itself is short-lived. Fonts, images and scripts are served from the site; the only external request is
@@ -18,9 +18,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parent
 DIST = ROOT / "dist"
-SITE = "https://oly.ir"
+SITE = "https://pisheyar.com"
 GITHUB = "https://github.com/TheServat/pardeh"
-# Google Analytics 4 measurement id of the oly.ir web stream; loaded only after the visitor accepts (src/consent.js).
+# Google Analytics 4 measurement id of the pisheyar.com web stream; loaded only after the visitor accepts (src/consent.js).
 GA_ID = "G-RXXJDHL8EL"
 FONTS = REPO / "frontend" / "node_modules" / "@fontsource" / "vazirmatn" / "files"
 BG_WORDS = [("planet", "سیاره"), ("habit", "عادت"), ("story", "داستان"), ("dream", "رؤیا"), ("learn", "یادگیری"), ("word", "واژه"),
@@ -182,7 +182,7 @@ def page(s: dict, a: dict) -> str:
         f'tabindex="{0 if k == 1 else -1}" data-shot="{nm}">{e(label)}</button>' for k, (nm, label) in enumerate(zip(SHOTS, s["shots"])))
     panes = "".join(
         f'<figure class="pane" role="tabpanel" id="shot-{nm}" aria-labelledby="tab-{nm}" {"" if k == 1 else "hidden"}>'
-        f'<img src="{a["shot_" + nm]}" width="1440" height="900" loading="lazy" decoding="async" alt="{e(label)} · Oly"></figure>'
+        f'<img src="{a["shot_" + nm]}" width="1440" height="900" loading="lazy" decoding="async" alt="{e(label)} · Pisheyar"></figure>'
         for k, (nm, label) in enumerate(zip(SHOTS, s["shots"])))
 
     pv = s["privacy"]
@@ -215,7 +215,7 @@ def page(s: dict, a: dict) -> str:
         f'<div class="hrow"><span class="av a{k}"></span><span class="ht"><b>{e(t)}</b><small>{e(lang)} · {e(lv)}</small></span><span class="hbtn">{e(hb["use"])}</span></div>'
         for k, (t, lang, lv) in enumerate(hb["rows"]))
     hub_pts = "".join(f'<li><b>{e(t)}</b><span>{e(d)}</span></li>' for t, d in s["hub"])
-    hub_mock = (f'<div class="hubwin" aria-hidden="true"><div class="tb"><i></i><i></i><i></i><span dir="ltr">oly.ir</span><span class="sy">{icon("sync", 16)}</span></div>'
+    hub_mock = (f'<div class="hubwin" aria-hidden="true"><div class="tb"><i></i><i></i><i></i><span dir="ltr">pisheyar.com</span><span class="sy">{icon("sync", 16)}</span></div>'
                 f'<div class="hv"><span class="hthumb"></span><b dir="ltr">{e(hb["video"])}</b></div><p class="hh">{icon("users", 16)}{e(hb["find"])}</p>'
                 f'<div class="hrows"><span class="hsel"></span>{hub_rows}</div></div>')
 
@@ -232,12 +232,12 @@ def page(s: dict, a: dict) -> str:
         f'<span class="os-name">{e(label)}</span><span class="os-file" data-file>&nbsp;</span>'
         f'<span class="os-go">{icon("download", 18)}</span></a>' for k, label in dl)
     ld = [
-        {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Oly", "url": SITE + "/",
+        {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Pisheyar", "url": SITE + "/",
          "applicationCategory": "MultimediaApplication", "operatingSystem": "Windows, macOS, Linux",
          "description": s["description"], "image": SITE + a["cover"], "inLanguage": ["fa", "en"],
          "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
          "author": {"@type": "Person", "name": "Sajjad Servatjoo"}, "downloadUrl": GITHUB + "/releases", "codeRepository": GITHUB},
-        {"@context": "https://schema.org", "@type": "WebSite", "name": "Oly", "url": SITE + "/", "inLanguage": s["lang"]},
+        {"@context": "https://schema.org", "@type": "WebSite", "name": "Pisheyar", "url": SITE + "/", "inLanguage": s["lang"]},
         {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": ans}} for q, ans in s["faq"]]},
     ]
@@ -264,7 +264,7 @@ def page(s: dict, a: dict) -> str:
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Oly">
+<meta property="og:site_name" content="Pisheyar">
 <meta property="og:title" content="{e(s["title"])}">
 <meta property="og:description" content="{e(s["description"])}">
 <meta property="og:url" content="{url}">
@@ -284,8 +284,8 @@ def page(s: dict, a: dict) -> str:
 <div class="wordfield" aria-hidden="true">{wordfield}</div>
 <a class="skip" href="#main">{e(s["skip"])}</a>
 <header class="top" id="top">
-  <a class="brand" href="{s["path"]}" aria-label="Oly"><img src="/favicon.svg" alt="" width="34" height="34"><span dir="ltr">Oly</span></a>
-  <nav class="links" id="nav" aria-label="Oly">{nav}<a class="btn nav-cta" href="#download">{e(s["ctaDownload"])}</a></nav>
+  <a class="brand" href="{s["path"]}" aria-label="Pisheyar"><img src="/favicon.svg" alt="" width="34" height="34"><span dir="ltr">Pisheyar</span></a>
+  <nav class="links" id="nav" aria-label="Pisheyar">{nav}<a class="btn nav-cta" href="#download">{e(s["ctaDownload"])}</a></nav>
   <div class="tools">
     <a class="ghost-btn gh" href="{GITHUB}" rel="noopener" aria-label="GitHub">{icon("github", 20)}</a>
     <a class="ghost-btn lang" href="{s["other"]}" hreflang="{other_lang}" lang="{other_lang}" aria-label="{e(s["otherLabel"])}">{icon("globe", 18)}<span>{e(s["otherLabel"])}</span></a>
@@ -369,8 +369,8 @@ def page(s: dict, a: dict) -> str:
 </main>
 
 <footer class="foot">
-  <a class="brand" href="{s["path"]}"><img src="/favicon.svg" alt="" width="26" height="26" loading="lazy"><span dir="ltr">Oly</span></a>
-  <nav aria-label="Oly">
+  <a class="brand" href="{s["path"]}"><img src="/favicon.svg" alt="" width="26" height="26" loading="lazy"><span dir="ltr">Pisheyar</span></a>
+  <nav aria-label="Pisheyar">
     <a href="{GITHUB}" rel="noopener">GitHub</a><a href="{GITHUB}/releases" rel="noopener">{e(s["nav"][4])}</a>
     <a href="{s["other"]}" hreflang="{other_lang}" lang="{other_lang}">{e(s["otherLabel"])}</a>
   </nav>
@@ -419,7 +419,7 @@ def main() -> None:
     fa = strings["fa"]
     (DIST / "404.html").write_text(
         f'<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-        f'<title>404 · Oly</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="{a["css"]}"></head>'
+        f'<title>404 · Pisheyar</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="{a["css"]}"></head>'
         f'<body class="nf"><main><img src="/favicon.svg" alt="" width="96" height="96"><h1>404</h1><p>{e(fa["notFound"])}</p>'
         f'<a class="btn" href="/">{e(fa["home"])}</a></main></body></html>', "utf-8")
     today = date.today().isoformat()
@@ -433,7 +433,7 @@ def main() -> None:
     feats = "\n".join(f"- {t}: {d}" for _, t, d in en["features"])
     faq = "\n".join(f"- {q} {ans}" for q, ans in en["faq"])
     (DIST / "llms.txt").write_text(
-        f"# Oly\n\n> {en['description']}\n\nOly is a free desktop app (Windows, macOS, Linux) by Sajjad Servatjoo. "
+        f"# Pisheyar\n\n> {en['description']}\n\nPisheyar is a free desktop app (Windows, macOS, Linux) by Sajjad Servatjoo. "
         f"It runs on the user's own computer and needs no account.\n\n## Features\n{feats}\n\n## FAQ\n{faq}\n\n"
         f"## Links\n- [Website (Persian)]({SITE}/)\n- [Website (English)]({SITE}/en/)\n- [Downloads]({GITHUB}/releases)\n- [Source code]({GITHUB})\n", "utf-8")
     print("built", DIST)

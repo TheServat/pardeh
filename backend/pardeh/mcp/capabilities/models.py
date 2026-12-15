@@ -23,7 +23,7 @@ class ModelsOut(Out):
 
 @capability("local_models_list", title="List local models", scope=Scope.READ, effect=Effect.READ, output=ModelsOut)
 def local_models_list(ctx, a):
-    """Speech-to-text and translation models Oly can install on this computer: size, licence, whether it fits this hardware, install state."""
+    """Speech-to-text and translation models Pisheyar can install on this computer: size, licence, whether it fits this hardware, install state."""
     return ctx.svc.pipes.models.list()
 
 

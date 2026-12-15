@@ -60,7 +60,7 @@ def test_no_private_key_material_in_the_repository():
 def _manifest(tmp_path, platforms, *extra):
     import subprocess, sys
     for target, suffix in platforms:
-        (tmp_path / f"Oly_0.2.0_{target}{suffix}.sig").write_text("SIGNATURE-" + target)
+        (tmp_path / f"Pisheyar_0.2.0_{target}{suffix}.sig").write_text("SIGNATURE-" + target)
     return subprocess.run([sys.executable, str(ROOT / "scripts/make_latest_json.py"), "--assets", str(tmp_path), "--repo", "TheServat/pardeh",
                            "--tag", "v0.2.0", *extra], capture_output=True, text=True)
 

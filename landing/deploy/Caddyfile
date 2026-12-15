@@ -1,5 +1,5 @@
-# Static file server for the Oly landing inside the oly-web container. TLS and the public ports are handled by the
-# server's main Caddy, which proxies oly.ir here.
+# Static file server for the Pisheyar landing inside the oly-web container. TLS and the public ports are handled by the
+# server's main Caddy, which proxies pisheyar.com here.
 {
 	admin off
 	auto_https off

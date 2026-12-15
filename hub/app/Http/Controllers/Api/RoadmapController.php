@@ -127,7 +127,7 @@ class RoadmapController extends Controller
         return [
             'id' => $c['id'], 'slug' => $c['slug'], 'url' => Seo::url('fa', '/learn/'.$c['slug']), 'title' => ['fa' => $c['title_fa'], 'en' => $c['title_en']], 'summary' => $c['summary'], 'level' => $c['level'], 'hours' => $c['hours'],
             'cover' => $c['cover'], 'tags' => $c['tags'], 'featured' => $c['featured'],
-            // origin is always present: clients show the Oly badge for "official" and the author for "community" (promoted ones keep their author)
+            // origin is always present: clients show the Pisheyar badge for "official" and the author for "community" (promoted ones keep their author)
             'origin' => $c['origin'], 'author' => $c['author'] === null ? null : ['id' => $c['author']['id'], 'name' => $c['author']['name'], 'username' => $c['author']['username'], 'avatar_url' => url($c['author']['avatar_url'])],
             'counts' => ['likes' => $c['social']['counts']['likes'], 'saves' => $c['social']['counts']['saves'], 'comments' => $c['social']['counts']['comments']],
             'category' => $c['category'], 'learners' => $c['learners'], 'steps_count' => $c['steps'], 'duration_s' => $c['duration_s'], 'published_at' => $c['published_at'],

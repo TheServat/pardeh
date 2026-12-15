@@ -25,6 +25,6 @@ cat <<MSG
 Next:
   1. Edit $BASE/.env on the server: mail (MAIL_*), Google keys if you want Google sign-in.
   2. bash hub/deploy/deploy.sh            (builds, uploads, migrates, starts, checks)
-  3. bash hub/deploy/switch-from-landing.sh   (points oly.ir at the Hub, then removes the temporary landing)
+  3. bash hub/deploy/switch-from-landing.sh   (points pisheyar.com at the Hub, then removes the temporary landing)
   4. Add a daily backup:  0 4 * * * $BASE/backup.sh >> $BASE/backups/backup.log 2>&1
 MSG

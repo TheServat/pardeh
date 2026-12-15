@@ -1,6 +1,6 @@
 import type { CommunityInfo, CommunityLang, CommunityRevision, CommunityTrack, HubStatus } from '../types'
 
-/** Pure helpers of the Oly Hub UI (account card, community picker). No DOM, no network. */
+/** Pure helpers of the Pisheyar Hub UI (account card, community picker). No DOM, no network. */
 
 const ERROR_KEYS: Record<string, string> = {
   hub_unreachable: 'hub_err_unreachable', hub_auth: 'hub_err_auth', hub_rejected: 'hub_err_rejected', hub_quota: 'hub_err_quota', hub_schema: 'hub_err_schema',

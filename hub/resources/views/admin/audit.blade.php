@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Audit log · Oly')
+@section('title', 'Audit log · Pisheyar')
 @section('wrapclass', 'wide')
 @section('content')
 @include('admin._nav')

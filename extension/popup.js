@@ -17,7 +17,7 @@ $('send').addEventListener('click', async () => {
   if (!token || !(port > 0 && port < 65536)) return say(tr('enterToken'), 'err')
   $('send').disabled = true
   try {
-    const engine = await findEngine(api, fetch, { port, preferred: saved.preferred })  // survives an Oly restart on another port
+    const engine = await findEngine(api, fetch, { port, preferred: saved.preferred })  // survives an Pisheyar restart on another port
     if (!engine) return say(tr('notFound'), 'err')
     await api.storage.local.set({ token })
     $('port').value = engine.port

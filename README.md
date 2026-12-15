@@ -1,17 +1,17 @@
-<p align="center"><img src="brand/mark.svg" alt="Oly" width="96" height="96"></p>
+<p align="center"><img src="brand/mark.svg" alt="Pisheyar" width="96" height="96"></p>
 
-<h1 align="center">Oly</h1>
+<h1 align="center">Pisheyar</h1>
 
 <p align="center"><strong>Learn anything from videos, with dual subtitles.</strong><br>
 A private video library and player that downloads, transcribes, translates and teaches on your own computer, plus a community,
 learning roadmaps and an Android app. Languages, programming, science, anything you can learn from a video.</p>
 
 <p align="center">
-  <a href="https://oly.ir"><b>oly.ir</b></a> ·
-  <a href="https://oly.ir/en/">English site</a> ·
-  <a href="https://oly.ir/en/download">Download</a> ·
-  <a href="https://oly.ir/en/learn">Learn</a> ·
-  <a href="https://oly.ir/en/community">Community</a> ·
+  <a href="https://pisheyar.com"><b>pisheyar.com</b></a> ·
+  <a href="https://pisheyar.com/en/">English site</a> ·
+  <a href="https://pisheyar.com/en/download">Download</a> ·
+  <a href="https://pisheyar.com/en/learn">Learn</a> ·
+  <a href="https://pisheyar.com/en/community">Community</a> ·
   <a href="#setup-from-source">Run from source</a> ·
   <a href="docs/packaging.md">Build installers</a>
 </p>
@@ -19,21 +19,21 @@ learning roadmaps and an Android app. Languages, programming, science, anything 
 <p align="center">
   <a href="https://github.com/TheServat/pardeh/actions/workflows/ci.yml"><img src="https://github.com/TheServat/pardeh/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/TheServat/pardeh/releases"><img src="https://img.shields.io/github/v/release/TheServat/pardeh?include_prereleases&label=release&color=f59a4e" alt="Release"></a>
-  <a href="https://oly.ir"><img src="https://img.shields.io/badge/website-oly.ir-e0503f" alt="Website: oly.ir"></a>
+  <a href="https://pisheyar.com"><img src="https://img.shields.io/badge/website-pisheyar.com-e0503f" alt="Website: pisheyar.com"></a>
   <img src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-2b2130" alt="Windows, macOS, Linux, Android">
 </p>
 
-<p align="center"><a href="https://oly.ir"><img src="brand/cover.png" alt="Oly: your videos, with bilingual subtitles" width="880"></a></p>
+<p align="center"><a href="https://pisheyar.com"><img src="brand/cover.png" alt="Pisheyar: your videos, with bilingual subtitles" width="880"></a></p>
 
 <div dir="rtl">
 
-**Oly** برای یادگیری هر موضوعی از ویدیوست: زبان، برنامه‌نویسی، علوم و هر چیز دیگر. لینک یوتیوب را بدهید تا ویدیو دانلود شود،
+**پیشه‌یار** برای یادگیری هر موضوعی از ویدیوست: زبان، برنامه‌نویسی، علوم و هر چیز دیگر. لینک یوتیوب را بدهید تا ویدیو دانلود شود،
 زیرنویس (در صورت نبودن، با تشخیص گفتار روی همین دستگاه) ساخته شود و به فارسی ترجمه شود. زیرنویس فارسی و انگلیسی هم‌زمان نمایش
 داده می‌شوند، با کلیک روی هر واژه معنی آن را می‌بینید و واژگان را با فلش‌کارت مرور می‌کنید. کتابخانه و واژه‌های شما روی کامپیوتر
 خودتان می‌ماند. در وب‌سایت می‌توانید زیرنویس به اشتراک بگذارید، مسیرهای یادگیری را دنبال کنید و در جدول برترین‌ها بالا بروید.
 برنامهٔ اندروید هم دارد.
 
-وب‌سایت: [oly.ir](https://oly.ir) · دانلود: [صفحهٔ دانلود](https://oly.ir/download) · [صفحهٔ نسخه‌ها](https://github.com/TheServat/pardeh/releases)
+وب‌سایت: [pisheyar.com](https://pisheyar.com) · دانلود: [صفحهٔ دانلود](https://pisheyar.com/download) · [صفحهٔ نسخه‌ها](https://github.com/TheServat/pardeh/releases)
 
 </div>
 
@@ -43,15 +43,15 @@ learning roadmaps and an Android app. Languages, programming, science, anything 
 | **Vocabulary and flashcards** | **Settings** |
 | ![Vocabulary](brand/screenshots/vocabulary.webp) | ![Settings](brand/screenshots/settings.webp) |
 
-## What Oly is
+## What Pisheyar is
 
 | Part | What it does |
 |---|---|
-| **Desktop app** (Windows, macOS, Linux) | A local video library and player. Paste a YouTube link (video or playlist) and Oly downloads it with yt-dlp, fetches subtitles, **generates them with a local speech model when none exist**, and translates to Persian. Persian (RTL) and English subtitles show at once; tap a word for its meaning, save it, review with flashcards. Speaking practice, MCP agents, categories, tags, playlists, several library folders, and watching on your phone over the local network (QR token). |
-| **Community** (oly.ir/community) | Share your subtitles and summaries, like, comment, save, and follow contributors. A leaderboard (Solar Hijri months, Tehran time) shows who contributes the most. |
-| **Learn** (oly.ir/learn) | Step-by-step roadmaps for any subject built from videos with dual subtitles: official ones and roadmaps made by the community, with categories, search and per-lesson notes. |
-| **Android app** (`mobile/`) | Your library on the phone with dual subtitles and tap-a-word, the community feed and Learn roadmaps. APK files are on the [download page](https://oly.ir/en/download) (arm64 by default; armeabi-v7a and x86_64 when the release has them). |
-| **Hub and website** (`hub/`) | The Laravel server behind oly.ir: the bilingual site (fa and en), community, Learn, leaderboard, sync between your devices, release mirror and admin panel. **Sign in with Google, Telegram, Bale or email**; the desktop app works without any account. |
+| **Desktop app** (Windows, macOS, Linux) | A local video library and player. Paste a YouTube link (video or playlist) and Pisheyar downloads it with yt-dlp, fetches subtitles, **generates them with a local speech model when none exist**, and translates to Persian. Persian (RTL) and English subtitles show at once; tap a word for its meaning, save it, review with flashcards. Speaking practice, MCP agents, categories, tags, playlists, several library folders, and watching on your phone over the local network (QR token). |
+| **Community** (pisheyar.com/community) | Share your subtitles and summaries, like, comment, save, and follow contributors. A leaderboard (Solar Hijri months, Tehran time) shows who contributes the most. |
+| **Learn** (pisheyar.com/learn) | Step-by-step roadmaps for any subject built from videos with dual subtitles: official ones and roadmaps made by the community, with categories, search and per-lesson notes. |
+| **Android app** (`mobile/`) | Your library on the phone with dual subtitles and tap-a-word, the community feed and Learn roadmaps. APK files are on the [download page](https://pisheyar.com/en/download) (arm64 by default; armeabi-v7a and x86_64 when the release has them). |
+| **Hub and website** (`hub/`) | The Laravel server behind pisheyar.com: the bilingual site (fa and en), community, Learn, leaderboard, sync between your devices, release mirror and admin panel. **Sign in with Google, Telegram, Bale or email**; the desktop app works without any account. |
 
 **Privacy: local-first.** Videos, subtitles, vocabulary and history stay on your computer. Nothing reaches the Hub unless you sign in and
 choose to sync or share, and a video marked private is never published. Subtitle text leaves the machine only if you pick an online
@@ -88,10 +88,10 @@ translation service. Analytics on the public site run only after you accept the 
 | `backend/` | The engine: FastAPI app, job queue, yt-dlp, speech-to-text, translation, learning features (Python) |
 | `frontend/` | The app UI (Vue 3, TypeScript), also served as an installable PWA |
 | `desktop/` | Tauri 2 desktop shell, installers and tray (Rust) |
-| `extension/` | Browser extension that hands YouTube cookies to Oly for the bot check |
-| `hub/` | The Laravel Hub: oly.ir website (fa and en), community, Learn, leaderboard, sign-in, sync, release mirror, admin |
+| `extension/` | Browser extension that hands YouTube cookies to Pisheyar for the bot check |
+| `hub/` | The Laravel Hub: pisheyar.com website (fa and en), community, Learn, leaderboard, sign-in, sync, release mirror, admin |
 | `mobile/` | The Android app (Flutter) |
-| `landing/` | Retired static landing page; oly.ir is now served by `hub/` |
+| `landing/` | Retired static landing page; pisheyar.com is now served by `hub/` |
 | `brand/` | Logo, icons, cover and screenshots (`scripts/render_brand.sh` renders them) |
 | `docs/` | Packaging, updates, pronunciation and other notes |
 
@@ -104,24 +104,24 @@ Whisper and translation models are 0.5 to 2.5 GB each.
 
 | System | File | Notes |
 |---|---|---|
-| Windows 10/11 | `Oly_<version>_windows-x64-setup.exe` (or `.msi`) | Installs for the current user, no administrator rights needed |
-| macOS, Apple silicon | `Oly_<version>_macos-arm64.dmg` | Drag Oly to Applications |
-| macOS, Intel | `Oly_<version>_macos-x64.dmg` | Drag Oly to Applications |
-| Linux | `Oly_<version>_linux-x64.AppImage` or `.deb` | Ubuntu 22.04 or newer and similar |
+| Windows 10/11 | `Pisheyar_<version>_windows-x64-setup.exe` (or `.msi`) | Installs for the current user, no administrator rights needed |
+| macOS, Apple silicon | `Pisheyar_<version>_macos-arm64.dmg` | Drag Pisheyar to Applications |
+| macOS, Intel | `Pisheyar_<version>_macos-x64.dmg` | Drag Pisheyar to Applications |
+| Linux | `Pisheyar_<version>_linux-x64.AppImage` or `.deb` | Ubuntu 22.04 or newer and similar |
 
 * **Windows SmartScreen:** releases that are not code signed show "Windows protected your PC". Click *More info*, then
   *Run anyway*.
-* **macOS first run (unsigned builds):** open the `.dmg`, drag Oly to Applications, then right-click the app, choose
-  *Open*, and confirm. If macOS says the app is damaged, run `xattr -dr com.apple.quarantine /Applications/Oly.app` once.
-* **Linux AppImage:** make it executable and run it: `chmod +x Oly_*.AppImage && ./Oly_*.AppImage`. For the `.deb`:
-  `sudo apt install ./Oly_*.deb`.
+* **macOS first run (unsigned builds):** open the `.dmg`, drag Pisheyar to Applications, then right-click the app, choose
+  *Open*, and confirm. If macOS says the app is damaged, run `xattr -dr com.apple.quarantine /Applications/Pisheyar.app` once.
+* **Linux AppImage:** make it executable and run it: `chmod +x Pisheyar_*.AppImage && ./Pisheyar_*.AppImage`. For the `.deb`:
+  `sudo apt install ./Pisheyar_*.deb`.
 
-Oly keeps its library, database and downloaded models in the system application-data folder (`%APPDATA%\Oly`,
+Pisheyar keeps its library, database and downloaded models in the system application-data folder (`%APPDATA%\Oly`,
 `~/Library/Application Support/Oly`, `~/.local/share/Oly`). Set `OLY_DATA` (or `PARDEH_DATA`) to use another folder. A data folder from the earlier name "Pardeh" is copied once on first start and left in place. Logs are in the system log folder (the start-up error screen has an "Open logs" button). Closing the window keeps Oly running in the tray
 so downloads continue; use the tray icon's *Quit* to exit. The desktop app listens on this computer only until you turn on
 local network access in Settings to watch on your phone.
 
-**Android:** download the APK from the [download page](https://oly.ir/en/download) (arm64 for most phones) and allow installing from
+**Android:** download the APK from the [download page](https://pisheyar.com/en/download) (arm64 for most phones) and allow installing from
 that source when the phone asks. Building installers and APKs yourself and publishing releases: [docs/packaging.md](docs/packaging.md);
 Android build notes are in `docs/mobile.md`. Releases are mirrored by the Hub, which verifies each file against `SHA256SUMS`.
 
@@ -150,11 +150,11 @@ Tests never touch YouTube, Ollama or paid APIs (everything is mocked).
 
 ### YouTube specifics
 
-* yt-dlp needs a JavaScript runtime: `uv sync` installs the `deno` PyPI package into the venv, and Oly puts the venv
+* yt-dlp needs a JavaScript runtime: `uv sync` installs the `deno` PyPI package into the venv, and Pisheyar puts the venv
   `Scripts` folder on PATH for yt-dlp. Settings shows whether deno is found.
 * `bgutil-ytdlp-pot-provider` (PO-token plugin) is installed. For the strongest results also run its token server
   (Docker: `docker run --name bgutil -p 4416:4416 -d brainicism/bgutil-ytdlp-pot-provider`).
-* "Sign in to confirm you're not a bot": give Oly cookies from a **secondary Google account**:
+* "Sign in to confirm you're not a bot": give Pisheyar cookies from a **secondary Google account**:
   Settings -> YouTube cookies (upload/paste `cookies.txt`, or use the companion extension in `extension/`).
   Cookies are stored in `data/cookies.txt`, never logged and never returned by the API.
 * YouTube changes often: Settings -> "Update downloader" upgrades yt-dlp and the plugin without restarting.
@@ -183,7 +183,7 @@ ollama pull translategemma
 
 Subtitle policy: manual YouTube subtitles first; otherwise YouTube's auto-captions (`en-orig`) cleaned into proper cues;
 a local speech model only when no English exists (and per video on request). YouTube's machine-translated Persian is kept as a separate
-track; Oly's own translation is preferred, switchable in the player's CC menu.
+track; Pisheyar's own translation is preferred, switchable in the player's CC menu.
 
 ## Translation providers (Settings)
 
@@ -217,7 +217,7 @@ and safety notes: [docs/discover.md](docs/discover.md).
 
 ## Agents (MCP)
 
-Oly has a built-in [Model Context Protocol](https://modelcontextprotocol.io) server so assistants such as Claude, Cursor
+Pisheyar has a built-in [Model Context Protocol](https://modelcontextprotocol.io) server so assistants such as Claude, Cursor
 or Claude Code can search your library, run jobs and translate with their own model. Off by default, loopback only, one
 token per app with scopes, confirmation for destructive actions and an activity log. Turn it on in
 **Settings > Agents (MCP)**; setup per client, every tool and the security model are in [docs/mcp.md](docs/mcp.md).
@@ -241,7 +241,7 @@ token per app with scopes, confirmation for destructive actions and an activity 
 * **Parakeet TDT 0.6B v3** engine: interface and Settings entry exist, but the sherpa-onnx path is a stub
   (raises "not implemented"); faster-whisper and tinyasr are complete.
 * Whisper on this machine's GPU needs the `cuda` extra; without it `auto` falls back to CPU int8.
-* Oly runs one engine per data folder (a lock file `engine.lock`); a second start exits with a clear message.
+* Pisheyar runs one engine per data folder (a lock file `engine.lock`); a second start exits with a clear message.
 * Changing the download folder does not move existing files: they stay where they are and keep working (the old folder is
   best kept in the library folder list). See [docs/library-folders.md](docs/library-folders.md).
 
@@ -268,15 +268,15 @@ scripts/dev.py                                   # one command dev runner
 7. یادگیری زبان: روی هر کلمهٔ انگلیسی بزنید تا معنی‌اش بیاید و در «واژه‌ها» ذخیره شود؛ مرور با فلش‌کارت و خروجی Anki.
 8. خلاصهٔ مقاله‌ای، فصل‌ها و جست‌وجو در گفتار همهٔ ویدیوها در صفحهٔ تماشا و منوی بالا هستند. مدل هر کار را در تنظیمات انتخاب کنید.
 
-## Oly mobile (Android)
+## Pisheyar mobile (Android)
 
-`mobile/` is a Flutter app for the phone: sign in with your Oly account, see the YouTube videos you subtitled on the desktop,
+`mobile/` is a Flutter app for the phone: sign in with your Pisheyar account, see the YouTube videos you subtitled on the desktop,
 and play them in the official YouTube player with your English and Persian subtitles on top (tap a word for its translation;
 the position syncs back to the desktop). Build with `cd mobile && flutter build apk --debug`. See [docs/mobile.md](docs/mobile.md).
 
-## Oly Hub (community server and website)
+## Pisheyar Hub (community server and website)
 
-`hub/` is the Laravel server behind **oly.ir** (it replaced the old static landing page in `landing/`): shared subtitles with forks
+`hub/` is the Laravel server behind **pisheyar.com** (it replaced the old static landing page in `landing/`): shared subtitles with forks
 and votes, comments, likes, follows and the leaderboard, Learn roadmaps (official and community), search, playlists, private sync
 between your devices, the release mirror, and the bilingual website with an admin panel. Sign-in methods: email, Google, Telegram
 (OpenID Connect) and Bale (bot flow). Public pages are cacheable and cookie-free, with a strict CSP, and Google Analytics loads
@@ -284,7 +284,7 @@ only after consent. Develop with Docker only (`hub/run.sh vendor/bin/phpunit`);
 deploy to the shared server with `hub/deploy/deploy.sh`. Everything about it (deployment, Cloudflare, storage format, search,
 sync protocol, privacy) is in [docs/hub.md](docs/hub.md).
 
-The desktop app connects to it from **Settings, Oly account**: sign in through the browser (device flow, Google works too), and
+The desktop app connects to it from **Settings, Pisheyar account**: sign in through the browser (device flow, Google works too), and
 your subtitles, vocabulary, progress and settings follow you to your other devices and to the phone app. Your own subtitles are
 synced privately to your account (also for videos marked private); only the "share my subtitles" switch publishes them, and
 never for a video marked private. The client side (what is sent, how conflicts resolve, the security rules, the development
@@ -292,14 +292,14 @@ override `OLY_HUB_URL`) is in the "Desktop client" section of [docs/hub.md](docs
 
 ## Brand
 
-`brand/mark.svg` is the Oly mark (the "O" drawn as a speech bubble around a play symbol; readable down to 16 px),
+`brand/mark.svg` is the Pisheyar mark (the "O" drawn as a speech bubble around a play symbol; readable down to 16 px),
 `brand/mark-mono.svg` its single-colour variant, `brand/cover.html` the cover image and `brand/screenshots/` the app
 screenshots (taken from original demo content). `bash scripts/render_brand.sh` renders both with headless Edge/Chrome and installs
 the favicon and PWA icons in `frontend/public`; bump `CACHE` in `frontend/public/sw.js` when an icon changes.
 
 ## License
 
-The Oly desktop application (`backend/`, `frontend/`, `desktop/`, `packaging/`, `scripts/`, `landing/`, `extension/`) is free
+The Pisheyar desktop application (`backend/`, `frontend/`, `desktop/`, `packaging/`, `scripts/`, `landing/`, `extension/`) is free
 software under the **GNU General Public License, version 3 or (at your option) any later version** (GPL-3.0-or-later).
 Copyright (c) 2026 Sajjad Servatjoo. See [LICENSE](LICENSE). The complete corresponding source of every release is in this
 public repository, <https://github.com/TheServat/pardeh> (tag per release); that is also the written source offer GPL

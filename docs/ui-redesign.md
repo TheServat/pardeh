@@ -1,4 +1,4 @@
-# Oly UI redesign
+# Pisheyar UI redesign
 
 ## Audit of the previous UI (problem list)
 

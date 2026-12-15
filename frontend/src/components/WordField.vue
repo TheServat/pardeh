@@ -5,7 +5,7 @@ import { theme } from '../lib/theme'
 import { BG_PAIRS, bgOn, prefersReducedMotion } from '../lib/motion'
 
 /**
- * The Oly background motif: English and Persian subtitle words drift slowly in reading direction; now and then one lights amber and
+ * The Pisheyar background motif: English and Persian subtitle words drift slowly in reading direction; now and then one lights amber and
  * turns into its pair. Only for non-reading surfaces (home hero, empty states, splash), never behind text people have to read.
  * Cost control: frame cap (~20 fps), device-pixel-ratio cap, few words, paused when the tab is hidden or the box is off screen,
  * one still frame under reduced motion, and nothing at all when the user turned the background off.

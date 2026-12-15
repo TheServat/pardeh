@@ -5,7 +5,7 @@ import { toNetscape } from './netscape.js'
 export const PAIR_PATH = '/oly-pair'
 const TIMEOUT_MS = 8000
 
-/** Port of the engine when `url` is exactly the Oly pairing page on 127.0.0.1 (the only page allowed to pair), else null. */
+/** Port of the engine when `url` is exactly the Pisheyar pairing page on 127.0.0.1 (the only page allowed to pair), else null. */
 export function pairingPort(url) {
   let u
   try { u = new URL(url) } catch { return null }
@@ -25,12 +25,12 @@ export async function redeem(fetchFn, port, code) {
   if (res.status === 429) throw new Error('throttled')
   if (!res.ok) throw new Error('refused')
   const body = await res.json()
-  if (body?.app !== 'oly' || typeof body.token !== 'string' || !body.token) throw new Error('refused')  // not an Oly engine
+  if (body?.app !== 'oly' || typeof body.token !== 'string' || !body.token) throw new Error('refused')  // not an Pisheyar engine
   return body.token
 }
 
 /**
- * What the engine at `port` says about itself, or null when nothing Oly answers there. `preferred` is the stable port the
+ * What the engine at `port` says about itself, or null when nothing Pisheyar answers there. `preferred` is the stable port the
  * desktop app tries first on every start (differs from `port` while a fallback port is in use).
  */
 export async function probeEngine(fetchFn, port) {
@@ -39,14 +39,14 @@ export async function probeEngine(fetchFn, port) {
     const res = await fetchFn(`http://127.0.0.1:${port}/api/health`, { signal: AbortSignal.timeout(TIMEOUT_MS) })
     if (!res.ok) return null
     const body = await res.json()
-    if (body?.status !== 'ok' || typeof body.version !== 'string') return null  // not an Oly engine
+    if (body?.status !== 'ok' || typeof body.version !== 'string') return null  // not an Pisheyar engine
     const preferred = Number(body.preferred_port)
     return { port, preferred: preferred > 0 && preferred < 65536 ? preferred : port }
   } catch { return null }
 }
 
 /**
- * Find the engine again after an Oly restart without pairing again: try the stored port, then the stable preferred port
+ * Find the engine again after an Pisheyar restart without pairing again: try the stored port, then the stable preferred port
  * remembered at pairing. Returns { port, preferred } of the first that answers (and stores it), or null.
  */
 export async function findEngine(api, fetchFn, saved) {

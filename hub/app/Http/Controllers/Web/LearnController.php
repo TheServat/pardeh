@@ -204,7 +204,7 @@ class LearnController extends Controller
                 $items[] = ['@type' => 'ListItem', 'position' => ++$n, 'url' => Seo::url($lang, '/learn/'.$r['slug'].'/lesson/'.$st['id']), 'name' => $st['title']];
             }
         }
-        $provider = $r['origin'] === 'official' ? ['@type' => 'Organization', 'name' => (string) Settings::get('site.org_name'), 'url' => Seo::base()] : ['@type' => 'Person', 'name' => $r['author']['name'] ?? 'Oly'];
+        $provider = $r['origin'] === 'official' ? ['@type' => 'Organization', 'name' => (string) Settings::get('site.org_name'), 'url' => Seo::base()] : ['@type' => 'Person', 'name' => $r['author']['name'] ?? 'Pisheyar'];
 
         return array_filter(['@context' => 'https://schema.org', '@type' => 'Course', 'name' => $r['title'], 'description' => $r['summary'] ?: strip_tags($r['description_html']), 'url' => Seo::url($lang, '/learn/'.$r['slug']), 'inLanguage' => $lang,
             'educationalLevel' => $r['level'], 'provider' => $provider, 'image' => $r['cover'], 'timeRequired' => $r['duration_s'] ? 'PT'.max(1, (int) round($r['duration_s'] / 60)).'M' : null,

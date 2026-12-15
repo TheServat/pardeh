@@ -7,6 +7,8 @@ import shutil
 import sys
 from pathlib import Path
 
+# Deliberately NOT renamed with the product (now Pisheyar): it names the user's data folder (%APPDATA%\Oly), so a rename would hide
+# every existing library.
 APP_NAME = "Oly"
 LEGACY_APP_NAME = "Pardeh"  # the data folder name before the product was renamed
 

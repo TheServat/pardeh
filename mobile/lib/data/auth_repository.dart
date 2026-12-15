@@ -35,7 +35,7 @@ class AuthRepository {
   }
 
   Future<DeviceCode> startLogin(String platform, {CancelToken? cancel}) =>
-      _api.startDeviceLogin(deviceName: 'Oly mobile', platform: platform, cancel: cancel);
+      _api.startDeviceLogin(deviceName: 'Pisheyar mobile', platform: platform, cancel: cancel);
 
   /// Polls until the user decides, the code expires or [cancel] fires. On approval the token is stored before returning.
   Future<LoginOutcome> awaitApproval(DeviceCode code, {required CancelToken cancel, DateTime Function()? now}) async {

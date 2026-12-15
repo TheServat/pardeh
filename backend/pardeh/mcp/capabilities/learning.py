@@ -1,4 +1,4 @@
-"""Learning: vocabulary, known words, the review queue and answers, statistics, word meanings (Oly's provider or the agent's own)."""
+"""Learning: vocabulary, known words, the review queue and answers, statistics, word meanings (Pisheyar's provider or the agent's own)."""
 from __future__ import annotations
 
 import re
@@ -129,9 +129,9 @@ def video_comprehension(ctx, a: VideoArgs):
     return ctx.svc.learning.known.comprehension(a.video_id)
 
 
-@capability("word_lookup", title="Look up a word with Oly's provider", scope=Scope.READ, effect=Effect.NETWORK, input=KnownArgs)
+@capability("word_lookup", title="Look up a word with Pisheyar's provider", scope=Scope.READ, effect=Effect.NETWORK, input=KnownArgs)
 def word_lookup(ctx, a: KnownArgs):
-    """The Persian meaning of one English word from Oly's translation provider (cached, with a timeout). To give the meaning yourself,
+    """The Persian meaning of one English word from Pisheyar's translation provider (cached, with a timeout). To give the meaning yourself,
     use word_context and vocabulary_add."""
     return ctx.svc.learning.vocab.lookup(a.word)
 

@@ -55,7 +55,7 @@ const toggleLang = () => setLocale(locale.value === 'fa' ? 'en' : 'fa')
   <header class="app-header" :class="{ scrolled }">
     <router-link to="/" class="brand" :aria-label="t('appName')">
       <img src="/favicon.svg" alt="" width="34" height="34" />
-      <span class="word" dir="ltr">Oly</span>
+      <span class="word" dir="ltr">Pisheyar</span>
     </router-link>
 
     <nav ref="navEl" class="tabs" :aria-label="t('ui_nav')">

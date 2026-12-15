@@ -1,13 +1,13 @@
-# Oly Hub (oly.ir). Replaces the temporary static `oly-web` upstream of the landing. Imported by the existing Caddyfile or
+# Pisheyar Hub (pisheyar.com). Replaces the temporary static `oly-web` upstream of the landing. Imported by the existing Caddyfile or
 # pasted into it (see docs/hub.md, "Existing server"). The upstream name `oly-hub` is the Hub's web container alias.
-oly.ir, http://oly.ir {
+pisheyar.com, http://pisheyar.com {
 	# HTTPS only (see landing/deploy/oly.caddy): plain-http visitors are redirected, read from Cloudflare's Cf-Visitor
 	# so a "Flexible" origin connection never loops.
 	@insecure {
 		protocol http
 		not header_regexp Cf-Visitor "https"
 	}
-	redir @insecure https://oly.ir{uri} 308
+	redir @insecure https://pisheyar.com{uri} 308
 
 	encode zstd gzip
 	header {
@@ -40,7 +40,7 @@ oly.ir, http://oly.ir {
 # fix; use this only if you also own and have checked all the other sites. With it, Caddy forwards the real visitor in
 # X-Forwarded-For and the app needs no change.
 
-# Optional, only if www.oly.ir has a DNS record:
-# www.oly.ir {
-# 	redir https://oly.ir{uri} permanent
-# }
+# www redirects to the apex (needs a DNS record for www.pisheyar.com):
+www.pisheyar.com {
+	redir https://pisheyar.com{uri} permanent
+}

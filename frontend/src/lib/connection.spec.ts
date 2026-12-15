@@ -21,15 +21,15 @@ describe('connection status', () => {
     expect(backend.value).toBe('connected')
     expect(toasts).toHaveLength(0)
   })
-  it('shows whether oly.ir is reachable, as the engine reports it', async () => {
+  it('shows whether pisheyar.com is reachable, as the engine reports it', async () => {
     const f = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ reachable: true }) })
     vi.stubGlobal('fetch', f)
     await checkSite(true)
     expect(site.value).toBe('reachable')
     expect(f.mock.calls[0][0]).toBe('/api/system/oly?force=true')
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ reachable: true, via: 'https://oly.yaadestan.ir' }) }))
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ reachable: true, via: 'https://pisheyar.yaadestan.ir' }) }))
     await checkSite(true)
-    expect(site.value).toBe('reachable'); expect(siteVia.value).toBe('https://oly.yaadestan.ir')  // Cloudflare blocked: fallback
+    expect(site.value).toBe('reachable'); expect(siteVia.value).toBe('https://pisheyar.yaadestan.ir')  // Cloudflare blocked: fallback
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ reachable: false }) }))
     await checkSite(true)
     expect(site.value).toBe('unreachable')

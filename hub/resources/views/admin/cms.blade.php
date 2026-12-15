@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Landing '.$lang.' · Oly')
+@section('title', 'Landing '.$lang.' · Pisheyar')
 @section('wrapclass', 'wide')
 @section('content')
 @include('admin._nav')

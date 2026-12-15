@@ -3,7 +3,7 @@
   "private": true,
   "license": "GPL-3.0-or-later",
   "version": "0.1.0",
-  "description": "Tauri shell for Oly",
+  "description": "Tauri shell for Pisheyar",
   "scripts": {
     "tauri": "tauri",
     "icons": "tauri icon ../brand/mark.svg",

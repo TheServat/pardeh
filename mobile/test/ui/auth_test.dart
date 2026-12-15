@@ -8,7 +8,7 @@ import 'package:oly_mobile/ui/providers.dart';
 
 import '../support/fakes.dart';
 
-Map<String, Object?> codeJson() => {'device_code': 'd' * 48, 'user_code': 'BCDF-2345', 'expires_in': 900, 'interval': 5, 'verification_uri': 'https://oly.ir/device'};
+Map<String, Object?> codeJson() => {'device_code': 'd' * 48, 'user_code': 'BCDF-2345', 'expires_in': 900, 'interval': 5, 'verification_uri': 'https://pisheyar.com/device'};
 
 class Harness {
   Harness(this.http, {String? token}) {
@@ -78,7 +78,7 @@ void main() {
     await f;
     expect(h.state.isSignedIn, isTrue);
     expect(h.tokens.token, 'secret-token');
-    expect(h.opened.single.toString(), 'https://oly.ir/device?code=BCDF-2345');
+    expect(h.opened.single.toString(), 'https://pisheyar.com/device?code=BCDF-2345');
     expect(polls, 3);
     expect(http.to('device/code').single.headers.containsKey('Authorization'), isFalse);
   });

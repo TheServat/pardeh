@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Oly",
+  "productName": "Pisheyar",
   "version": "0.1.0",
   "identifier": "ir.oly.app",
   "build": {
@@ -11,7 +11,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Oly",
+        "title": "Pisheyar",
         "width": 1280,
         "height": 800,
         "minWidth": 900,
@@ -33,7 +33,7 @@
     "licenseFile": "../../LICENSE",
     "category": "Video",
     "shortDescription": "Local video library with Persian and English subtitles",
-    "longDescription": "Oly downloads videos with yt-dlp, creates or fetches subtitles, translates them and plays Persian and English subtitles together. Everything runs on your computer.",
+    "longDescription": "Pisheyar downloads videos with yt-dlp, creates or fetches subtitles, translates them and plays Persian and English subtitles together. Everything runs on your computer.",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -68,7 +68,9 @@
     },
     "linux": {
       "deb": {
-        "section": "video"
+        "section": "video",
+        "conflicts": ["oly"],
+        "replaces": ["oly"]
       }
     },
     "createUpdaterArtifacts": true

@@ -64,7 +64,7 @@ class Settings(BaseModel):
     subscription_check_hours: float = Field(6.0, ge=0.25, le=168)
     lan_access: bool = False  # open the LAN listener on the next start; every remote request then needs the access token
     lan_port: int = Field(47865, ge=1024, le=65535)  # stable port of the LAN listener (a free one is used when it is taken)
-    # Oly Hub (services/hub). Consent switches; the account itself is the sign-in state, not a setting.
+    # Pisheyar Hub (services/hub). Consent switches; the account itself is the sign-in state, not a setting.
     hub_sync: bool = True  # sync my data between my devices (needs an account)
     share_subtitles: bool = True  # share what I generate with the community, except videos marked private
     hub_community: bool = True  # look up community subtitles for YouTube videos

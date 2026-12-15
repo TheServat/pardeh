@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useId } from 'vue'
-/** The Oly mark (speech-bubble O around a play symbol) as inline SVG, so loaders can animate its parts. */
+/** The Pisheyar mark (speech-bubble O around a play symbol) as inline SVG, so loaders can animate its parts. */
 defineProps<{ size?: number; sweep?: boolean }>()
 const uid = useId()
 </script>

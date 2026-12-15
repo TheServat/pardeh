@@ -77,7 +77,7 @@ class Services:
         self.bus = EventBus()
         self.queue = JobQueue(self.db, self.bus, lambda: {"net": self.settings.get().max_concurrent_downloads, "gpu": 1, "media": 1, "hub": 1})
         self.dl = dl
-        self.ytdlp = YtdlpUpdater(dl, cfg.data_dir / "ytdlp", wheel_mode=runtime.is_frozen())  # yt-dlp updates without an Oly release
+        self.ytdlp = YtdlpUpdater(dl, cfg.data_dir / "ytdlp", wheel_mode=runtime.is_frozen())  # yt-dlp updates without a Pisheyar release
         self.providers = ExtraProviders()  # plug-in providers (the MCP layer registers "mcp-sampling" and "agent")
         self.pipes = Pipelines(cfg, self.lib, self.settings, self.queue, dl, self.cookies, stt_factory, translator_factory, providers=self.providers)
         self.discover = DiscoverServices(cfg, self.db, self.lib, self.settings, self.queue, self.pipes, dl, self.cookies, self.providers)
@@ -645,7 +645,7 @@ def create_app(cfg: AppConfig | None = None, downloader: Downloader | None = Non
 
     @api.get("/system/oly")
     def oly_reachability(force: bool = False):
-        """Whether oly.ir answers from this computer (cached, single flight; see services/reachability.py)."""
+        """Whether pisheyar.com answers from this computer (cached, single flight; see services/reachability.py)."""
         r = site.status(force=force)
         return {"reachable": r.reachable, "checked_at": r.checked_at, "via": r.via, "servers": list(brand.SERVERS)}
 
@@ -699,7 +699,7 @@ def create_app(cfg: AppConfig | None = None, downloader: Downloader | None = Non
     app.include_router(ytdlp_api.build_router(svc.ytdlp))  # downloader status, check, update (services/ytdlp_update.py)
     app.include_router(discover_api.build_router(svc.discover))  # summaries, chapters, search, subscriptions, models
     app.include_router(local_models_api.build_router(svc.pipes.models))  # local model manager (Settings > Models)
-    app.include_router(hub_api.build_router(svc.hub, bool(launch_token)))  # Oly account, sync, community subtitles
+    app.include_router(hub_api.build_router(svc.hub, bool(launch_token)))  # Pisheyar account, sync, community subtitles
     app.include_router(lan_api.build_router(svc.discover.lan))  # LAN access token and QR
     app.include_router(stats_api.build_router(svc.learning.stats))  # statistics page
     app.include_router(translate_router(svc))  # glossary and translation info (api/translate_api.py)

@@ -7,7 +7,7 @@ import Icon from './Icon.vue'
 
 /**
  * Header status: the dot shows the engine (green connected, amber reconnecting, red disconnected), the glyph shows access to
- * the Oly server (oly.ir, or the direct fallback when Cloudflare is blocked; wifi, crossed wifi when neither answers, dimmed while unknown). A polite live region announces changes
+ * the Pisheyar server (pisheyar.com, or the direct fallback when Cloudflare is blocked; wifi, crossed wifi when neither answers, dimmed while unknown). A polite live region announces changes
  * only; no toast is ever involved.
  */
 const open = ref(false)

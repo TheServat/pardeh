@@ -1,6 +1,6 @@
-"""Can this computer reach the Oly server? Shown by the header connection icon.
+"""Can this computer reach the Pisheyar server? Shown by the header connection icon.
 
-The addresses are the fixed product servers (brand.SERVERS: oly.ir behind Cloudflare, then the direct fallback), tried in
+The addresses are the fixed product servers (brand.SERVERS: pisheyar.com behind Cloudflare, then the direct fallback), tried in
 order; nothing from the client is ever fetched, so this is not an SSRF surface. One check runs at a time (single flight under a lock); callers in between get the cached answer, which lives
 60 s after a success and 20 s after a failure, so a page full of polling tabs costs at most one request a minute.
 """

@@ -11,14 +11,14 @@ const QUIT_ID: &str = "quit";
 const UPDATE_ID: &str = "update";
 
 pub fn create(app: &AppHandle) -> tauri::Result<()> {
-    let open = MenuItem::with_id(app, OPEN_ID, "Open Oly", true, None::<&str>)?;
+    let open = MenuItem::with_id(app, OPEN_ID, "Open Pisheyar", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, QUIT_ID, "Quit", true, None::<&str>)?;
     let separator = PredefinedMenuItem::separator(app)?;
     let update = MenuItem::with_id(app, UPDATE_ID, "Check for updates", true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&open, &update, &separator, &quit])?;
 
     let mut tray = TrayIconBuilder::with_id("oly")
-        .tooltip("Oly")
+        .tooltip("Pisheyar")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id().as_ref() {

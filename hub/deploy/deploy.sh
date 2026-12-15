@@ -49,5 +49,5 @@ echo "    live: $TS (previous: ${PREV:-none})"
 docker compose ps --format 'table {{.Name}}\t{{.Status}}'
 REMOTE
 
-echo "==> checking https://oly.ir/up"
-if curl -fsS --max-time 15 -o /dev/null https://oly.ir/up; then echo "    OK (once oly.ir points at the Hub)"; else echo "    not answering through Caddy yet: run switch-from-landing.sh if you have not" >&2; fi
+echo "==> checking https://pisheyar.com/up"
+if curl -fsS --max-time 15 -o /dev/null https://pisheyar.com/up; then echo "    OK (once pisheyar.com points at the Hub)"; else echo "    not answering through Caddy yet: run switch-from-landing.sh if you have not" >&2; fi

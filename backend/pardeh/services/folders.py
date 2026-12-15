@@ -1,7 +1,7 @@
 """The library folder list: one download folder plus any number of scan folders.
 
 * The download folder (`Settings.storage_root`) receives new downloads, uploads, thumbnails, exports; it is the only folder
-  Oly writes to or deletes from. Every other folder is read-only for Oly: rescans index its video files in place.
+  Pisheyar writes to or deletes from. Every other folder is read-only for Pisheyar: rescans index its video files in place.
 * A save replaces the whole list at once and must name the revision it was made from (`rev`). Two quick saves, two tabs or
   a stale screen therefore never interleave: the check and the write happen under the settings lock (compare-and-set), the
   loser gets a 409 with the current list.

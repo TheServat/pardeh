@@ -84,7 +84,7 @@ def library_add_youtube(ctx, a: AddYoutubeArgs):
 class ImportArgs(Strict):
     path: str = Field(max_length=1024, description="Absolute path of a video file on this computer (mp4, mkv, webm, mov, avi, m4v)")
     title: str | None = Field(None, max_length=300)
-    copy_file: bool = Field(False, description="Copy the file into Oly's storage instead of using it where it is")
+    copy_file: bool = Field(False, description="Copy the file into Pisheyar's storage instead of using it where it is")
 
 
 class IdOut(Out):
@@ -286,13 +286,13 @@ class SubUpdateArgs(SubIdArgs):
 
 @capability("subscription_list", title="List subscriptions", scope=Scope.READ, effect=Effect.READ, output=ItemsOut, third_party=True)
 def subscription_list(ctx, a):
-    """Channels and playlists Oly follows, with their state and last check."""
+    """Channels and playlists Pisheyar follows, with their state and last check."""
     return page(ctx.svc.discover.subs.list())
 
 
 @capability("subscription_add", title="Subscribe to a channel or playlist", scope=Scope.JOBS, effect=Effect.NETWORK, input=SubAddArgs, idempotent=True)
 def subscription_add(ctx, a: SubAddArgs):
-    """Follow a YouTube channel or playlist: Oly checks it regularly and downloads new videos."""
+    """Follow a YouTube channel or playlist: Pisheyar checks it regularly and downloads new videos."""
     return {"subscription": ctx.svc.discover.subs.add(a.url, a.max_height, a.auto_subs, a.translate, a.backfill)}
 
 

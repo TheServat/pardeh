@@ -1,9 +1,9 @@
-# Oly Hub
+# Pisheyar Hub
 
 > Licence: the Hub is proprietary (all rights reserved, see `hub/LICENSE`) and is not covered by the GPL-3.0-or-later
 > that applies to the desktop app. The two communicate only over HTTP; no Hub code is linked into the desktop.
 
-The Hub is the community server for the Oly desktop app, running at **oly.ir**: shared subtitles and summaries, forks and
+The Hub is the community server for the Pisheyar desktop app, running at **pisheyar.com**: shared subtitles and summaries, forks and
 votes, playlists, a leaderboard, private sync between a person's own devices, and the website (landing, downloads, admin).
 It lives in `hub/` (Laravel 12, PHP 8.3). Production runs PostgreSQL 16; MySQL 8 / MariaDB 10.6 and SQLite work too.
 
@@ -39,11 +39,11 @@ Memory: hard limits add up to 640 MB, typical use is about 330 MB. php-fpm runs 
    `HUB_TRUSTED_PROXIES`) and copies the helper scripts. It never edits ufw, sshd, the proxy, other containers or system packages.
 3. Edit `/opt/oly/.env`: mail (`MAIL_*`) and, optionally, `GOOGLE_CLIENT_ID/SECRET`. On a server created before the security
    hardening also add `SESSION_SECURE_COOKIE=true`, `SESSION_ENCRYPT=true` (existing sessions end once) and
-   `HUB_API_FALLBACK_HOSTS=oly.yaadestan.ir`; `APP_DEBUG` must be `false`. New servers get these from `.env.production.example`.
+   `HUB_API_FALLBACK_HOSTS=pisheyar.yaadestan.ir`; `APP_DEBUG` must be `false`. New servers get these from `.env.production.example`.
 4. `bash hub/deploy/deploy.sh` builds both images, uploads them, takes a database dump, runs migrations in a one-off
    container, starts the stack, waits for health and **rolls back automatically** if the check fails. The newest 3 images are
    kept. Run it again for every release.
-5. `bash hub/deploy/switch-from-landing.sh` changes `reverse_proxy oly-web:80` to `oly-hub:80` in the oly.ir block of
+5. `bash hub/deploy/switch-from-landing.sh` changes `reverse_proxy oly-web:80` to `oly-hub:80` in the pisheyar.com block of
    `/opt/edge/Caddyfile` (backup first, in-place write because the file is bind-mounted), runs `caddy validate`, a graceful
    `caddy reload`, checks the site, and removes the temporary `oly-landing` project. Any failure restores the backup. This is the
    only step that edits a file outside `/opt/oly`; run it yourself when you are ready.
@@ -69,21 +69,21 @@ The Caddy-side alternative is documented at the bottom of `hub/deploy/oly.caddy`
 global options block at the top of the shared Caddyfile, not a site block) and changes how every site on that Caddy treats
 `X-Forwarded-*`, so the app-side handling above is the supported way and no Caddy change is needed.
 
-### Direct fallback host (oly.yaadestan.ir)
+### Direct fallback host (pisheyar.yaadestan.ir)
 
-A second name, `oly.yaadestan.ir` (A record to the server, **no Cloudflare**), lets the apps reach the Hub when Cloudflare is
-blocked; the apps try `https://oly.ir` first, then this host. It serves **the API only**:
+A second name, `pisheyar.yaadestan.ir` (A record to the server, **no Cloudflare**), lets the apps reach the Hub when Cloudflare is
+blocked; the apps try `https://pisheyar.com` first, then this host. It serves **the API only**:
 
-- `HUB_API_FALLBACK_HOSTS=oly.yaadestan.ir` (exact host names, comma separated). On such a host the Hub answers `/api/*` and `/up`;
+- `HUB_API_FALLBACK_HOSTS=pisheyar.yaadestan.ir` (exact host names, comma separated). On such a host the Hub answers `/api/*` and `/up`;
   every other path (landing, downloads, login, admin, OAuth callbacks, e-mail links, `robots.txt`) is **404, never a redirect**
   (`FallbackHostGuard`, before anything else). Links generated while serving it (for example the device-login `verification_uri`)
   point at `APP_URL`. Plain http on this host redirects to https on the same name only; any other unknown Host still goes to `APP_URL`.
 - Caddy: `hub/deploy/oly-fallback.caddy` proxies `/api/*` and `/up` to `oly-hub:80` and answers 404 for the rest (before the Hub switch
   only `/up` answers "ok"). `switch-from-landing.sh` replaces the block in `/opt/edge/Caddyfile` with this file in the same step as
-  the oly.ir switch (one backup, `caddy validate`, graceful reload, checks that `/up` answers and `/` is 404, automatic rollback).
+  the pisheyar.com switch (one backup, `caddy validate`, graceful reload, checks that `/up` answers and `/` is 404, automatic rollback).
 - Client address: the peer is Caddy and Cloudflare is not involved, so only Caddy's `X-Forwarded-For` counts and `CF-Connecting-IP`
   is ignored on this host (a client could send a fake one directly). Do not add `trusted_proxies` for this site.
-- On an existing server add `HUB_API_FALLBACK_HOSTS=oly.yaadestan.ir` to `/opt/oly/.env` and restart (`docker compose up -d`).
+- On an existing server add `HUB_API_FALLBACK_HOSTS=pisheyar.yaadestan.ir` to `/opt/oly/.env` and restart (`docker compose up -d`).
 
 ### Security notes
 
@@ -146,7 +146,7 @@ table strategy automatically. With Cloudflare in front, add the `.htaccess` snip
 
 ## Cloudflare
 
-- DNS: `oly.ir` proxied (orange cloud). SSL/TLS mode **Full (strict)** with an Origin CA certificate on the origin, or the mode
+- DNS: `pisheyar.com` proxied (orange cloud). SSL/TLS mode **Full (strict)** with an Origin CA certificate on the origin, or the mode
   you already use for the other sites on this server. Always Use HTTPS on; HSTS stays in the app and Caddy.
 - Cache Rules: **bypass cache** for `/api/*`, `/admin*`, `/login`, `/register`, `/auth/*`, `/device*`, `/account*`, `/sync*`,
   `/kelid/*`, `/forgot-password`, `/reset-password/*`, `/email/*`. Everything else is anonymous and may be cached; the app already
@@ -164,7 +164,7 @@ table strategy automatically. With Cloudflare in front, add the `.htaccess` snip
 **Mail**: set `MAIL_HOST/PORT/USERNAME/PASSWORD/FROM_ADDRESS` in `.env` (any SMTP). Sign-up verification and password reset
 depend on it. Without it mails go to the log only.
 
-**Google sign-in**: create an OAuth client (type Web), authorised redirect URI `https://oly.ir/auth/google/callback`, put the id and
+**Google sign-in**: create an OAuth client (type Web), authorised redirect URI `https://pisheyar.com/auth/google/callback`, put the id and
 secret in `.env`. When they are empty the button is hidden. Google accounts are linked to an existing user only by an email Google has verified, and never by an unverified one (see "Security notes").
 
 **Kelid (puzzle captcha)** replaces Cloudflare Turnstile completely; there is no Turnstile code, script or CSP entry. The Hub
@@ -200,7 +200,7 @@ created** and the page explains that the phone number is needed to avoid a secon
 1. The browser asks for a one-time request (`POST /auth/bale/start`). The page shows a button (`https://ble.ir/<bot>?start=<nonce>`)
    and, on desktop only, a QR code with the same link. Phones open the Bale app directly and show no QR.
 2. The bot gets `/start <nonce>`. A new person is asked to share the contact (request_contact button); a known person skips this.
-3. The bot shows "Sign in to Oly on Chrome / Windows / IP 203.0.x.x, account S*** (a***@e***)?" with Confirm and Cancel.
+3. The bot shows "Sign in to Pisheyar on Chrome / Windows / IP 203.0.x.x, account S*** (a***@e***)?" with Confirm and Cancel.
 4. The page polls (`/auth/bale/status`, also at once when the tab becomes visible again) and, once confirmed, posts
    `/auth/bale/complete` to finish the session. In the device flow the user then lands back on the `/device` approval step.
 
@@ -241,14 +241,14 @@ run after the commit with a 4 s connect and 8 s total timeout and two retries wi
   password for sensitive actions), and account deletion asks for the word `DELETE` instead of a password.
 - Unlinking is refused when it is the last way to sign in (identities + Google + a usable password; audit `user.identity_unlinked`).
 - **Residual risk:** carriers recycle phone numbers, and a messenger-verified phone match is treated as the same person. Whoever
-  gets a recycled number and a messenger account on it can sign in to the previous owner's Oly account that holds that number.
+  gets a recycled number and a messenger account on it can sign in to the previous owner's Pisheyar account that holds that number.
   Mitigations: the account is shown before completing, every link is audited, and linking the same messenger twice is refused. Owners
   who want more can require a password-protected account to confirm by email first.
 
 ### Owner steps
 
 1. **Telegram.** In @BotFather create (or pick) the bot, then open the bot, **Login Widget** (Bot Settings): add the origin
-   `https://oly.ir` and the redirect URL exactly `https://oly.ir/auth/telegram/callback` under **Allowed URLs**, and keep the default
+   `https://pisheyar.com` and the redirect URL exactly `https://pisheyar.com/auth/telegram/callback` under **Allowed URLs**, and keep the default
    RS256. Copy the **Client ID** (the bot id) and **Client Secret** from the same screen (this is not the bot token). Set the bot's
    name, description and picture with `/setname`, `/setdescription`, `/setuserpic`.
 2. **Bale.** In the Bale bot maker (the `botfather` bot in Bale) create a bot, copy its token and username. Set the name and description, and
@@ -267,7 +267,7 @@ person across Telegram, Bale and a previous sign-in and so avoid a second accoun
 third party and never logged in full (audit and logs hold a masked form). It stays for the life of the account, is part of "Download my
 data" and is deleted with the account. Unlinking a messenger removes the identity row but keeps the verified phone on the account.
 The bot flow's temporary request rows (including the phone while a request is open) are cleared when decided and deleted within an hour.
-Telegram and Bale themselves learn that a person signs in to Oly.
+Telegram and Bale themselves learn that a person signs in to Pisheyar.
 
 ## Usernames and avatars
 
@@ -381,14 +381,14 @@ write back, for example the active track or the position). Machine-readable cont
 
 1. `POST /api/v1/device/code` with `{"name": "Sajjad phone", "platform": "android"}` (platform: `windows|macos|linux|android|ios|web|other`)
    returns `{device_code, user_code, expires_in, interval, verification_uri}`. Show `user_code`, open `verification_uri`
-   (`https://oly.ir/device`); the user signs in there (password, Google, Telegram or Bale) and approves the code.
+   (`https://pisheyar.com/device`); the user signs in there (password, Google, Telegram or Bale) and approves the code.
 2. Poll `POST /api/v1/device/token` with `{"device_code": "..."}` no faster than `interval` seconds: `202` (`error: authorization_pending`)
    keep waiting, `429` (`slow_down`) wait longer, `400` (`access_denied` or `expired_token`) stop, `200` returns
    `{access_token, token_type: "Bearer", device_id}` exactly once. Store the token in the platform keystore.
 3. Send `Authorization: Bearer <access_token>` on every call below. The token expires after **90 days without use** and slides
    forward on use (once a day, server-side); there is no refresh endpoint. `401` means sign in again. `POST /api/v1/me/logout` revokes it.
 
-The addresses are `https://oly.ir` first, then `https://oly.yaadestan.ir` (API only, same paths) when Cloudflare is blocked.
+The addresses are `https://pisheyar.com` first, then `https://pisheyar.yaadestan.ir` (API only, same paths) when Cloudflare is blocked.
 Errors are `application/problem+json`: `{type, title, status, detail?, errors?: {field: [messages]}, error?: "quota_exceeded"}`.
 Bodies may be gzip (`Content-Encoding: gzip` on requests, `Accept-Encoding: gzip` for responses).
 
@@ -487,10 +487,10 @@ Only videos the owner shared (never the ones marked private) are in the communit
 
 ## Desktop client
 
-The desktop app (`backend/pardeh/services/hub/`, UI in Settings, "Oly account") is a client of this server. Everything works without
+The desktop app (`backend/pardeh/services/hub/`, UI in Settings, "Pisheyar account") is a client of this server. Everything works without
 an account; signing in adds sync, sharing and community subtitles.
 
-**Servers.** `brand.SERVERS`: `https://oly.ir`, then `https://oly.yaadestan.ir` (API only). Each request tries the server the reachability
+**Servers.** `brand.SERVERS`: `https://pisheyar.com`, then `https://pisheyar.yaadestan.ir` (API only). Each request tries the server the reachability
 service (`services/reachability.py`) saw answer first, then the other. The only way to change them is the environment variable
 `OLY_HUB_URL` (development; `https` or `http` on a loopback host only); no browser or API call can set an address, nothing is
 fetched from a client-provided URL, redirects are never followed, TLS uses the OS trust store (`tls_context`), every call has timeouts,
@@ -576,7 +576,7 @@ notes (safe Markdown with code blocks), practice text and resource links. Pages:
 
 ### Who makes roadmaps
 
-* **Official** roadmaps are made by admins in `/admin/roadmaps` and shown with the Oly badge.
+* **Official** roadmaps are made by admins in `/admin/roadmaps` and shown with the Pisheyar badge.
 * **Community** roadmaps are made by any verified user in `/learn/my` with the same builder, shown with the author's avatar, name
   and a "Community" badge. Users cannot create categories (they can suggest one), cannot feature, and cannot touch other people's roadmaps.
 * An admin can **promote** a community roadmap to official. It becomes admin-editable, keeps the original author credited
@@ -646,7 +646,7 @@ Roadmaps are a subject of the social module (see "Social module"): likes, saves,
 * **Pages stay cacheable.** `/learn` pages carry no session. Counts and the comment thread are rendered for everybody; `learn.js` asks `/learn/me/state` (which now also returns the visitor's own `marks` for the roadmaps on the page, one query) and then sends likes and saves to `POST /community/mark` with the CSRF token it received, and reveals the hidden comment form (`POST /community/comment`). Without JavaScript the buttons lead to the sign-in page. A late answer never overwrites a newer click (per-button sequence number).
 * **Author.** Community and promoted roadmaps show the author's **username** and avatar (`/avatars/{id}`). The API card has `author.username`, an absolute `author.avatar_url` and `counts` (`likes`, `saves`, `comments`).
 * **Moderation.** `RoadmapModeration` is bound to `ScannerRoadmapModeration`: the staff-managed term lists run over every piece of author text. A match in the automatic-hide band (weight 3 by default) is refused (`rejected`), any other match holds the roadmap for review (`held_for_review`, or unpublishes a live one after an edit). The queued scanner (`ScanContent`, type `roadmap`) then adds the optional AI layers and flags or auto-hides. Staff reach roadmaps in `/admin/content?type=roadmap` and the review queue; reports use `reports.roadmap_id`. **One hide path:** the moderation module calls `RoadmapBuilder::hide()`, the same code behind the roadmap editor's own hide button, so the flag, audit record (`roadmap.hide`) and leaderboard update are written once. Deleting removes the roadmap's reactions, counters, comments and notifications too.
-* **Leaderboard.** `RoadmapPointsSource` implements `App\Social\RoadmapSource`. Every roadmap change (publish, edit, unpublish, hide, delete) and every learner transition (nothing to started, started to completed, and back) dispatches `RoadmapChanged`; `RoadmapPublished` is handled the same way. The handler recomputes that roadmap's ledger rows in one transaction, so it is idempotent: repeated or concurrent events converge on the same rows. Ticking more lessons of an already started roadmap does not dispatch anything. Only community roadmaps and promoted ones (credited to their author) earn points; the Oly team's official roadmaps do not.
+* **Leaderboard.** `RoadmapPointsSource` implements `App\Social\RoadmapSource`. Every roadmap change (publish, edit, unpublish, hide, delete) and every learner transition (nothing to started, started to completed, and back) dispatches `RoadmapChanged`; `RoadmapPublished` is handled the same way. The handler recomputes that roadmap's ledger rows in one transaction, so it is idempotent: repeated or concurrent events converge on the same rows. Ticking more lessons of an already started roadmap does not dispatch anything. Only community roadmaps and promoted ones (credited to their author) earn points; the Pisheyar team's official roadmaps do not.
 
 ## Privacy
 
@@ -803,7 +803,7 @@ Public, server-rendered pages for the shared subtitles, summaries and playlists:
 | Leaderboard | `/community/leaderboard` |
 | Saved, notifications (signed in only) | `/community/saved`, `/community/notifications` |
 
-**Use it.** Every revision can be downloaded as `.vtt` or `.srt` (`/community/revision/{id}/download.vtt|srt`). The desktop app registers no URL scheme (the `oly://` URIs in docs/mcp.md are MCP resources, not links), so "Open in Oly" shows the steps (download, then open the file next to the video in the app) instead of a link that would fail.
+**Use it.** Every revision can be downloaded as `.vtt` or `.srt` (`/community/revision/{id}/download.vtt|srt`). The desktop app registers no URL scheme (the `oly://` URIs in docs/mcp.md are MCP resources, not links), so "Open in Pisheyar" shows the steps (download, then open the file next to the video in the app) instead of a link that would fail.
 
 **Who may act.** Reading is public. Star (the VoteService rules: not your own, verified, not banned), fork (opens an editor prefilled with the revision, saved as a child revision), like, save, follow and comment need a verified, not banned account (the same "contribute" rule as uploads). Accounts younger than `social.new_account_days` solve the Kelid puzzle to comment. The account page has a "My shared work" panel with the public page link, unshare (delete an own playlist, or remove an own leaf revision that has no forks or votes and is not the default) and the profile bio.
 
@@ -898,7 +898,7 @@ suites; then `bash hub/deploy/deploy.sh` from a runner that has the server's ssh
 3. در `/opt/oly/.env` تنظیمات ایمیل (و در صورت نیاز کلیدهای Google) را بنویسید. برای ورود با تلگرام و بله بخش «Telegram and Bale sign-in» را ببینید: متغیرهای `TELEGRAM_CLIENT_ID`، `TELEGRAM_CLIENT_SECRET`، `TELEGRAM_BOT_USERNAME`، `BALE_BOT_TOKEN`، `BALE_BOT_USERNAME` و سپس `php artisan messenger:webhook set`.
 4. `bash hub/deploy/deploy.sh` تصویرها را روی کامپیوتر شما می‌سازد، به سرور می‌فرستد، پیش از مهاجرت پشتیبان می‌گیرد، مهاجرت را اجرا
    می‌کند، سلامت را می‌سنجد و اگر ناموفق بود خودکار به نسخهٔ قبل برمی‌گردد.
-5. `bash hub/deploy/switch-from-landing.sh` در بلوک oly.ir فایل `/opt/edge/Caddyfile` مقصد را از `oly-web:80` به `oly-hub:80`
+5. `bash hub/deploy/switch-from-landing.sh` در بلوک pisheyar.com فایل `/opt/edge/Caddyfile` مقصد را از `oly-web:80` به `oly-hub:80`
    تغییر می‌دهد (ابتدا پشتیبان، سپس `caddy validate` و `caddy reload` ملایم) و صفحهٔ موقت را برمی‌دارد. اگر چیزی خراب شود فایل قبلی برمی‌گردد.
 6. پشتیبان روزانه: `0 4 * * * /opt/oly/backup.sh`. بازیابی: `/opt/oly/restore.sh <زمان>`.
 7. نخستین مدیر: ابتدا ثبت‌نام کنید، سپس نقش را با دستور artisan (بخش انگلیسی، گام ۷) به admin تغییر دهید؛ ورود به `/admin` تأیید دومرحله‌ای (TOTP) را راه می‌اندازد.

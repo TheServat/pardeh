@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', __('hub.confirm_password').' · Oly')
+@section('title', __('hub.confirm_password').' · Pisheyar')
 @section('content')
 <div class="panel narrow">
   <h1>{{ __('hub.confirm_password') }}</h1>

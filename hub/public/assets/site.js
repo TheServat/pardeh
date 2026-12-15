@@ -1,4 +1,4 @@
-// Oly landing: progressive enhancement only. Without this script the page is complete and readable.
+// Pisheyar landing: progressive enhancement only. Without this script the page is complete and readable.
 const root = document.documentElement
 root.classList.add('js')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches

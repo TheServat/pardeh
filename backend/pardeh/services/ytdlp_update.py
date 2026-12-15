@@ -1,4 +1,4 @@
-"""Updating yt-dlp without a new Oly release.
+"""Updating yt-dlp without a new Pisheyar release.
 
 YouTube breaks yt-dlp often, so the installed app must be able to take a newer yt-dlp by itself:
 

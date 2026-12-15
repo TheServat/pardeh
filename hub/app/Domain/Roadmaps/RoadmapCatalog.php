@@ -180,7 +180,7 @@ final class RoadmapCatalog
                 'summary' => self::pick($r, 'summary', $lang), 'level' => $r->level, 'hours' => $this->hours($r, (int) ($agg[$id]->secs ?? 0)),
                 'cover' => $cover, 'tags' => json_decode((string) $r->tags, true) ?: [], 'featured' => (bool) $r->featured, 'published' => (bool) $r->published, 'hidden' => $r->hidden_at !== null,
                 'origin' => $r->origin, 'promoted' => $r->promoted_at !== null,
-                // Official roadmaps show the Oly mark; community (and promoted ones, which keep their author's credit) show the author.
+                // Official roadmaps show the Pisheyar mark; community (and promoted ones, which keep their author's credit) show the author.
                 'author' => $author !== null && (! $official || $r->promoted_at !== null) ? ['id' => (int) $author->id, 'name' => Name::of($author), 'username' => $author->username, 'avatar_url' => Avatar::url((int) $author->id, (int) $author->avatar_version), 'initial' => mb_strtoupper(mb_substr(Name::of($author), 0, 1))] : null,
                 'category' => $cat === null ? null : ['id' => (int) $cat->id, 'slug' => $cat->slug, 'name' => self::pick($cat, 'name', $lang)],
                 'learners' => (int) $r->learners_count, 'steps' => (int) ($agg[$id]->n ?? 0), 'duration_s' => (int) ($agg[$id]->secs ?? 0), 'version' => (int) $r->version,

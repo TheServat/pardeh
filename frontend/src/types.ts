@@ -27,7 +27,7 @@ export interface Settings {
   openrouter_model: string; gemini_model: string; translate_batch_size: number
   summary_provider: LlmProvider; summary_lang: 'fa' | 'en'; summary_length: SummaryLength; summary_ollama_model: string
   subscription_check_hours: number; lan_access: boolean; lan_port: number
-  hub_sync: boolean; share_subtitles: boolean; hub_community: boolean  // Oly Hub consent switches
+  hub_sync: boolean; share_subtitles: boolean; hub_community: boolean  // Pisheyar Hub consent switches
   auto_update: boolean; tts_voice: string; tts_rate: number; tts_accent: '' | 'us' | 'gb'; tts_pause_video: boolean
   translation_mode: TranslationMode; translate_sentence_batch: number; translate_glossary: boolean; shorten_long_cues: boolean; max_cps: number; persian_digits: 'keep' | 'persian' | 'latin'
   task_models: Partial<Record<'translate' | 'polish' | 'summary' | 'chapters' | 'lookup', TaskModel>>
@@ -100,7 +100,7 @@ export interface LocalModel {
 }
 export interface LocalModels { models: LocalModel[]; hardware: { ram_mb: number; gpu_name: string; vram_mb: number }; disk_free: number }
 
-/** Oly Hub (account, private sync, community subtitles): shapes of /api/hub/*. */
+/** Pisheyar Hub (account, private sync, community subtitles): shapes of /api/hub/*. */
 export type HubSigninPhase = 'idle' | 'pending' | 'denied' | 'expired' | 'error'
 export type HubSyncState = 'disabled' | 'idle' | 'syncing' | 'offline' | 'error'
 export interface HubSignin { phase: HubSigninPhase; user_code: string | null; verification_uri: string | null; expires_at: number | null }
@@ -121,7 +121,7 @@ export interface CommunityInfo {
   available: boolean; reason: null | 'none' | 'no_youtube' | 'offline' | 'disabled' | 'error'
   tracks: Partial<Record<CommunityLang, CommunityTrack>>
 }
-/** Agents (MCP): clients that may use Oly through the Model Context Protocol. */
+/** Agents (MCP): clients that may use Pisheyar through the Model Context Protocol. */
 export type McpScope = 'read' | 'learning' | 'library-write' | 'jobs' | 'models' | 'settings'
 export interface McpClient { id: string; name: string; scopes: McpScope[]; created_at: number; last_used_at: number | null }
 export interface McpConnected { client: string; agent: string; sampling: boolean; since: number; last_seen: number }

@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', __('hub.reset_title').' · Oly')
+@section('title', __('hub.reset_title').' · Pisheyar')
 @section('content')
 <div class="panel narrow">
   <h1>{{ __('hub.reset_title') }}</h1>

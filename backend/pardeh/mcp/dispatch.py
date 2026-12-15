@@ -111,7 +111,7 @@ class Dispatcher:
                 raise ToolError("not_found", "Unknown resource")
             res, params = found
             if not self._enabled():
-                raise Denied("mcp_disabled", "Agents (MCP) are turned off in Oly Settings")
+                raise Denied("mcp_disabled", "Agents (MCP) are turned off in Pisheyar Settings")
             if not self.tokens.is_valid(ctx.client) or not ctx.client.allows(res.scope):
                 raise Denied("scope_missing", f"This client has no '{res.scope.value}' permission")
             self.limiter.take(ctx.client.id)
@@ -127,11 +127,11 @@ class Dispatcher:
     # ---- steps ---------------------------------------------------------------
     def _admit(self, cap: Capability, client: Client) -> None:
         if not self._enabled():
-            raise Denied("mcp_disabled", "Agents (MCP) are turned off in Oly Settings")
+            raise Denied("mcp_disabled", "Agents (MCP) are turned off in Pisheyar Settings")
         if not self.tokens.is_valid(client):
-            raise Denied("token_revoked", "This client was revoked in Oly Settings")
+            raise Denied("token_revoked", "This client was revoked in Pisheyar Settings")
         if not client.allows(cap.scope):
-            raise Denied("scope_missing", f"This client has no '{cap.scope.value}' permission. The user can grant it in Oly Settings > Agents (MCP).",
+            raise Denied("scope_missing", f"This client has no '{cap.scope.value}' permission. The user can grant it in Pisheyar Settings > Agents (MCP).",
                          {"required_scope": cap.scope.value})
 
     @staticmethod

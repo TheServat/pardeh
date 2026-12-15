@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 from ..domain.errors import Invalid
 
 ALLOWED_HOSTS = frozenset({
-    "huggingface.co", "github.com", "ai.google.dev", "oly.ir", "www.oly.ir",
+    "huggingface.co", "github.com", "ai.google.dev", "pisheyar.com", "www.pisheyar.com",
     "www.youtube.com", "youtube.com", "m.youtube.com", "youtu.be", "support.google.com",
 })
 MAX_URL = 2000

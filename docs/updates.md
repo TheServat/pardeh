@@ -47,7 +47,7 @@ page (Vue)  --invoke-->  Rust shell (updater.rs + update_machine.rs)  --HTTPS-->
 ### The engine's own "update downloader" route
 
 `POST /api/system/update-downloader` (loopback only) is **not** an app updater: it updates yt-dlp, which YouTube breaks
-often, without waiting for an Oly release. `GET /api/system/downloader` reports the state, `POST /api/system/downloader/check`
+often, without waiting for an Pisheyar release. `GET /api/system/downloader` reports the state, `POST /api/system/downloader/check`
 compares with PyPI, `POST /api/system/downloader/revert` returns to the bundled copy. The update runs in the background, one at a
 time (a second click gets the running job); the UI polls and maps the `ytd_*` error codes to fa/en texts.
 

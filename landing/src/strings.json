@@ -5,8 +5,8 @@
   "path": "/",
   "other": "/en/",
   "otherLabel": "English",
-  "title": "Oly | ویدیو ببینید، انگلیسی یاد بگیرید",
-  "description": "Oly برنامهٔ رایگان دسکتاپ برای یادگیری انگلیسی با ویدیو است: زیرنویس با هوش مصنوعی روی دستگاه خودتان، با تشخیص گفتار فارسی سریع و دقیق که مدل سبکش روی رایانهٔ ضعیف هم اجرا می‌شود، ترجمهٔ فارسی، زیرنویس دوزبانه، معنی واژه با یک کلیک و مرور با فلش‌کارت. آفلاین کار می‌کند؛ برای ویندوز، مک و لینوکس.",
+  "title": "پیشه‌یار | ویدیو ببینید، انگلیسی یاد بگیرید",
+  "description": "پیشه‌یار برنامهٔ رایگان دسکتاپ برای یادگیری انگلیسی با ویدیو است: زیرنویس با هوش مصنوعی روی دستگاه خودتان، با تشخیص گفتار فارسی سریع و دقیق که مدل سبکش روی رایانهٔ ضعیف هم اجرا می‌شود، ترجمهٔ فارسی، زیرنویس دوزبانه، معنی واژه با یک کلیک و مرور با فلش‌کارت. آفلاین کار می‌کند؛ برای ویندوز، مک و لینوکس.",
   "nav": [
    "امکانات",
    "چطور کار می‌کند",
@@ -27,7 +27,7 @@
   "h1b": "انگلیسی یاد بگیرید.",
   "h1sub": "Watch anything. Learn English from it.",
   "h1subLang": "en",
-  "lead": "لینک یوتیوب یا فایل خودتان را بدهید. Oly زیرنویس انگلیسی می‌سازد، به فارسی ترجمه می‌کند و هر دو را کنار هم نشان می‌دهد. روی هر واژه بزنید، معنی‌اش را ببینید و برای مرور ذخیره‌اش کنید.",
+  "lead": "لینک یوتیوب یا فایل خودتان را بدهید. پیشه‌یار زیرنویس انگلیسی می‌سازد، به فارسی ترجمه می‌کند و هر دو را کنار هم نشان می‌دهد. روی هر واژه بزنید، معنی‌اش را ببینید و برای مرور ذخیره‌اش کنید.",
   "ctaDownload": "دانلود رایگان",
   "ctaHow": "ببینید چطور کار می‌کند",
   "ctaSource": "کد منبع در GitHub",
@@ -37,8 +37,8 @@
    "آفلاین",
    "بدون ردیابی"
   ],
-  "demoLabel": "نمونهٔ پخش‌کننده Oly: زیرنویس انگلیسی و فارسی واژه‌به‌واژه ظاهر می‌شود و با کلیک روی یک واژه، معنی آن نشان داده می‌شود.",
-  "demoBar": "Oly — watch",
+  "demoLabel": "نمونهٔ پخش‌کننده پیشه‌یار: زیرنویس انگلیسی و فارسی واژه‌به‌واژه ظاهر می‌شود و با کلیک روی یک واژه، معنی آن نشان داده می‌شود.",
+  "demoBar": "Pisheyar — watch",
   "dictSave": "ذخیره",
   "dictSaved": "ذخیره شد",
   "chipLocal": "تشخیص گفتار، روی دستگاه شما",
@@ -79,14 +79,14 @@
    }
   ],
   "howTitle": "از لینک تا یادگیری، در سه قدم",
-  "howLead": "بقیهٔ کار را Oly در پس‌زمینه انجام می‌دهد؛ شما فقط تماشا می‌کنید.",
+  "howLead": "بقیهٔ کار را پیشه‌یار در پس‌زمینه انجام می‌دهد؛ شما فقط تماشا می‌کنید.",
   "how": [
    [
     "ویدیو را اضافه کنید",
     "لینک یوتیوب، فهرست پخش یا فایلی از کامپیوتر خودتان."
    ],
    [
-    "Oly زیرنویس می‌سازد",
+    "پیشه‌یار زیرنویس می‌سازد",
     "گفتار را روی همین دستگاه به متن تبدیل می‌کند و جمله‌به‌جمله به فارسی ترجمه می‌کند."
    ],
    [
@@ -179,7 +179,7 @@
    "تنظیمات"
   ],
   "privacyTitle": "همه‌چیز روی کامپیوتر خودتان می‌ماند",
-  "privacyLead": "Oly را برای تماشای شخصی ساخته‌ایم، نه برای جمع‌کردن داده. بعد از دانلود مدل‌ها، ساخت زیرنویس و ترجمه بدون اینترنت هم کار می‌کند.",
+  "privacyLead": "پیشه‌یار را برای تماشای شخصی ساخته‌ایم، نه برای جمع‌کردن داده. بعد از دانلود مدل‌ها، ساخت زیرنویس و ترجمه بدون اینترنت هم کار می‌کند.",
   "privacy": [
    [
     "ویدیو، زیرنویس و واژه‌ها فقط روی دیسک شماست.",
@@ -253,8 +253,8 @@
    "noteLocal": "هیچ متنی از کامپیوتر شما بیرون نمی‌رود.",
    "noteOnline": "فقط متن زیرنویس برای ترجمه فرستاده می‌شود؛ ویدیو و صدا هرگز."
   },
-  "hubTitle": "هاب Oly: زیرنویس را با جامعه به اشتراک بگذارید",
-  "hubLead": "با یک حساب اختیاری در oly.ir، کتابخانه و واژه‌هایتان بین دستگاه‌ها همگام می‌شود. برای ویدیویی که می‌بینید زیرنویس‌های آمادهٔ دیگران را پیدا می‌کنید، یا زیرنویس خودتان را منتشر می‌کنید.",
+  "hubTitle": "هاب پیشه‌یار: زیرنویس را با جامعه به اشتراک بگذارید",
+  "hubLead": "با یک حساب اختیاری در pisheyar.com، کتابخانه و واژه‌هایتان بین دستگاه‌ها همگام می‌شود. برای ویدیویی که می‌بینید زیرنویس‌های آمادهٔ دیگران را پیدا می‌کنید، یا زیرنویس خودتان را منتشر می‌کنید.",
   "hub": [
    [
     "همگام‌سازی",
@@ -266,7 +266,7 @@
    ],
    [
     "اختیاری",
-    "Oly بدون هاب هم کامل کار می‌کند."
+    "پیشه‌یار بدون هاب هم کامل کار می‌کند."
    ]
   ],
   "hubMock": {
@@ -292,11 +292,11 @@
     ]
    ]
   },
-  "mobileTitle": "Oly در جیب شما، به‌زودی",
+  "mobileTitle": "پیشه‌یار در جیب شما، به‌زودی",
   "mobileLead": "اپلیکیشن موبایل در راه است: همان کتابخانه، همان زیرنویس دوزبانه و واژه‌ها. در مسیر ببینید، در چند دقیقهٔ آزاد مرور کنید.",
   "mobileBadge": "به‌زودی",
-  "mobileNote": "تا آن زمان می‌توانید Oly را روی کامپیوتر اجرا کنید و با کد QR روی گوشی هم تماشا کنید.",
-  "downloadTitle": "Oly را نصب کنید",
+  "mobileNote": "تا آن زمان می‌توانید پیشه‌یار را روی کامپیوتر اجرا کنید و با کد QR روی گوشی هم تماشا کنید.",
+  "downloadTitle": "پیشه‌یار را نصب کنید",
   "downloadLead": "رایگان برای ویندوز، مک و لینوکس. نصب‌کننده همه‌چیز را همراه دارد.",
   "dlWindows": "ویندوز ۱۰ و ۱۱",
   "dlMacArm": "مک (Apple Silicon)",
@@ -308,8 +308,8 @@
   "faqTitle": "پرسش‌های رایج",
   "faq": [
    [
-    "Oly رایگان است؟",
-    "بله. Oly رایگان است و برای استفاده به حساب کاربری نیاز ندارد."
+    "پیشه‌یار رایگان است؟",
+    "بله. پیشه‌یار رایگان است و برای استفاده به حساب کاربری نیاز ندارد."
    ],
    [
     "اطلاعات من کجا ذخیره می‌شود؟",
@@ -325,15 +325,15 @@
    ],
    [
     "روی گوشی هم کار می‌کند؟",
-    "اپلیکیشن موبایل در راه است. تا آن زمان Oly را روی کامپیوتر اجرا کنید و دسترسی شبکهٔ محلی را روشن کنید تا با اسکن کد QR روی گوشی هم تماشا کنید."
+    "اپلیکیشن موبایل در راه است. تا آن زمان پیشه‌یار را روی کامپیوتر اجرا کنید و دسترسی شبکهٔ محلی را روشن کنید تا با اسکن کد QR روی گوشی هم تماشا کنید."
    ],
    [
     "هاب چیست و لازم است؟",
-    "هاب سرویس اختیاری oly.ir است برای حساب کاربری، همگام‌سازی و اشتراک‌گذاری زیرنویس. بدون آن هم همه‌چیز کار می‌کند."
+    "هاب سرویس اختیاری pisheyar.com است برای حساب کاربری، همگام‌سازی و اشتراک‌گذاری زیرنویس. بدون آن هم همه‌چیز کار می‌کند."
    ],
    [
     "کدام ویدیوها را می‌توانم دانلود کنم؟",
-    "فقط محتوایی که حق دانلودش را دارید. Oly برای یادگیری و تماشای شخصی ساخته شده است."
+    "فقط محتوایی که حق دانلودش را دارید. پیشه‌یار برای یادگیری و تماشای شخصی ساخته شده است."
    ]
   ],
   "footer": "© ۲۰۲۶ Sajjad Servatjoo. نرم‌افزار آزاد با مجوز GPL-3.0-or-later.",
@@ -352,8 +352,8 @@
   "path": "/en/",
   "other": "/",
   "otherLabel": "فارسی",
-  "title": "Oly | Watch videos, learn English",
-  "description": "Oly is a free desktop app for learning English from video: subtitles made by on-device AI, with fast, accurate Persian speech recognition from a light model that runs on weak computers too, Persian translation, dual subtitles, one-click word meanings and spaced-repetition review. Works offline on Windows, macOS and Linux.",
+  "title": "Pisheyar | Watch videos, learn English",
+  "description": "Pisheyar is a free desktop app for learning English from video: subtitles made by on-device AI, with fast, accurate Persian speech recognition from a light model that runs on weak computers too, Persian translation, dual subtitles, one-click word meanings and spaced-repetition review. Works offline on Windows, macOS and Linux.",
   "nav": [
    "Features",
    "How it works",
@@ -374,7 +374,7 @@
   "h1b": "Learn English from it.",
   "h1sub": "ویدیو ببینید، انگلیسی یاد بگیرید.",
   "h1subLang": "fa",
-  "lead": "Paste a YouTube link or add your own file. Oly writes the English subtitles, translates them to Persian and shows both side by side. Tap any word to see what it means and save it for review.",
+  "lead": "Paste a YouTube link or add your own file. Pisheyar writes the English subtitles, translates them to Persian and shows both side by side. Tap any word to see what it means and save it for review.",
   "ctaDownload": "Download free",
   "ctaHow": "See how it works",
   "ctaSource": "Source on GitHub",
@@ -384,8 +384,8 @@
    "Works offline",
    "No tracking"
   ],
-  "demoLabel": "A sample of the Oly player: English and Persian subtitles appear word by word, and tapping a word shows its meaning.",
-  "demoBar": "Oly — watch",
+  "demoLabel": "A sample of the Pisheyar player: English and Persian subtitles appear word by word, and tapping a word shows its meaning.",
+  "demoBar": "Pisheyar — watch",
   "dictSave": "Save",
   "dictSaved": "Saved",
   "chipLocal": "Speech recognition, on your device",
@@ -426,14 +426,14 @@
    }
   ],
   "howTitle": "From link to learning in three steps",
-  "howLead": "Oly does the rest in the background. You just watch.",
+  "howLead": "Pisheyar does the rest in the background. You just watch.",
   "how": [
    [
     "Add a video",
     "A YouTube link, a playlist or a file from your computer."
    ],
    [
-    "Oly writes the subtitles",
+    "Pisheyar writes the subtitles",
     "It turns speech into text on this device, then translates it to Persian sentence by sentence."
    ],
    [
@@ -526,7 +526,7 @@
    "Settings"
   ],
   "privacyTitle": "Everything stays on your computer",
-  "privacyLead": "Oly is built for personal viewing, not for collecting data. Once the models are downloaded, subtitles and translation work without the internet too.",
+  "privacyLead": "Pisheyar is built for personal viewing, not for collecting data. Once the models are downloaded, subtitles and translation work without the internet too.",
   "privacy": [
    [
     "Your videos, subtitles and words live only on your disk.",
@@ -600,8 +600,8 @@
    "noteLocal": "No text leaves your computer.",
    "noteOnline": "Only the subtitle text is sent for translation, never the video or audio."
   },
-  "hubTitle": "The Oly Hub: share subtitles with the community",
-  "hubLead": "With an optional oly.ir account, your library and words sync between devices. For the video you are watching you can find ready-made subtitles from others, or publish your own.",
+  "hubTitle": "The Pisheyar Hub: share subtitles with the community",
+  "hubLead": "With an optional pisheyar.com account, your library and words sync between devices. For the video you are watching you can find ready-made subtitles from others, or publish your own.",
   "hub": [
    [
     "Sync",
@@ -613,7 +613,7 @@
    ],
    [
     "Optional",
-    "Oly works fully without the Hub."
+    "Pisheyar works fully without the Hub."
    ]
   ],
   "hubMock": {
@@ -639,11 +639,11 @@
     ]
    ]
   },
-  "mobileTitle": "Oly in your pocket, coming soon",
+  "mobileTitle": "Pisheyar in your pocket, coming soon",
   "mobileLead": "The mobile app is on its way: the same library, the same dual subtitles and words. Watch on the move, review in spare minutes.",
   "mobileBadge": "Coming soon",
-  "mobileNote": "Until then, run Oly on your computer and scan the QR code to watch on your phone.",
-  "downloadTitle": "Install Oly",
+  "mobileNote": "Until then, run Pisheyar on your computer and scan the QR code to watch on your phone.",
+  "downloadTitle": "Install Pisheyar",
   "downloadLead": "Free for Windows, macOS and Linux. The installer brings everything it needs.",
   "dlWindows": "Windows 10 and 11",
   "dlMacArm": "macOS (Apple silicon)",
@@ -655,8 +655,8 @@
   "faqTitle": "Questions",
   "faq": [
    [
-    "Is Oly free?",
-    "Yes. Oly is free and needs no account."
+    "Is Pisheyar free?",
+    "Yes. Pisheyar is free and needs no account."
    ],
    [
     "Where is my data stored?",
@@ -672,15 +672,15 @@
    ],
    [
     "Does it work on my phone?",
-    "The mobile app is on its way. Until then, run Oly on your computer and turn on local network access, then scan the QR code to watch on your phone."
+    "The mobile app is on its way. Until then, run Pisheyar on your computer and turn on local network access, then scan the QR code to watch on your phone."
    ],
    [
     "What is the Hub and do I need it?",
-    "The Hub is the optional oly.ir service for an account, sync and sharing subtitles. Everything works without it."
+    "The Hub is the optional pisheyar.com service for an account, sync and sharing subtitles. Everything works without it."
    ],
    [
     "Which videos may I download?",
-    "Only content you have the right to download. Oly is made for learning and personal viewing."
+    "Only content you have the right to download. Pisheyar is made for learning and personal viewing."
    ]
   ],
   "footer": "© 2026 Sajjad Servatjoo. Free software under the GPL-3.0-or-later.",

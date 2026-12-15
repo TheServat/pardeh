@@ -11,7 +11,7 @@ from ..registry import Effect, Scope, Strict, capability
 from ._common import VideoArgs
 
 
-@capability("system_info", title="Oly status", scope=Scope.READ, effect=Effect.READ)
+@capability("system_info", title="Pisheyar status", scope=Scope.READ, effect=Effect.READ)
 def system_info(ctx, a):
     """Version, free disk space, whether ffmpeg is available, how many agents are connected and which agent features work now."""
     root = ctx.svc.settings.storage_root()

@@ -15,7 +15,7 @@ test('only the pairing page on 127.0.0.1 gives a port', () => {
     'http://127.0.0.1.evil.example:4242/oly-pair', 'http://127.0.0.1/oly-pair', 'http://evil.example/oly-pair?x=http://127.0.0.1:1/oly-pair', '', undefined]) assert.equal(pairingPort(u), null, String(u))
 })
 
-test('redeem maps answers and rejects a server that is not Oly', async () => {
+test('redeem maps answers and rejects a server that is not Pisheyar', async () => {
   assert.equal(await redeem(async () => ok({ token: 't', app: 'oly' }), 1, 'c'), 't')
   await assert.rejects(redeem(async () => ok({ token: 't' }), 1, 'c'), /refused/)
   await assert.rejects(redeem(async () => ok({}, 403), 1, 'c'), /refused/)
@@ -60,7 +60,7 @@ test('pairing remembers the stable preferred port reported by /api/health', asyn
   assert.deepEqual(store, { token: 'tok', port: 4242, preferred: 4000 })
 })
 
-test('probeEngine ignores anything that is not an Oly engine', async () => {
+test('probeEngine ignores anything that is not an Pisheyar engine', async () => {
   assert.equal(await probeEngine(async () => ok({ hello: 1 }), 5000), null)
   assert.equal(await probeEngine(async () => ok({}, 500), 5000), null)
   assert.equal(await probeEngine(engines({}), 5000), null)

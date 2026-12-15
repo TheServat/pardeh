@@ -218,7 +218,7 @@ impl RuleStore for ComRules {
             let rule: INetFwRule =
                 CoCreateInstance(&NetFwRule, None, CLSCTX_INPROC_SERVER).map_err(err)?;
             rule.SetName(&BSTR::from(new.name)).map_err(err)?;
-            rule.SetDescription(&BSTR::from("Lets phones on your local network open Oly. Created by Oly; remove it in Oly settings or Windows Firewall.")).map_err(err)?;
+            rule.SetDescription(&BSTR::from("Lets phones on your local network open Pisheyar. Created by Pisheyar; remove it in Pisheyar settings or Windows Firewall.")).map_err(err)?;
             rule.SetApplicationName(&BSTR::from(new.program.to_string_lossy().as_ref()))
                 .map_err(err)?;
             rule.SetProtocol(PROTOCOL_TCP).map_err(err)?;

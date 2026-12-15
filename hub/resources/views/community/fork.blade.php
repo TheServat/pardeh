@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', __('community.fork').' · Oly')
+@section('title', __('community.fork').' · Pisheyar')
 @section('content')
 <div class="panel"><h1>{{ __('community.fork') }}</h1><p class="muted" dir="auto">{{ $title }}</p><p class="muted">{{ __('community.fork_hint') }}</p>
   @include('partials.errors')

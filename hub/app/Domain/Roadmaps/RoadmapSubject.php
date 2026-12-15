@@ -25,7 +25,7 @@ final class RoadmapSubject implements Attachable
         return $this->catalog->applyVisible(DB::table('roadmaps as r')->leftJoin('users as u', 'u.id', '=', 'r.created_by'))->whereIn('r.id', $ids)->whereNull('u.banned_at')->pluck('r.id')->map(fn ($v) => (int) $v)->all();
     }
 
-    /** Only a community author (or the credited author of a promoted roadmap) is notified and earns points; the Oly team does not. */
+    /** Only a community author (or the credited author of a promoted roadmap) is notified and earns points; the Pisheyar team does not. */
     public function owner(int $id): ?int
     {
         $r = DB::table('roadmaps')->where('id', $id)->first(['created_by', 'origin', 'promoted_at']);

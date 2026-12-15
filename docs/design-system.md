@@ -1,10 +1,10 @@
-# Oly design system
+# Pisheyar design system
 
 One visual language for the desktop web app, the landing site and the Flutter mobile app. The source of truth in code is
 `frontend/src/styles/tokens.css` (colour, type, space, radius, motion) and `frontend/src/styles/player.css` (player). The mobile app
 follows this document; where a value below is given in CSS units, use the same number in logical pixels.
 
-**Direction.** Oly is a reading room for subtitles: deep indigo "night" and warm paper surfaces, with amber used like a highlighter pen
+**Direction.** Pisheyar is a reading room for subtitles: deep indigo "night" and warm paper surfaces, with amber used like a highlighter pen
 (the thing you act on or the word you are reading). The product's own material, English and Persian subtitle words, is the decoration:
 words drift, one lights up amber and becomes its translation. Everything else stays quiet. Daily use must be calmer than the landing.
 

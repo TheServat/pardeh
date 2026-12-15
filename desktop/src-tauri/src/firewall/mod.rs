@@ -1,4 +1,4 @@
-//! Is the local-network port of the Oly engine reachable from a phone, and can we make it so?
+//! Is the local-network port of the Pisheyar engine reachable from a phone, and can we make it so?
 //!
 //! The decision logic here is plain data in, plain data out, so it is tested without a real firewall. A platform backend
 //! (`windows.rs`: the Windows Firewall COM API; `other.rs`: macOS and Linux, best effort) only reads facts or applies a plan.
@@ -82,9 +82,9 @@ pub enum Probe {
 pub enum Issue {
     /// The connected network is classed Public: inbound connections are blocked by design.
     PublicNetwork,
-    /// An enabled block rule for the Oly engine exists (what clicking Cancel on the Windows prompt creates).
+    /// An enabled block rule for the Pisheyar engine exists (what clicking Cancel on the Windows prompt creates).
     BlockRule,
-    /// A block rule for this port that is not Oly's own: it cannot be removed automatically.
+    /// A block rule for this port that is not Pisheyar's own: it cannot be removed automatically.
     ForeignBlock,
     /// The firewall is on and no enabled inbound allow rule covers the engine or the port.
     NoAllowRule,
@@ -266,7 +266,8 @@ pub fn analyze(probe: &Probe, target: &Target) -> Report {
 mod tests {
     use super::*;
 
-    pub(crate) const EXE: &str = r"C:\Users\me\AppData\Local\Oly\pardeh-backend\pardeh-backend.exe";
+    pub(crate) const EXE: &str =
+        r"C:\Users\me\AppData\Local\Pisheyar\pardeh-backend\pardeh-backend.exe";
 
     pub(crate) fn target() -> Target {
         Target {
@@ -347,7 +348,7 @@ mod tests {
             &snap(
                 PROFILE_PRIVATE,
                 vec![rule(
-                    "Oly",
+                    "Pisheyar",
                     true,
                     Some(EXE),
                     "47865",
@@ -422,7 +423,7 @@ mod tests {
                 "*",
                 PROFILE_PRIVATE | PROFILE_PUBLIC,
             ),
-            rule("Oly", true, Some(EXE), "47865", PROFILE_PRIVATE),
+            rule("Pisheyar", true, Some(EXE), "47865", PROFILE_PRIVATE),
         ];
         let r = analyze(&snap(PROFILE_PRIVATE, rules), &target());
         assert_eq!(r.issues, vec![Issue::BlockRule]);
@@ -436,7 +437,7 @@ mod tests {
                 PROFILE_PRIVATE,
                 vec![
                     rule("x", false, None, "47865", PROFILE_PRIVATE),
-                    rule("Oly", true, Some(EXE), "47865", PROFILE_PRIVATE),
+                    rule("Pisheyar", true, Some(EXE), "47865", PROFILE_PRIVATE),
                 ],
             ),
             &target(),
@@ -450,7 +451,7 @@ mod tests {
             &snap(
                 PROFILE_PUBLIC,
                 vec![rule(
-                    "Oly",
+                    "Pisheyar",
                     true,
                     Some(EXE),
                     "47865",
@@ -463,7 +464,7 @@ mod tests {
         let mixed = analyze(
             &snap(
                 PROFILE_PUBLIC | PROFILE_PRIVATE,
-                vec![rule("Oly", true, Some(EXE), "47865", PROFILE_PRIVATE)],
+                vec![rule("Pisheyar", true, Some(EXE), "47865", PROFILE_PRIVATE)],
             ),
             &target(),
         );

@@ -10,11 +10,11 @@ final class Seo
         return rtrim((string) config('app.url'), '/');
     }
 
-    /** Page title in the one house pattern: "{page} · {more…} · Oly". The brand is always the Latin site name. */
+    /** Page title in the one house pattern: "{page} · {more…} · {brand}": the Latin site name on English pages, the Persian name on Persian ones (decided by the URL: the controllers set the locale only after they build the title). */
     public static function title(string ...$parts): string
     {
         $parts = array_values(array_filter(array_map(fn ($p) => trim(strip_tags($p)), $parts), fn ($p) => $p !== ''));
-        $parts[] = (string) Settings::get('site.name');
+        $parts[] = (string) Settings::get(request()->is('en', 'en/*') ? 'site.name' : 'site.name_fa');
 
         return implode(' · ', $parts);
     }

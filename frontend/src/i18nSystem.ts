@@ -1,11 +1,11 @@
 /** Strings for desktop updates and system-voice pronunciation (`up_*`, `tts_*`). */
 export const systemEn: Record<string, string> = {
-  up_title: 'Updates', up_hint: 'Oly looks for new versions quietly. Nothing is installed until you choose to restart.',
+  up_title: 'Updates', up_hint: 'Pisheyar looks for new versions quietly. Nothing is installed until you choose to restart.',
   up_current: 'Installed version', up_auto: 'Download updates automatically', up_autoHint: 'A found update downloads in the background while you work.',
   up_checkNow: 'Check for updates', up_checking: 'Checking…', up_upToDate: 'You have the latest version.',
   up_offline: 'Could not reach the update server. Check your internet connection.', up_checkFailed: 'Could not check for updates.',
   up_available: 'Version {v} is available', up_download: 'Download', up_downloading: 'Downloading version {v}…', up_ready: 'Version {v} is ready',
-  up_restart: 'Restart to update', up_later: 'Later', up_notes: 'What is new', up_installing: 'Installing the update. Oly will restart.',
+  up_restart: 'Restart to update', up_later: 'Later', up_notes: 'What is new', up_installing: 'Installing the update. Pisheyar will restart.',
   up_downloadFailed: 'The download did not finish. Your current version is unchanged.', up_signatureFailed: 'The update could not be verified and was not installed.',
   up_installFailed: 'The update could not be installed. Your current version keeps working.', up_retry: 'Try again',
   up_confirmTitle: 'Restart to update now?', up_confirmJobs: 'Some jobs are still running.', up_confirmPlayback: 'A video is playing.',
@@ -19,12 +19,12 @@ export const systemEn: Record<string, string> = {
   sc_speak: 'Pronounce the selected or hovered word, or the current line',
 }
 export const systemFa: Record<string, string> = {
-  up_title: 'به‌روزرسانی', up_hint: 'Oly بی‌سروصدا نسخهٔ جدید را بررسی می‌کند. تا وقتی خودتان راه‌اندازی دوباره را نزنید چیزی نصب نمی‌شود.',
+  up_title: 'به‌روزرسانی', up_hint: 'پیشه‌یار بی‌سروصدا نسخهٔ جدید را بررسی می‌کند. تا وقتی خودتان راه‌اندازی دوباره را نزنید چیزی نصب نمی‌شود.',
   up_current: 'نسخهٔ نصب‌شده', up_auto: 'دانلود خودکار به‌روزرسانی‌ها', up_autoHint: 'به‌روزرسانی پیداشده هنگام کار شما در پس‌زمینه دانلود می‌شود.',
   up_checkNow: 'بررسی به‌روزرسانی', up_checking: 'در حال بررسی…', up_upToDate: 'جدیدترین نسخه را دارید.',
   up_offline: 'به سرور به‌روزرسانی دسترسی نبود. اتصال اینترنت را بررسی کنید.', up_checkFailed: 'بررسی به‌روزرسانی انجام نشد.',
   up_available: 'نسخهٔ {v} در دسترس است', up_download: 'دانلود', up_downloading: 'در حال دانلود نسخهٔ {v}…', up_ready: 'نسخهٔ {v} آمادهٔ نصب است',
-  up_restart: 'راه‌اندازی دوباره و به‌روزرسانی', up_later: 'بعداً', up_notes: 'تازه‌ها', up_installing: 'در حال نصب به‌روزرسانی. Oly دوباره باز می‌شود.',
+  up_restart: 'راه‌اندازی دوباره و به‌روزرسانی', up_later: 'بعداً', up_notes: 'تازه‌ها', up_installing: 'در حال نصب به‌روزرسانی. پیشه‌یار دوباره باز می‌شود.',
   up_downloadFailed: 'دانلود کامل نشد. نسخهٔ فعلی شما بدون تغییر است.', up_signatureFailed: 'اصالت به‌روزرسانی تأیید نشد و نصب نشد.',
   up_installFailed: 'نصب به‌روزرسانی انجام نشد. نسخهٔ فعلی شما همچنان کار می‌کند.', up_retry: 'تلاش دوباره',
   up_confirmTitle: 'اکنون برای به‌روزرسانی دوباره راه‌اندازی شود؟', up_confirmJobs: 'هنوز کارهایی در حال اجرا هستند.', up_confirmPlayback: 'یک ویدیو در حال پخش است.',

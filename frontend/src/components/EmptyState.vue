@@ -5,7 +5,7 @@ import Icon from './Icon.vue'
 import WordField from './WordField.vue'
 
 /**
- * Empty or no-result state: the Oly mark (speech-bubble O around a play symbol) on a soft indigo glow, two quiet subtitle
+ * Empty or no-result state: the Pisheyar mark (speech-bubble O around a play symbol) on a soft indigo glow, two quiet subtitle
  * lines, and a small badge naming the context (`icon`: search, playlist, vocabulary...). The slot holds the one next action.
  */
 withDefaults(defineProps<{ title: string; hint?: string; icon?: IconName }>(), { icon: 'play' })

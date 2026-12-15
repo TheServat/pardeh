@@ -1,4 +1,4 @@
-// Oly background: subtitle words drift slowly in reading direction; now and then one lights amber and becomes its
+// Pisheyar background: subtitle words drift slowly in reading direction; now and then one lights amber and becomes its
 // Persian or English pair. One fixed canvas behind the page (paper and night sections get their own ink), 30 fps cap,
 // dpr cap, fewer words on small or weak devices, paused off screen / in a hidden tab, one static frame for reduced motion.
 const root = document.documentElement

@@ -1,4 +1,4 @@
-//! Where Oly keeps its library. The engine decides the default (the OS application-data folder `Oly`, never the install
+//! Where Pisheyar keeps its library. The engine decides the default (the OS application-data folder `Oly`, kept on purpose, never the install
 //! directory, migrating an old `Pardeh` folder once); the shell only forwards an explicit override.
 
 use std::ffi::OsString;
@@ -9,7 +9,7 @@ use tauri::{AppHandle, Manager};
 
 /// Environment overrides, newest name first; the engine honours the same variables.
 const ENV_OVERRIDES: [&str; 2] = ["OLY_DATA", "PARDEH_DATA"];
-/// `desktop.json` in the app config folder, e.g. `{ "data_dir": "D:\\Oly" }`.
+/// `desktop.json` in the app config folder, e.g. `{ "data_dir": "D:\\Pisheyar" }`.
 const SETTINGS_FILE: &str = "desktop.json";
 
 #[derive(Deserialize, Default)]

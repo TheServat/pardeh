@@ -1,4 +1,4 @@
-//! The fix: one narrowly scoped inbound allow rule for the engine, and removal of Oly's own block rules.
+//! The fix: one narrowly scoped inbound allow rule for the engine, and removal of Pisheyar's own block rules.
 //!
 //! On Windows the fix runs in an elevated copy of this very program (`oly-desktop.exe --firewall-fix ...`), so there is one
 //! UAC prompt, no shell quoting and no PowerShell. `apply_plan` works on a `RuleStore`, which COM implements and the tests fake.
@@ -6,7 +6,9 @@
 use super::{same_program, RuleFacts, PROFILE_DOMAIN, PROFILE_PRIVATE, PROFILE_PUBLIC};
 use std::path::PathBuf;
 
-pub const OLY_RULE_NAME: &str = "Oly (local network)";
+pub const OLY_RULE_NAME: &str = "Pisheyar (local network)";
+/// The name rules carried before the product was renamed; they are removed on the next fix so no stale rule is left behind.
+const LEGACY_RULE_NAME: &str = "Oly (local network)";
 pub const FIX_FLAG: &str = "--firewall-fix";
 /// The only program the elevated mode will open a port for.
 const ENGINE_FILE: &str = "pardeh-backend.exe";
@@ -40,8 +42,8 @@ pub trait RuleStore {
     fn add(&self, rule: &NewRule) -> Result<(), String>;
 }
 
-/// Idempotent: afterwards there is exactly one "Oly (local network)" rule for this program and port, and no block rule of
-/// Oly's own. Running it twice changes nothing.
+/// Idempotent: afterwards there is exactly one "Pisheyar (local network)" rule for this program and port, and no block rule of
+/// Pisheyar's own. Running it twice changes nothing.
 pub fn apply_plan(store: &dyn RuleStore, plan: &FixPlan) -> Result<(), String> {
     let program = plan.program.to_string_lossy().into_owned();
     let all = store.rules()?;
@@ -63,11 +65,13 @@ pub fn apply_plan(store: &dyn RuleStore, plan: &FixPlan) -> Result<(), String> {
         }
     }
     // Replace our own rule instead of adding a second one.
-    for _ in 0..MAX_REMOVALS {
-        if !store.rules()?.iter().any(|r| r.name == OLY_RULE_NAME) {
-            break;
+    for name in [OLY_RULE_NAME, LEGACY_RULE_NAME] {
+        for _ in 0..MAX_REMOVALS {
+            if !store.rules()?.iter().any(|r| r.name == name) {
+                break;
+            }
+            store.remove(name)?;
         }
-        store.remove(OLY_RULE_NAME)?;
     }
     let profiles =
         PROFILE_PRIVATE | PROFILE_DOMAIN | if plan.allow_public { PROFILE_PUBLIC } else { 0 };

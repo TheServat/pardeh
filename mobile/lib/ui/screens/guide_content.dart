@@ -22,10 +22,10 @@ const List<GuideSection> _en = [
   GuideSection(
     id: 'what',
     icon: Icons.play_circle_outline_rounded,
-    title: 'What is Oly?',
-    summary: 'Oly lets you watch videos in English with Persian and English subtitles at the same time, on any subject: programming, science, design, music, business, languages and more.',
+    title: 'What is Pisheyar?',
+    summary: 'Pisheyar lets you watch videos in English with Persian and English subtitles at the same time, on any subject: programming, science, design, music, business, languages and more.',
     steps: [
-      'You make the subtitles in the Oly desktop app: it listens to the video, writes the English text and translates it into Persian.',
+      'You make the subtitles in the Pisheyar desktop app: it listens to the video, writes the English text and translates it into Persian.',
       'This phone app plays your videos with those subtitles over the video, and remembers where you stopped.',
       'Tap any word in a subtitle to see its meaning, repeat a line until you understand it, slow the video down, or read the whole transcript.',
       'Community lets you use subtitles that other people shared, and Learn gives you ordered video courses (roadmaps) on many subjects.',
@@ -35,9 +35,9 @@ const List<GuideSection> _en = [
     id: 'create',
     icon: Icons.desktop_windows_outlined,
     title: 'Make subtitles for a video',
-    summary: 'Subtitles are made on the computer, in the Oly desktop app. The phone only plays them.',
+    summary: 'Subtitles are made on the computer, in the Pisheyar desktop app. The phone only plays them.',
     steps: [
-      'On your computer, download and install the Oly desktop app from oly.ir.',
+      'On your computer, download and install the Pisheyar desktop app from pisheyar.com.',
       'Open it and sign in. Use the same account you will use on this phone.',
       'Paste a YouTube link, or add a video file from your computer.',
       'Choose the speech model (it turns speech into English text) and the translation (English to Persian). The defaults are a good start.',
@@ -51,10 +51,10 @@ const List<GuideSection> _en = [
     title: 'Sign in',
     summary: 'You sign in once in the browser and approve this phone with a short code. The app never sees your password.',
     steps: [
-      'Tap "Sign in with Oly". The browser opens the Oly sign-in page.',
+      'Tap "Sign in with Pisheyar". The browser opens the Pisheyar sign-in page.',
       'Sign in with email and password, or with Google, Telegram or Bale.',
       'Check that the code on the page is the same as the code shown in the app, then approve.',
-      'Return to the app. It signs in by itself. If the browser did not open, tap "Open the sign-in page" and type the code at oly.ir/device.',
+      'Return to the app. It signs in by itself. If the browser did not open, tap "Open the sign-in page" and type the code at pisheyar.com/device.',
     ],
   ),
   GuideSection(
@@ -82,7 +82,7 @@ const List<GuideSection> _en = [
       'Open a card to see the subtitle, who made it and its stars. Tap "Play with these subtitles" to watch.',
       'In the player, open More > Community subtitles to switch a video to a shared subtitle, or back to yours.',
       'Give stars to good subtitles. They help others find the best ones.',
-      'If a subtitle is wrong, spam, or inappropriate, tap Report, choose a reason and add a note if you like. Reports are reviewed by the Oly team.',
+      'If a subtitle is wrong, spam, or inappropriate, tap Report, choose a reason and add a note if you like. Reports are reviewed by the Pisheyar team.',
     ],
   ),
   GuideSection(
@@ -92,9 +92,9 @@ const List<GuideSection> _en = [
     summary: 'A roadmap is an ordered list of videos on one subject, each with chosen subtitles.',
     steps: [
       'Open the Learn tab and pick a category or search, for example Python, web development, physics or English conversation.',
-      'Official roadmaps are made by Oly. Community roadmaps are made by users and show the author.',
+      'Official roadmaps are made by Pisheyar. Community roadmaps are made by users and show the author.',
       'Open a roadmap and start with lesson 1. The app remembers which lessons you finished.',
-      'Roadmaps are created on the Oly website for now. In the app you can follow them and report a problem.',
+      'Roadmaps are created on the Pisheyar website for now. In the app you can follow them and report a problem.',
     ],
   ),
   GuideSection(
@@ -127,10 +127,10 @@ const List<GuideSection> _fa = [
   GuideSection(
     id: 'what',
     icon: Icons.play_circle_outline_rounded,
-    title: 'Oly چیست؟',
-    summary: 'Oly به شما کمک می‌کند ویدیوهای انگلیسی را با زیرنویس فارسی و انگلیسی هم‌زمان ببینید، دربارهٔ هر موضوعی: برنامه‌نویسی، علوم، طراحی، موسیقی، کسب‌وکار، زبان و بیشتر.',
+    title: 'پیشه‌یار چیست؟',
+    summary: 'پیشه‌یار به شما کمک می‌کند ویدیوهای انگلیسی را با زیرنویس فارسی و انگلیسی هم‌زمان ببینید، دربارهٔ هر موضوعی: برنامه‌نویسی، علوم، طراحی، موسیقی، کسب‌وکار، زبان و بیشتر.',
     steps: [
-      'زیرنویس‌ها را در برنامهٔ رایانهٔ Oly می‌سازید: برنامه به ویدیو گوش می‌دهد، متن انگلیسی را می‌نویسد و به فارسی ترجمه می‌کند.',
+      'زیرنویس‌ها را در برنامهٔ رایانهٔ پیشه‌یار می‌سازید: برنامه به ویدیو گوش می‌دهد، متن انگلیسی را می‌نویسد و به فارسی ترجمه می‌کند.',
       'این برنامه ویدیوهای شما را با همان زیرنویس‌ها روی تصویر پخش می‌کند و یادش می‌ماند کجا مانده‌اید.',
       'روی هر واژهٔ زیرنویس بزنید تا معنی‌اش را ببینید، یک خط را تا فهمیدنش تکرار کنید، ویدیو را آهسته‌تر کنید یا کل متن را بخوانید.',
       'بخش «جامعه» زیرنویس‌هایی را که دیگران به اشتراک گذاشته‌اند در اختیار شما می‌گذارد و «یادگیری» دوره‌های مرتب ویدیویی (نقشه‌راه) را در موضوع‌های گوناگون.',
@@ -140,9 +140,9 @@ const List<GuideSection> _fa = [
     id: 'create',
     icon: Icons.desktop_windows_outlined,
     title: 'ساخت زیرنویس برای یک ویدیو',
-    summary: 'زیرنویس روی رایانه و در برنامهٔ رایانهٔ Oly ساخته می‌شود. گوشی فقط آن را پخش می‌کند.',
+    summary: 'زیرنویس روی رایانه و در برنامهٔ رایانهٔ پیشه‌یار ساخته می‌شود. گوشی فقط آن را پخش می‌کند.',
     steps: [
-      'روی رایانه، برنامهٔ رایانهٔ Oly را از oly.ir دریافت و نصب کنید.',
+      'روی رایانه، برنامهٔ رایانهٔ پیشه‌یار را از pisheyar.com دریافت و نصب کنید.',
       'برنامه را باز کنید و وارد شوید؛ با همان حسابی که روی این گوشی هم وارد می‌شوید.',
       'پیوند یک ویدیوی یوتیوب را بچسبانید یا یک فایل ویدیو از رایانه‌تان اضافه کنید.',
       'مدل تبدیل گفتار (گفتار را به متن انگلیسی درمی‌آورد) و ترجمه (انگلیسی به فارسی) را انتخاب کنید. گزینه‌های پیش‌فرض برای شروع خوب‌اند.',
@@ -156,10 +156,10 @@ const List<GuideSection> _fa = [
     title: 'ورود به حساب',
     summary: 'یک بار در مرورگر وارد می‌شوید و این گوشی را با یک کد کوتاه تأیید می‌کنید. برنامه رمز شما را هرگز نمی‌بیند.',
     steps: [
-      'روی «ورود با حساب Oly» بزنید. مرورگر صفحهٔ ورود Oly را باز می‌کند.',
+      'روی «ورود با حساب پیشه‌یار» بزنید. مرورگر صفحهٔ ورود پیشه‌یار را باز می‌کند.',
       'با ایمیل و رمز، یا با گوگل، تلگرام یا بله وارد شوید.',
       'ببینید کد صفحه با کدی که در برنامه نشان داده شده یکی است و سپس تأیید کنید.',
-      'به برنامه برگردید. خودش وارد می‌شود. اگر مرورگر باز نشد، «باز کردن صفحهٔ ورود» را بزنید و کد را در oly.ir/device بنویسید.',
+      'به برنامه برگردید. خودش وارد می‌شود. اگر مرورگر باز نشد، «باز کردن صفحهٔ ورود» را بزنید و کد را در pisheyar.com/device بنویسید.',
     ],
   ),
   GuideSection(
@@ -187,7 +187,7 @@ const List<GuideSection> _fa = [
       'یک کارت را باز کنید تا زیرنویس، سازنده و ستاره‌هایش را ببینید. با «پخش با این زیرنویس» تماشا کنید.',
       'در پخش‌کننده از «بیشتر» > «زیرنویس جامعه» می‌توانید زیرنویس یک ویدیو را با زیرنویس اشتراکی یا دوباره با زیرنویس خودتان عوض کنید.',
       'به زیرنویس‌های خوب ستاره بدهید تا دیگران بهترین‌ها را پیدا کنند.',
-      'اگر زیرنویسی غلط، هرزنامه یا نامناسب است، «گزارش» را بزنید، دلیل را انتخاب کنید و در صورت تمایل توضیح بنویسید. گزارش‌ها را تیم Oly بررسی می‌کند.',
+      'اگر زیرنویسی غلط، هرزنامه یا نامناسب است، «گزارش» را بزنید، دلیل را انتخاب کنید و در صورت تمایل توضیح بنویسید. گزارش‌ها را تیم پیشه‌یار بررسی می‌کند.',
     ],
   ),
   GuideSection(
@@ -197,9 +197,9 @@ const List<GuideSection> _fa = [
     summary: 'نقشه‌راه فهرستی مرتب از ویدیوها در یک موضوع است که هرکدام زیرنویس انتخاب‌شده دارند.',
     steps: [
       'تب «یادگیری» را باز کنید و یک دسته را انتخاب کنید یا جست‌وجو کنید؛ مثلاً پایتون، توسعهٔ وب، فیزیک یا مکالمهٔ انگلیسی.',
-      'نقشه‌راه‌های رسمی را Oly ساخته است. نقشه‌راه‌های جامعه را کاربران ساخته‌اند و سازنده نشان داده می‌شود.',
+      'نقشه‌راه‌های رسمی را پیشه‌یار ساخته است. نقشه‌راه‌های جامعه را کاربران ساخته‌اند و سازنده نشان داده می‌شود.',
       'یک نقشه‌راه را باز کنید و از درس ۱ شروع کنید. برنامه یادش می‌ماند کدام درس‌ها را تمام کرده‌اید.',
-      'فعلاً ساخت نقشه‌راه در وب‌سایت Oly انجام می‌شود. در برنامه می‌توانید آن‌ها را دنبال کنید و مشکل را گزارش دهید.',
+      'فعلاً ساخت نقشه‌راه در وب‌سایت پیشه‌یار انجام می‌شود. در برنامه می‌توانید آن‌ها را دنبال کنید و مشکل را گزارش دهید.',
     ],
   ),
   GuideSection(

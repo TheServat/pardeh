@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', __('hub.account').' · Oly')
+@section('title', __('hub.account').' · Pisheyar')
 @section('content')
 @php $u = auth()->user(); @endphp
 <div class="panel">

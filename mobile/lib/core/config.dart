@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 class AppConfig {
   const AppConfig._();
 
-  static const List<String> servers = ['https://oly.ir', 'https://oly.yaadestan.ir'];
+  static const List<String> servers = ['https://pisheyar.com', 'https://pisheyar.yaadestan.ir'];
 
   /// Development override, only through `--dart-define=OLY_API_BASE=https://host`. Never read from user input at runtime.
   static const String _devBase = String.fromEnvironment('OLY_API_BASE');
@@ -29,5 +29,5 @@ class AppConfig {
   }
 
   /// Hosts the app may open in the system browser for sign-in (the Hub's `verification_uri`).
-  static Set<String> get trustedHosts => {for (final b in bases) b.host, 'oly.ir'};
+  static Set<String> get trustedHosts => {for (final b in bases) b.host, 'pisheyar.com'};
 }

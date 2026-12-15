@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Renders the Oly brand (brand/mark.svg, brand/cover.html) to PNGs with headless Edge or Chrome
+# Renders the Pisheyar brand (brand/mark.svg, brand/cover.html) to PNGs with headless Edge or Chrome
 # and installs the app icons in frontend/public. Usage: bash scripts/render_brand.sh [browser-path]
 set -euo pipefail
 cd "$(dirname "$0")/../brand"

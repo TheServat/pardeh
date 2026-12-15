@@ -1,16 +1,16 @@
 {
-  "extName": { "message": "Oly cookies" },
-  "extDescription": { "message": "Sends your YouTube cookies to the Oly app on this computer (127.0.0.1 only) so downloads work." },
-  "title": { "message": "Oly" },
-  "paired": { "message": "Connected to Oly." },
-  "notPaired": { "message": "Not connected yet. In Oly, open Settings and press \"Connect automatically\"." },
+  "extName": { "message": "Pisheyar cookies" },
+  "extDescription": { "message": "Sends your YouTube cookies to the Pisheyar app on this computer (127.0.0.1 only) so downloads work." },
+  "title": { "message": "Pisheyar" },
+  "paired": { "message": "Connected to Pisheyar." },
+  "notPaired": { "message": "Not connected yet. In Pisheyar, open Settings and press \"Connect automatically\"." },
   "tokenLabel": { "message": "Pairing token (only if automatic connecting does not work)" },
-  "portLabel": { "message": "Oly port" },
+  "portLabel": { "message": "Pisheyar port" },
   "send": { "message": "Send YouTube cookies" },
   "sent": { "message": "Sent $COUNT$ cookies.", "placeholders": { "count": { "content": "$1" } } },
-  "enterToken": { "message": "Connect from Oly first, or enter the token and a valid port." },
-  "wrongToken": { "message": "Wrong token. Connect again from Oly." },
+  "enterToken": { "message": "Connect from Pisheyar first, or enter the token and a valid port." },
+  "wrongToken": { "message": "Wrong token. Connect again from Pisheyar." },
   "tooMany": { "message": "Too many attempts. Wait a minute." },
   "error": { "message": "Error $CODE$.", "placeholders": { "code": { "content": "$1" } } },
-  "notFound": { "message": "Oly not found. Open the Oly app first, then connect from Settings." }
+  "notFound": { "message": "Pisheyar not found. Open the Pisheyar app first, then connect from Settings." }
 }

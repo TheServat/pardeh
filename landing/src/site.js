@@ -1,4 +1,4 @@
-// Oly landing: progressive enhancement only. Without this script (or with reduced motion) the page is complete and shows the
+// Pisheyar landing: progressive enhancement only. Without this script (or with reduced motion) the page is complete and shows the
 // final state of every animation. Everything here is paused while off screen or while the tab is hidden.
 const root = document.documentElement
 root.classList.add('js')

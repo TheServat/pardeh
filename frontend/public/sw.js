@@ -1,4 +1,4 @@
-/* Oly service worker: caches ONLY the app shell so the UI opens instantly and installs as a PWA.
+/* Pisheyar service worker: caches ONLY the app shell so the UI opens instantly and installs as a PWA.
  * It never touches /api/* (library data, SSE, media streams, subtitles), range requests or non-GET requests,
  * so video and live data always come straight from the server. Service workers need localhost or HTTPS. */
 const CACHE = 'oly-shell-v5'  // bump whenever a SHELL file changes (v5: theme-aware shell, network-first small files)

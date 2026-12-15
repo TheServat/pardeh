@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', __('learn.new_roadmap').' · Oly')
+@section('title', __('learn.new_roadmap').' · Pisheyar')
 @section('head')<link rel="stylesheet" href="/assets/learn.css?v={{ filemtime(public_path('assets/learn.css')) }}">@endsection
 @section('content')
 @if ($admin)@include('admin._nav')@endif

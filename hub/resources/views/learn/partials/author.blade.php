@@ -1,4 +1,4 @@
-{{-- Curator line: official = Oly team (plus the original author when promoted); community = avatar + name. --}}
+{{-- Curator line: official = Pisheyar team (plus the original author when promoted); community = avatar + name. --}}
 <div class="curator">
   @if ($c['origin'] === 'official')
     <span class="avatar oly" aria-hidden="true"><img src="/favicon.svg" alt="" width="22" height="22"></span>

@@ -40,7 +40,7 @@ return new class extends Migration
             $t->unsignedSmallInteger('estimated_hours')->nullable();
             $t->string('cover_url', 500)->nullable();           // https image; falls back to the first lesson's YouTube thumbnail
             $t->json('tags')->nullable();                       // list of display tags (any language)
-            $t->string('origin', 12)->default('official');      // official (Oly's admin team) | community (a user's own)
+            $t->string('origin', 12)->default('official');      // official (Pisheyar's admin team) | community (a user's own)
             $t->string('suggested_category', 150)->nullable();  // community authors cannot create categories, only suggest one
             $t->boolean('published')->default(false);
             $t->boolean('featured')->default(false);

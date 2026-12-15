@@ -95,7 +95,7 @@ class Capability:
 
     @property
     def read_only(self) -> bool:
-        """Reads only: no state of Oly changes (a read-scope network lookup, like a model catalogue, counts)."""
+        """Reads only: no state of Pisheyar changes (a read-scope network lookup, like a model catalogue, counts)."""
         return self.effect is Effect.READ or (self.effect is Effect.NETWORK and self.scope is Scope.READ)
 
     @property

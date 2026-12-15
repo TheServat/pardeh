@@ -3,7 +3,7 @@ import { api } from '../api'
 import type { HubStatus } from '../types'
 
 /**
- * One poller of the Oly Hub status for the whole UI (Settings account card and the header sync icon share it).
+ * One poller of the Pisheyar Hub status for the whole UI (Settings account card and the header sync icon share it).
  * Reference counted: it polls only while some component is mounted and forgets its state with the last one.
  * Newest answer wins (an older, slower response never overwrites a newer one); a failed poll keeps the last known
  * status, because the engine being down is already shown by the connection status.

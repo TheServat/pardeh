@@ -41,8 +41,8 @@ class SiteTest extends TestCase
     public function test_download_page_lists_release_files_and_breadcrumbs(): void
     {
         $id = DB::table('releases')->insertGetId(['tag' => 'v1.2.0', 'version' => '1.2.0', 'name' => 'v1.2.0', 'prerelease' => false, 'source' => 'github', 'published_at' => now(), 'synced_at' => now()]);
-        DB::table('release_assets')->insert(['release_id' => $id, 'name' => 'Oly_1.2.0_x64-setup.exe', 'size' => 5242880, 'sha256' => str_repeat('a', 64), 'url' => 'https://github.com/x/y/releases/download/v1.2.0/Oly_1.2.0_x64-setup.exe', 'platform' => 'windows', 'arch' => 'x64', 'kind' => 'exe', 'visible' => true]);
-        $page = $this->get('/download')->assertOk()->assertSee('Oly_1.2.0_x64-setup.exe')->assertSee(str_repeat('a', 64))->assertSee('5 MB');
+        DB::table('release_assets')->insert(['release_id' => $id, 'name' => 'Pisheyar_1.2.0_x64-setup.exe', 'size' => 5242880, 'sha256' => str_repeat('a', 64), 'url' => 'https://github.com/x/y/releases/download/v1.2.0/Pisheyar_1.2.0_x64-setup.exe', 'platform' => 'windows', 'arch' => 'x64', 'kind' => 'exe', 'visible' => true]);
+        $page = $this->get('/download')->assertOk()->assertSee('Pisheyar_1.2.0_x64-setup.exe')->assertSee(str_repeat('a', 64))->assertSee('5 MB');
         $this->assertSame('BreadcrumbList', $this->jsonLd($page->getContent())[0]['@type']);
         $this->get('/')->assertSee('"softwareVersion":"1.2.0"', false);
     }
@@ -57,7 +57,7 @@ class SiteTest extends TestCase
         $this->assertNotFalse($xml);
         $this->assertCount(10, $xml->url);   // landing, download, community, its leaderboard and the learn index, in two languages (no content yet)
         $this->assertStringContainsString('hreflang="x-default"', (string) $this->get('/sitemap.xml')->getContent());
-        $this->get('/llms.txt')->assertOk()->assertSee('# Oly')->assertSee('http://localhost/en/download');
+        $this->get('/llms.txt')->assertOk()->assertSee('# Pisheyar')->assertSee('http://localhost/en/download');
     }
 
     public function test_cms_draft_publish_changes_the_page_and_rejects_bad_shapes(): void
@@ -78,23 +78,23 @@ class SiteTest extends TestCase
 
     public function test_settings_defaults_and_overrides_bust_the_cache(): void
     {
-        $this->assertSame('Oly', Settings::get('site.name'));
-        Settings::set('site.name', 'Oly Hub');
-        $this->assertSame('Oly Hub', Settings::get('site.name'));
+        $this->assertSame('Pisheyar', Settings::get('site.name'));
+        Settings::set('site.name', 'Pisheyar Hub');
+        $this->assertSame('Pisheyar Hub', Settings::get('site.name'));
     }
 
     public function test_release_asset_names_are_classified(): void
     {
         $cases = [
-            'Oly_1.0.0_x64-setup.exe' => ['windows', 'x64', 'exe'], 'Oly_1.0.0_x64_en-US.msi' => ['windows', 'x64', 'msi'],
-            'Oly_1.0.0_aarch64.dmg' => ['macos', 'arm64', 'dmg'], 'Oly_1.0.0_x64.dmg' => ['macos', 'x64', 'dmg'],
-            'Oly_1.0.0_amd64.AppImage' => ['linux', 'x64', 'appimage'], 'Oly_1.0.0_amd64.deb' => ['linux', 'x64', 'deb'],
-            'Oly-1.0.0-1.x86_64.rpm' => ['linux', 'x64', 'rpm'], 'Oly_1.0.0_universal.apk' => ['android', 'universal', 'apk'],
+            'Pisheyar_1.0.0_x64-setup.exe' => ['windows', 'x64', 'exe'], 'Pisheyar_1.0.0_x64_en-US.msi' => ['windows', 'x64', 'msi'],
+            'Pisheyar_1.0.0_aarch64.dmg' => ['macos', 'arm64', 'dmg'], 'Pisheyar_1.0.0_x64.dmg' => ['macos', 'x64', 'dmg'],
+            'Pisheyar_1.0.0_amd64.AppImage' => ['linux', 'x64', 'appimage'], 'Pisheyar_1.0.0_amd64.deb' => ['linux', 'x64', 'deb'],
+            'Pisheyar-1.0.0-1.x86_64.rpm' => ['linux', 'x64', 'rpm'], 'Pisheyar_1.0.0_universal.apk' => ['android', 'universal', 'apk'],
         ];
         foreach ($cases as $name => [$platform, $arch, $kind]) {
             $this->assertSame(['platform' => $platform, 'arch' => $arch, 'kind' => $kind], AssetMatcher::match($name), $name);
         }
-        foreach (['Oly_1.0.0_x64-setup.exe.sig', 'SHA256SUMS.txt', 'latest.json', 'Oly.app.tar.gz', 'other_x64.exe'] as $ignored) {
+        foreach (['Pisheyar_1.0.0_x64-setup.exe.sig', 'SHA256SUMS.txt', 'latest.json', 'Pisheyar.app.tar.gz', 'other_x64.exe'] as $ignored) {
             $this->assertNull(AssetMatcher::match($ignored), $ignored);
         }
     }

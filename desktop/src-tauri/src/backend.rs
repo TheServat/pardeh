@@ -1,4 +1,4 @@
-//! The Oly engine (the frozen Python sidecar): start it on a free loopback port with a per-launch token,
+//! The Pisheyar engine (the frozen Python sidecar): start it on a free loopback port with a per-launch token,
 //! wait until it is healthy, stop it again.
 
 use sha2::{Digest, Sha256};
@@ -37,23 +37,23 @@ const READY_MARKER: &str = "Application startup complete";
 
 #[derive(Debug, thiserror::Error)]
 pub enum BackendError {
-    #[error("The Oly engine was not found at {0}. Reinstall Oly.")]
+    #[error("The Pisheyar engine was not found at {0}. Reinstall Pisheyar.")]
     Missing(PathBuf),
     #[error("Could not prepare the log folder {path}: {source}")]
     LogDir { path: PathBuf, source: io::Error },
-    #[error("Could not start the Oly engine: {0}")]
+    #[error("Could not start the Pisheyar engine: {0}")]
     Spawn(io::Error),
-    #[error("The Oly engine stopped while starting ({0}).")]
+    #[error("The Pisheyar engine stopped while starting ({0}).")]
     ExitedEarly(String),
-    #[error("Another Oly engine already uses this data folder (for example one started by an AI agent connection). Close it from the task manager, then try again.")]
+    #[error("Another Pisheyar engine already uses this data folder (for example one started by an AI agent connection). Close it from the task manager, then try again.")]
     AlreadyRunning,
-    #[error("The Oly engine did not become ready within {} seconds.", HEALTH_TIMEOUT.as_secs())]
+    #[error("The Pisheyar engine did not become ready within {} seconds.", HEALTH_TIMEOUT.as_secs())]
     Timeout,
     #[error("No free local port is available: {0}")]
     NoPort(io::Error),
-    #[error("The Oly engine could not open a local port after {} tries. Another program, or Windows itself (Hyper-V/WSL reserved port ranges), is holding them.", PORT_ATTEMPTS)]
+    #[error("The Pisheyar engine could not open a local port after {} tries. Another program, or Windows itself (Hyper-V/WSL reserved port ranges), is holding them.", PORT_ATTEMPTS)]
     PortUnavailable,
-    #[error("The Oly engine is running but this computer refuses the connection to it.")]
+    #[error("The Pisheyar engine is running but this computer refuses the connection to it.")]
     LoopbackBlocked,
 }
 

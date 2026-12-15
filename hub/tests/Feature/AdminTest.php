@@ -68,10 +68,10 @@ class AdminTest extends TestCase
     public function test_settings_save_is_audited_and_changes_the_site(): void
     {
         $this->actingAs($this->admin())->withSession($this->passed())->post('/admin/settings', [
-            'site_name' => 'Oly Hub', 'org_name' => 'Oly', 'repo_url' => 'https://github.com/TheServat/pardeh', 'captcha_level' => 'hard', 'social' => '[{"label":"X","url":"https://x.com/oly"}]',
+            'site_name' => 'Pisheyar Hub', 'org_name' => 'Pisheyar', 'repo_url' => 'https://github.com/TheServat/pardeh', 'captcha_level' => 'hard', 'social' => '[{"label":"X","url":"https://x.com/oly"}]',
             'signup_enabled' => '1', 'captcha_signup' => '1', 'platform_windows' => '1',
         ])->assertSessionHasNoErrors();
-        $this->assertSame('Oly Hub', Settings::get('site.name'));
+        $this->assertSame('Pisheyar Hub', Settings::get('site.name'));
         $this->assertFalse(Settings::get('releases.platforms')['linux']);
         $this->assertGreaterThan(0, DB::table('audit_log')->where('action', 'setting.update')->count());
         $this->post('/admin/settings', ['site_name' => 'x', 'org_name' => 'x', 'repo_url' => 'http://insecure.test', 'captcha_level' => 'easy'])->assertSessionHasErrors('repo_url');

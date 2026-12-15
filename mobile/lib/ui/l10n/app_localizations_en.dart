@@ -10,17 +10,17 @@ class L10nEn extends L10n {
   L10nEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => 'Oly';
+  String get appName => 'Pisheyar';
 
   @override
   String get signInTitle => 'Your videos, your subtitles';
 
   @override
   String get signInSubtitle =>
-      'Sign in with your Oly account to see the videos you subtitled on the desktop app.';
+      'Sign in with your Pisheyar account to see the videos you subtitled on the desktop app.';
 
   @override
-  String get signInButton => 'Sign in with Oly';
+  String get signInButton => 'Sign in with Pisheyar';
 
   @override
   String get signInGoogleHint =>
@@ -60,7 +60,7 @@ class L10nEn extends L10n {
 
   @override
   String get emptyBody =>
-      'Generate subtitles for a YouTube video in the Oly desktop app and sign in there with the same account. It will show up here.';
+      'Generate subtitles for a YouTube video in the Pisheyar desktop app and sign in there with the same account. It will show up here.';
 
   @override
   String get offlineBanner => 'You are offline. Showing saved videos.';
@@ -253,7 +253,7 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get errNetwork => 'No connection to the Oly server.';
+  String get errNetwork => 'No connection to the Pisheyar server.';
 
   @override
   String get errTimeout => 'The server took too long to answer.';
@@ -327,7 +327,7 @@ class L10nEn extends L10n {
 
   @override
   String get signInScanHint =>
-      'Scan with your phone, sign in there and approve this TV. Or open oly.ir/device and type the code.';
+      'Scan with your phone, sign in there and approve this TV. Or open pisheyar.com/device and type the code.';
 
   @override
   String get modeDualShort => 'EN + FA';
@@ -379,7 +379,7 @@ class L10nEn extends L10n {
 
   @override
   String get replayIntroBody =>
-      'Five short pages about what Oly does and how to start.';
+      'Five short pages about what Pisheyar does and how to start.';
 
   @override
   String get noMatches => 'Nothing found';
@@ -411,7 +411,7 @@ class L10nEn extends L10n {
   String get getStarted => 'Get started';
 
   @override
-  String get howItWorks => 'How does Oly work?';
+  String get howItWorks => 'How does Pisheyar work?';
 
   @override
   String get appearance => 'Appearance';
@@ -424,7 +424,7 @@ class L10nEn extends L10n {
 
   @override
   String get guideHint =>
-      'What Oly is, how to make subtitles, sign in, use the player, troubleshooting.';
+      'What Pisheyar is, how to make subtitles, sign in, use the player, troubleshooting.';
 
   @override
   String get subtitleSettingsHint =>
@@ -462,7 +462,7 @@ class L10nEn extends L10n {
   String get topContributors => 'Top contributors';
 
   @override
-  String get communityMember => 'Oly member';
+  String get communityMember => 'Pisheyar member';
 
   @override
   String get openPost => 'Open';
@@ -527,7 +527,7 @@ class L10nEn extends L10n {
 
   @override
   String get reportBody =>
-      'Tell us what is wrong. The Oly team reviews every report.';
+      'Tell us what is wrong. The Pisheyar team reviews every report.';
 
   @override
   String get reportNote => 'Add a note (optional)';

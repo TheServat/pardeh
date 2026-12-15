@@ -51,8 +51,8 @@
 <body>
 <a class="skip" href="#main">{{ $s['skip'] }}</a>
 <header class="top" id="top">
-  <a class="brand" href="{{ $home }}" aria-label="Oly"><img src="/favicon.svg" alt="" width="34" height="34"><span dir="ltr">Oly</span></a>
-  <nav class="links" aria-label="Oly">
+  <a class="brand" href="{{ $home }}" aria-label="Pisheyar"><img src="/favicon.svg" alt="" width="34" height="34"><span dir="ltr">Pisheyar</span></a>
+  <nav class="links" aria-label="Pisheyar">
     @foreach ($s['nav'] as $i => $label)<a href="{{ $navIds[$i] }}">{{ $label }}</a>@endforeach
     <a href="{{ $p }}/community" @if (str_starts_with($meta['path'], '/community')) aria-current="page" @endif>{{ $lang === 'en' ? 'Community' : 'جامعه' }}</a>
     <a href="{{ $p }}/learn">{{ $lang === 'fa' ? 'یادگیری' : 'Learn' }}</a>
@@ -67,8 +67,8 @@
 @yield('content')
 </main>
 <footer class="foot">
-  <a class="brand" href="{{ $home }}"><img src="/favicon.svg" alt="" width="26" height="26" loading="lazy"><span dir="ltr">Oly</span></a>
-  <nav aria-label="Oly">
+  <a class="brand" href="{{ $home }}"><img src="/favicon.svg" alt="" width="26" height="26" loading="lazy"><span dir="ltr">Pisheyar</span></a>
+  <nav aria-label="Pisheyar">
     <a href="{{ $repo }}" rel="noopener">GitHub</a><a href="{{ $p }}/download">{{ $s['nav'][3] }}</a>
     <a href="{{ Seo::url($other, $meta['path']) }}" hreflang="{{ $other }}" lang="{{ $other }}">{{ $s['otherLabel'] }}</a>
     @if ($email = \App\Domain\Site\Settings::get('site.contact_email'))<a href="mailto:{{ $email }}">{{ $email }}</a>@endif

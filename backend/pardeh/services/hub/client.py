@@ -1,4 +1,4 @@
-"""HTTP client of the Oly Hub: fixed servers in order, TLS from the OS trust store, timeouts, bounded retries with backoff and
+"""HTTP client of the Pisheyar Hub: fixed servers in order, TLS from the OS trust store, timeouts, bounded retries with backoff and
 jitter, gzip bodies, size caps, schema validation by the callers.
 
 Security: the bearer token is attached only to requests this class builds from the configured servers (no URL ever comes

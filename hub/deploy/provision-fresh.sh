@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ONLY for a dedicated, empty VPS that nothing else uses. It installs Docker and starts a Caddy that serves oly.ir
+# ONLY for a dedicated, empty VPS that nothing else uses. It installs Docker and starts a Caddy that serves pisheyar.com
 # with automatic HTTPS. DO NOT run it on a server that already hosts other sites: use install-coexist.sh there.
 # Usage: bash hub/deploy/provision-fresh.sh --i-understand-this-is-a-dedicated-vps
 set -euo pipefail

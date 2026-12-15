@@ -1,4 +1,4 @@
-# Oly landing (oly.ir)
+# Pisheyar landing (pisheyar.com)
 
 A static, bilingual landing page (Persian at `/`, English at `/en/`) that runs until the Hub's own site replaces it.
 Fonts, images and scripts are served from the site, under a strict Content-Security-Policy. The one external request is Google Analytics, loaded only after the visitor accepts the consent banner (`src/consent.js`); "Cookie settings" in the footer changes the choice later.
@@ -25,6 +25,6 @@ checks the site and switches back if the check fails. The last five releases are
 
 * `/opt/oly/landing/compose.yml`: container `oly-web` (caddy:2-alpine, read-only, 64 MB, no host ports) on the
   `edge` network.
-* `/opt/edge/Caddyfile` ends with the `oly.ir` block from `deploy/oly.caddy`; the shared `edge-caddy` (own compose project in `/opt/edge`) owns ports 80/443,
+* `/opt/edge/Caddyfile` ends with the `pisheyar.com` block from `deploy/oly.caddy`; the shared `edge-caddy` (own compose project in `/opt/edge`) owns ports 80/443,
   gets the certificate and proxies to `oly-web`. A backup of the file before the change is next to it
   (`Caddyfile.bak-oly-*`). Change it only with `caddy validate` followed by `caddy reload` (never a restart).

@@ -200,7 +200,7 @@ class SecurityHardeningTest extends TestCase
 
     // ---- M3: release downloads ----
 
-    private function allowedUrl(string $file = 'Oly_1.0.0_x64-setup.exe'): string
+    private function allowedUrl(string $file = 'Pisheyar_1.0.0_x64-setup.exe'): string
     {
         return 'https://github.com/'.config('hub.github_repo').'/releases/download/v1.0.0/'.$file;
     }
@@ -268,20 +268,20 @@ class SecurityHardeningTest extends TestCase
         $good = $this->allowedUrl();
         Http::fake([
             'api.github.com/*' => Http::response(['tag_name' => 'v1.0.0', 'assets' => [
-                ['name' => 'Oly_1.0.0_x64-setup.exe', 'size' => 10, 'browser_download_url' => $good],
-                ['name' => 'Oly_1.0.0_amd64.deb', 'size' => 10, 'browser_download_url' => 'https://evil.test/Oly_1.0.0_amd64.deb'],
+                ['name' => 'Pisheyar_1.0.0_x64-setup.exe', 'size' => 10, 'browser_download_url' => $good],
+                ['name' => 'Pisheyar_1.0.0_amd64.deb', 'size' => 10, 'browser_download_url' => 'https://evil.test/Pisheyar_1.0.0_amd64.deb'],
                 ['name' => 'SHA256SUMS', 'size' => 10, 'browser_download_url' => 'http://169.254.169.254/sums'],
             ]]),
         ]);
         $this->assertTrue(app(ReleaseSync::class)->sync());
-        $this->assertSame(['Oly_1.0.0_x64-setup.exe'], DB::table('release_assets')->pluck('name')->all());
+        $this->assertSame(['Pisheyar_1.0.0_x64-setup.exe'], DB::table('release_assets')->pluck('name')->all());
         Http::assertNotSent(fn ($r) => str_contains($r->url(), '169.254.169.254'));
     }
 
     public function test_catalog_never_renders_a_foreign_url_stored_earlier(): void
     {
         $id = DB::table('releases')->insertGetId(['tag' => 'v1', 'version' => '1', 'prerelease' => false, 'published_at' => now(), 'synced_at' => now(), 'source' => 'github', 'pinned' => false, 'hidden' => false]);
-        DB::table('release_assets')->insert(['release_id' => $id, 'name' => 'Oly_1_x64-setup.exe', 'size' => 1, 'url' => 'javascript:alert(1)', 'platform' => 'windows', 'arch' => 'x64', 'kind' => 'exe', 'visible' => true, 'mirror' => false]);
+        DB::table('release_assets')->insert(['release_id' => $id, 'name' => 'Pisheyar_1_x64-setup.exe', 'size' => 1, 'url' => 'javascript:alert(1)', 'platform' => 'windows', 'arch' => 'x64', 'kind' => 'exe', 'visible' => true, 'mirror' => false]);
         $asset = app(ReleaseCatalog::class)->latest()['assets'][0];
         $this->assertStringStartsWith('https://github.com/', $asset['url']);
         $this->assertStringStartsWith('https://github.com/', $asset['github_url']);
@@ -295,10 +295,10 @@ class SecurityHardeningTest extends TestCase
         $asset = fn (string $name, string $url, int $size, string $sha) => DB::table('release_assets')->insertGetId([
             'release_id' => $id, 'name' => $name, 'size' => $size, 'sha256' => $sha, 'url' => $url, 'platform' => 'windows', 'arch' => 'x64', 'kind' => 'exe', 'visible' => true, 'mirror' => true,
         ]);
-        $ok = $asset('Oly_1_x64-setup.exe', $this->allowedUrl(), 100, hash('sha256', $body));
-        $evil = $asset('Oly_2_x64-setup.exe', 'https://evil.test/a.exe', 100, hash('sha256', $body));
-        $big = $asset('Oly_3_x64-setup.exe', $this->allowedUrl('big.exe'), 50, hash('sha256', $body));   // declared 50, serves 100
-        $bad = $asset('Oly_4_x64-setup.exe', $this->allowedUrl('bad.exe'), 100, hash('sha256', 'other'));
+        $ok = $asset('Pisheyar_1_x64-setup.exe', $this->allowedUrl(), 100, hash('sha256', $body));
+        $evil = $asset('Pisheyar_2_x64-setup.exe', 'https://evil.test/a.exe', 100, hash('sha256', $body));
+        $big = $asset('Pisheyar_3_x64-setup.exe', $this->allowedUrl('big.exe'), 50, hash('sha256', $body));   // declared 50, serves 100
+        $bad = $asset('Pisheyar_4_x64-setup.exe', $this->allowedUrl('bad.exe'), 100, hash('sha256', 'other'));
         Http::fake(['github.com/*' => Http::response($body)]);
 
         $this->assertSame(1, app(MirrorAssets::class)->run());
@@ -416,9 +416,9 @@ class SecurityHardeningTest extends TestCase
         $original = $this->app['env'];
         try {
             $this->app['env'] = 'production';
-            config(['app.url' => 'https://oly.ir']);
-            $this->get('http://evil.test/login?next=1')->assertStatus(301)->assertRedirect('https://oly.ir/login?next=1');
-            $this->get('http://evil.test//attacker.test/x')->assertStatus(301)->assertRedirect('https://oly.ir//attacker.test/x');
+            config(['app.url' => 'https://pisheyar.com']);
+            $this->get('http://evil.test/login?next=1')->assertStatus(301)->assertRedirect('https://pisheyar.com/login?next=1');
+            $this->get('http://evil.test//attacker.test/x')->assertStatus(301)->assertRedirect('https://pisheyar.com//attacker.test/x');
         } finally {
             $this->app['env'] = $original;
         }
@@ -428,15 +428,15 @@ class SecurityHardeningTest extends TestCase
 
     public function test_fallback_host_serves_only_the_api_and_health(): void
     {
-        config(['hub.api_fallback_hosts' => ['oly.yaadestan.ir'], 'app.url' => 'https://oly.ir']);
-        $this->get('http://oly.yaadestan.ir/up')->assertOk();
-        $this->getJson('http://oly.yaadestan.ir/api/v1/leaderboard')->assertOk();
+        config(['hub.api_fallback_hosts' => ['pisheyar.yaadestan.ir'], 'app.url' => 'https://pisheyar.com']);
+        $this->get('http://pisheyar.yaadestan.ir/up')->assertOk();
+        $this->getJson('http://pisheyar.yaadestan.ir/api/v1/leaderboard')->assertOk();
         foreach (['/', '/en/', '/download', '/login', '/register', '/admin', '/auth/google', '/auth/google/callback', '/account', '/email/verify/1/abc', '/reset-password/x', '/dl/1/a.exe', '/robots.txt', '/sitemap.xml'] as $path) {
-            $this->get('http://oly.yaadestan.ir'.$path)->assertNotFound();
+            $this->get('http://pisheyar.yaadestan.ir'.$path)->assertNotFound();
         }
-        $this->post('http://oly.yaadestan.ir/login', [])->assertNotFound();
+        $this->post('http://pisheyar.yaadestan.ir/login', [])->assertNotFound();
         // the main host is untouched
-        $this->get('http://oly.ir/login')->assertOk();
+        $this->get('http://pisheyar.com/login')->assertOk();
     }
 
     public function test_fallback_host_never_redirects_and_generates_links_to_the_main_site(): void
@@ -444,15 +444,15 @@ class SecurityHardeningTest extends TestCase
         $original = $this->app['env'];
         try {
             $this->app['env'] = 'production';
-            config(['hub.api_fallback_hosts' => ['oly.yaadestan.ir'], 'app.url' => 'https://oly.ir']);
-            $this->get('http://oly.yaadestan.ir/login')->assertNotFound();   // not a redirect to APP_URL
-            $this->get('http://oly.yaadestan.ir/')->assertNotFound();
+            config(['hub.api_fallback_hosts' => ['pisheyar.yaadestan.ir'], 'app.url' => 'https://pisheyar.com']);
+            $this->get('http://pisheyar.yaadestan.ir/login')->assertNotFound();   // not a redirect to APP_URL
+            $this->get('http://pisheyar.yaadestan.ir/')->assertNotFound();
             // a plain-http API call stays on the fallback name, never on another host
-            $this->get('http://oly.yaadestan.ir/api/v1/leaderboard')->assertStatus(301)->assertRedirect('https://oly.yaadestan.ir/api/v1/leaderboard');
+            $this->get('http://pisheyar.yaadestan.ir/api/v1/leaderboard')->assertStatus(301)->assertRedirect('https://pisheyar.yaadestan.ir/api/v1/leaderboard');
             // a forged Host that is not on the allowlist goes to APP_URL as before
-            $this->get('http://oly.yaadestan.ir.evil.test/api/v1/leaderboard')->assertRedirect('https://oly.ir/api/v1/leaderboard');
-            $this->withHeader('X-Forwarded-Proto', 'https')->withServerVariables(['HTTPS' => 'on'])->postJson('https://oly.yaadestan.ir/api/v1/device/code', ['name' => 'a', 'platform' => 'linux'])
-                ->assertCreated()->assertJsonPath('verification_uri', 'https://oly.ir/device');
+            $this->get('http://pisheyar.yaadestan.ir.evil.test/api/v1/leaderboard')->assertRedirect('https://pisheyar.com/api/v1/leaderboard');
+            $this->withHeader('X-Forwarded-Proto', 'https')->withServerVariables(['HTTPS' => 'on'])->postJson('https://pisheyar.yaadestan.ir/api/v1/device/code', ['name' => 'a', 'platform' => 'linux'])
+                ->assertCreated()->assertJsonPath('verification_uri', 'https://pisheyar.com/device');
         } finally {
             $this->app['env'] = $original;
         }
@@ -460,15 +460,15 @@ class SecurityHardeningTest extends TestCase
 
     public function test_fallback_host_ignores_cloudflare_headers_for_the_client_address(): void
     {
-        config(['hub.trusted_proxies' => ['172.18.0.0/16'], 'hub.api_fallback_hosts' => ['oly.yaadestan.ir']]);
+        config(['hub.trusted_proxies' => ['172.18.0.0/16'], 'hub.api_fallback_hosts' => ['pisheyar.yaadestan.ir']]);
         $this->app['router']->get('/api/__ip', fn (Request $r) => $r->ip());
-        $go = fn (array $h, string $peer = '172.18.0.5') => (string) $this->withServerVariables(['REMOTE_ADDR' => $peer])->get('http://oly.yaadestan.ir/api/__ip', $h)->getContent();
+        $go = fn (array $h, string $peer = '172.18.0.5') => (string) $this->withServerVariables(['REMOTE_ADDR' => $peer])->get('http://pisheyar.yaadestan.ir/api/__ip', $h)->getContent();
         // Caddy's X-Forwarded-For is the visitor; a typed CF-Connecting-IP is ignored even with a Cloudflare-looking hop
         $this->assertSame('198.51.100.9', $go(['X-Forwarded-For' => '198.51.100.9', 'CF-Connecting-IP' => '1.2.3.4']));
         $this->assertSame('104.16.0.1', $go(['X-Forwarded-For' => '104.16.0.1', 'CF-Connecting-IP' => '1.2.3.4']));
         // a direct, untrusted peer cannot set anything
         $this->assertSame('198.51.100.7', $go(['X-Forwarded-For' => '1.1.1.1', 'CF-Connecting-IP' => '1.2.3.4'], '198.51.100.7'));
         // the Cloudflare-fronted host keeps using it
-        $this->assertSame('203.0.113.50', (string) $this->withServerVariables(['REMOTE_ADDR' => '172.18.0.5'])->get('http://oly.ir/api/__ip', ['X-Forwarded-For' => '104.16.0.1', 'CF-Connecting-IP' => '203.0.113.50'])->getContent());
+        $this->assertSame('203.0.113.50', (string) $this->withServerVariables(['REMOTE_ADDR' => '172.18.0.5'])->get('http://pisheyar.com/api/__ip', ['X-Forwarded-For' => '104.16.0.1', 'CF-Connecting-IP' => '203.0.113.50'])->getContent());
     }
 }

@@ -1,6 +1,6 @@
 
-# Oly (oly.ir): its own container `oly-web` (compose project oly-landing in /opt/oly/landing). Nothing above is changed.
-oly.ir, http://oly.ir {
+# Pisheyar (pisheyar.com): its own container `oly-web` (compose project oly-landing in /opt/oly/landing). Nothing above is changed.
+pisheyar.com, http://pisheyar.com {
 	# HTTPS only. Plain-http visitors get a permanent redirect. The visitor's scheme is read from Cloudflare's
 	# Cf-Visitor header, so a Cloudflare "Flexible" origin connection (http to this server for an https visitor)
 	# never loops; a direct http request without the header is redirected too.
@@ -8,11 +8,16 @@ oly.ir, http://oly.ir {
 		protocol http
 		not header_regexp Cf-Visitor "https"
 	}
-	redir @insecure https://oly.ir{uri} 308
+	redir @insecure https://pisheyar.com{uri} 308
 
 	header {
 		Strict-Transport-Security "max-age=31536000"
 		-Server
 	}
 	reverse_proxy oly-web:80
+}
+
+# www redirects to the apex (needs a DNS record for www.pisheyar.com).
+www.pisheyar.com {
+	redir https://pisheyar.com{uri} permanent
 }

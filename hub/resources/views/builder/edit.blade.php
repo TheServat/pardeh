@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', ($r['title'] ?: __('learn.new_roadmap')).' · Oly')
+@section('title', ($r['title'] ?: __('learn.new_roadmap')).' · Pisheyar')
 @section('wrapclass', 'wide')
 @section('head')<link rel="stylesheet" href="/assets/learn.css?v={{ filemtime(public_path('assets/learn.css')) }}"><script defer src="/assets/builder.js?v={{ filemtime(public_path('assets/builder.js')) }}"></script>@endsection
 @php $act = fn (string $a, $t = null) => url($base.'/'.$r['id'].'/'.$a.($t ? '/'.$t : '')); $c = $r; @endphp
