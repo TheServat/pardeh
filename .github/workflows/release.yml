@@ -220,6 +220,13 @@ jobs:
       - name: Build the installers (tauri build)
         working-directory: desktop
         run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            # linuxdeploy resolves every ELF file in the AppDir, the engine included, but ignores the $ORIGIN
+            # rpaths that let numpy and friends find their own bundled libraries (numpy.libs/, *.libs/).
+            # Pointing it at every engine folder that holds a shared library lets it resolve them.
+            engine_libs=$(find "$PWD/src-tauri/binaries/pardeh-backend" -name '*.so*' -type f -printf '%h\n' | sort -u | paste -sd:)
+            export LD_LIBRARY_PATH="${engine_libs}${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          fi
           # shellcheck disable=SC2086
           npx tauri build --bundles "${{ matrix.bundles }}" ${{ matrix.rust_target && format('--target {0}', matrix.rust_target) || '' }} $TAURI_FLAGS
 
