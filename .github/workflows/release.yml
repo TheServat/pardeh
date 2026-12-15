@@ -213,6 +213,8 @@ jobs:
             echo "{\"bundle\":{\"windows\":{\"certificateThumbprint\":\"$thumbprint\",\"digestAlgorithm\":\"sha256\",\"timestampUrl\":\"http://timestamp.digicert.com\"}}}" > desktop/src-tauri/tauri.windows-sign.conf.json
             flags+=(--config src-tauri/tauri.windows-sign.conf.json)
           fi
+          # linuxdeploy reports why an AppImage failed only in verbose mode.
+          if [ "$RUNNER_OS" = "Linux" ]; then flags+=(--verbose); fi
           echo "TAURI_FLAGS=${flags[*]}" >> "$GITHUB_ENV"
 
       - name: Build the installers (tauri build)
